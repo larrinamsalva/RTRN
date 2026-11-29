@@ -519,6 +519,12 @@ body.output-mode .rtrn-cozy-seat{display:none!important}
 #rtrnControlMap > summary::-webkit-details-marker{display:none}
 #rtrnControlMap > summary::after{content:'▾';margin-left:auto}
 #rtrnControlMap[open] > summary::after{content:'▴'}
+.rtrn-save-feedback{margin:4px 8px 7px;padding:9px 11px;background:#182c2c;border:1px solid #568475;border-radius:9px;color:#edfff5;font-size:13px;line-height:1.35;font-weight:700}
+.rtrn-save-feedback[data-recording=true]{border-color:#ff8ca5;background:#481e32;color:white}
+.rtrn-save-actions{display:flex;flex-wrap:wrap;gap:8px;margin:0 8px 8px}
+.rtrn-save-actions[hidden],.rtrn-save-actions [hidden]{display:none!important}
+.rtrn-save-actions > *{flex:1 1 180px;min-height:44px;display:grid;place-items:center;text-align:center;text-decoration:none}
+body.output-mode .rtrn-save-feedback,body.output-mode .rtrn-save-actions{display:none!important}
 .rtrn-control-map-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
 .rtrn-control-map-grid button{min-width:0;min-height:44px;text-align:left;border:1px solid #625879;border-radius:9px;background:#2c2541;color:#f7f3ff;padding:9px 11px;font-weight:700;overflow-wrap:anywhere}
 .rtrn-control-map-grid button:hover,.rtrn-control-map-grid button:focus-visible{background:#44345e;border-color:#b39cef}
@@ -645,7 +651,7 @@ body:not(.output-mode){touch-action:pan-y pinch-zoom}
 <div class="camera-box" id="cameraBox"><video autoplay="" id="cameraVideo" muted="" playsinline=""></video><canvas id="cameraCanvas"></canvas><img class="rtrn-seat-portrait" id="rtrnHostPortrait" alt="Host portrait" hidden><div class="rtrn-camera-standby" id="rtrnHostSeatStandby"><span>🎥</span><strong>HOST CAMERA</strong><small>Press Start camera</small></div></div>
 <div class="camera-box" hidden="" id="rtrnSecondBox"><video autoplay="" id="rtrnSecondVideo" muted="" playsinline=""></video><canvas id="rtrnSecondCanvas"></canvas><img class="rtrn-seat-portrait" id="rtrnSecondPortrait" alt="Guest portrait" hidden><div class="rtrn-camera-standby" id="rtrnSecondSeatStandby"><span>🎥</span><strong>SECOND PERSON</strong><small>Start second camera or select video</small></div></div>
 <div class="rtrn-cozy-seat" hidden="" id="rtrnSeatPlaceholder3"><video autoplay playsinline muted hidden id="rtrnSeatVideo3"></video><img alt="Guest 2 photo" hidden="" id="rtrnSeatPhoto3"/><span>🎥<small>GUEST 2 VIDEO</small></span></div><div class="rtrn-cozy-seat" hidden="" id="rtrnSeatPlaceholder4"><video autoplay playsinline muted hidden id="rtrnSeatVideo4"></video><img alt="Guest 3 photo" hidden="" id="rtrnSeatPhoto4"/><span>🎥<small>GUEST 3 VIDEO</small></span></div><div class="rtrn-cozy-seat" hidden id="rtrnSeatPlaceholder5"><video autoplay playsinline muted hidden id="rtrnSeatVideo5"></video><img alt="Guest 4 photo" hidden id="rtrnSeatPhoto5"/><span>🎥<small>GUEST 4 VIDEO</small></span></div><div aria-hidden="true" class="rtrn-original-desk" id="rtrnOriginalDesk"></div>
-<div class="stage-foot"><div class="lowerthird" id="lowerThird"><div class="eyebrow" id="segmentLabel">ROADS TO RECOGNITION · LIVE</div><div class="headline" id="headlinePreview">Real people. Real stories. Real impact.</div></div><div class="ticker" id="tickerBox"><span id="tickerText">KINDNESS • COMPASSION • COURAGE • COMMUNITY • EVERYDAY HEROES ✨</span></div></div></div></div><div class="rtrn-record-top" aria-label="Recording controls"><button class="btn btn-primary" id="rtrnRecordQuick" type="button">● Start recording</button><button class="btn btn-danger" id="rtrnStopRecordQuick" type="button" disabled>■ Stop &amp; save recording</button></div><label class="rtrn-show-title" for="rtrnShowTitle">Show title (optional)<input id="rtrnShowTitle" maxlength="80" type="text" placeholder="Example: Corina Interview" autocomplete="off"/></label><div class="rtrn-audio-mix" aria-label="Audio mixer"><div class="rtrn-mix-channel"><label for="rtrnVoiceVolume">🎙️ Voice <output id="rtrnVoiceLevel">100%</output></label><div class="rtrn-volume-step"><button class="btn" type="button" id="rtrnVoiceMinus" aria-label="Decrease voice volume">−</button><input aria-label="Recorded voice volume" id="rtrnVoiceVolume" type="range" min="0" max="100" value="100" step="5"><button class="btn" type="button" id="rtrnVoicePlus" aria-label="Increase voice volume">+</button></div></div><div class="rtrn-mix-channel"><label for="rtrnMusicVolume">♫ Music <output id="rtrnMusicLevel">50%</output></label><div class="rtrn-volume-step"><button class="btn" type="button" id="rtrnMusicMinus" aria-label="Decrease music volume">−</button><input id="rtrnMusicVolume" aria-label="Music volume" type="range" min="0" max="100" value="50" step="5"><button class="btn" type="button" id="rtrnMusicPlus" aria-label="Increase music volume">+</button></div></div></div><div class="rtrn-camera-top" aria-label="Host camera controls"><button class="btn btn-green" id="rtrnCameraQuick" type="button">📷 Start camera</button><button class="btn btn-danger" id="rtrnCameraStopQuick" type="button" disabled>■ Stop camera</button></div><details id="rtrnAudioSetup" class="rtrn-audio-setup"><summary>🔊 Audio &amp; Bluetooth Setup</summary><p class="mini">Pair your speaker, headphones or headset in Android or Windows Bluetooth settings first. Return here and refresh devices. If speaker selection is unavailable, use your device's system audio output.</p><label for="rtrnAudioOutput">Speaker / headphones</label><select id="rtrnAudioOutput"><option value="">System default speaker</option></select><label for="rtrnAudioInput">Recording microphone</label><select id="rtrnAudioInput"><option value="">System default microphone</option></select><div class="rtrn-action-grid"><button class="btn" id="rtrnAudioRefresh" type="button">Refresh devices</button><button class="btn" id="rtrnAudioChooseOutput" type="button" hidden>Choose speaker</button><button class="btn" id="rtrnAudioSpeakerTest" type="button">Test speaker</button><button class="btn" id="rtrnAudioMicTest" type="button">Test microphone</button><button class="btn" id="rtrnAudioMicStop" type="button" disabled>Stop mic test</button></div><label for="rtrnAudioMeter">Microphone test level</label><meter id="rtrnAudioMeter" min="0" max="100" value="0" style="width:100%"></meter><p class="mini" id="rtrnAudioStatus" role="status">System audio output is used until you select another supported device. Microphone test is local and not recorded.</p></details><div class="stage-row"><div class="scene-status" id="sceneStatus">Selected: <strong>Recognition News Desk</strong></div><div class="control-quick"><button class="btn" id="prompterButton">📝 Show Script / Plan</button></div><div aria-label="Show and recording controls" class="rtrn-quickbar">
+<div class="stage-foot"><div class="lowerthird" id="lowerThird"><div class="eyebrow" id="segmentLabel">ROADS TO RECOGNITION · LIVE</div><div class="headline" id="headlinePreview">Real people. Real stories. Real impact.</div></div><div class="ticker" id="tickerBox"><span id="tickerText">KINDNESS • COMPASSION • COURAGE • COMMUNITY • EVERYDAY HEROES ✨</span></div></div></div></div><div class="rtrn-record-top" aria-label="Recording controls"><button class="btn btn-primary" id="rtrnRecordQuick" type="button">● Start recording</button><button class="btn btn-danger" id="rtrnStopRecordQuick" type="button" disabled>■ Stop &amp; save recording</button></div><p class="rtrn-save-feedback" id="rtrnSaveFeedback" role="status" aria-live="polite">Ready. Record a short test show first.</p><div class="rtrn-save-actions" id="rtrnSaveActions" hidden><a id="rtrnDownloadQuick" class="btn btn-green" hidden>⬇ Download finished show</a><button id="rtrnOpenSavedQuick" class="btn" type="button" hidden>📼 Open Saved Recordings</button></div><label class="rtrn-show-title" for="rtrnShowTitle">Show title (optional)<input id="rtrnShowTitle" maxlength="80" type="text" placeholder="Example: Corina Interview" autocomplete="off"/></label><div class="rtrn-audio-mix" aria-label="Audio mixer"><div class="rtrn-mix-channel"><label for="rtrnVoiceVolume">🎙️ Voice <output id="rtrnVoiceLevel">100%</output></label><div class="rtrn-volume-step"><button class="btn" type="button" id="rtrnVoiceMinus" aria-label="Decrease voice volume">−</button><input aria-label="Recorded voice volume" id="rtrnVoiceVolume" type="range" min="0" max="100" value="100" step="5"><button class="btn" type="button" id="rtrnVoicePlus" aria-label="Increase voice volume">+</button></div></div><div class="rtrn-mix-channel"><label for="rtrnMusicVolume">♫ Music <output id="rtrnMusicLevel">50%</output></label><div class="rtrn-volume-step"><button class="btn" type="button" id="rtrnMusicMinus" aria-label="Decrease music volume">−</button><input id="rtrnMusicVolume" aria-label="Music volume" type="range" min="0" max="100" value="50" step="5"><button class="btn" type="button" id="rtrnMusicPlus" aria-label="Increase music volume">+</button></div></div></div><div class="rtrn-camera-top" aria-label="Host camera controls"><button class="btn btn-green" id="rtrnCameraQuick" type="button">📷 Start camera</button><button class="btn btn-danger" id="rtrnCameraStopQuick" type="button" disabled>■ Stop camera</button></div><details id="rtrnAudioSetup" class="rtrn-audio-setup"><summary>🔊 Audio &amp; Bluetooth Setup</summary><p class="mini">Pair your speaker, headphones or headset in Android or Windows Bluetooth settings first. Return here and refresh devices. If speaker selection is unavailable, use your device's system audio output.</p><label for="rtrnAudioOutput">Speaker / headphones</label><select id="rtrnAudioOutput"><option value="">System default speaker</option></select><label for="rtrnAudioInput">Recording microphone</label><select id="rtrnAudioInput"><option value="">System default microphone</option></select><div class="rtrn-action-grid"><button class="btn" id="rtrnAudioRefresh" type="button">Refresh devices</button><button class="btn" id="rtrnAudioChooseOutput" type="button" hidden>Choose speaker</button><button class="btn" id="rtrnAudioSpeakerTest" type="button">Test speaker</button><button class="btn" id="rtrnAudioMicTest" type="button">Test microphone</button><button class="btn" id="rtrnAudioMicStop" type="button" disabled>Stop mic test</button></div><label for="rtrnAudioMeter">Microphone test level</label><meter id="rtrnAudioMeter" min="0" max="100" value="0" style="width:100%"></meter><p class="mini" id="rtrnAudioStatus" role="status">System audio output is used until you select another supported device. Microphone test is local and not recorded.</p></details><div class="stage-row"><div class="scene-status" id="sceneStatus">Selected: <strong>Recognition News Desk</strong></div><div class="control-quick"><button class="btn" id="prompterButton">📝 Show Script / Plan</button></div><div aria-label="Show and recording controls" class="rtrn-quickbar">
 <button class="btn" id="rtrnSoloQuick" type="button">Solo</button>
 <button class="btn" id="rtrnDuoQuick" type="button">Guest seats</button><button class="btn" id="rtrnInviteQuick" type="button">📨 Invite guest</button>
 
@@ -2059,24 +2065,28 @@ render();setInterval(()=>{const t=el('clockText');if(t)t.textContent=`${state.li
   editor:['rtrnVideoEditorFold','broadcast','settings'],saved:['rtrnSavedShowsFold','broadcast','settings'],
   help:['rtrnHelpFold','broadcast','settings'],settings:['rtrnSettingsFold','broadcast','settings']
  };
- menu.addEventListener('click',event=>{
-  const button=event.target.closest('button[data-control-section]');
-  if(!button||!menu.contains(button))return;
-  const [id,area,mobileTarget]=sections[button.dataset.controlSection]||[];
+ function openControlSection(key,label){
+  const [id,area,mobileTarget]=sections[key]||[];
   const node=document.getElementById(id);if(!node)return;
   if(id==='rtrnInterviewFold'&&node.hidden)document.getElementById('rtrnDuoQuick').click();
   if(matchMedia('(max-width:800px)').matches){
    document.querySelector('#mobileDock [data-mobile-target="'+mobileTarget+'"]').click();
   }else if(area)window.rtrnShowArea?.(area);
   if(node.hidden){document.getElementById('rtrnControlMapStatus').textContent='Choose Guest seats to open the interview controls.';return}
-  document.getElementById('rtrnControlMapStatus').textContent='Opened '+button.textContent.trim()+'.';
+  document.getElementById('rtrnControlMapStatus').textContent='Opened '+label+'.';
   for(let parent=node;parent;parent=parent.parentElement)if(parent.tagName==='DETAILS')parent.open=true;
   requestAnimationFrame(()=>requestAnimationFrame(()=>{
    const top=Math.max(0,node.getBoundingClientRect().top+scrollY-10);
    scrollTo({top,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
    node.querySelector(':scope > summary')?.focus({preventScroll:true});
   }));
+ }
+ window.RTRNOpenControlSection=openControlSection;
+ menu.addEventListener('click',event=>{
+  const button=event.target.closest('button[data-control-section]');
+  if(button&&menu.contains(button))openControlSection(button.dataset.controlSection,button.textContent.trim());
  });
+ document.getElementById('rtrnOpenSavedQuick').addEventListener('click',()=>openControlSection('saved','Saved Recordings'));
 })();
 </script>
 <script>
@@ -3653,12 +3663,13 @@ refresh();
   function keepDrawing(){drawProgram();if(recorder?.state==='recording'){
     const seconds=Math.floor((Date.now()-startTime)/1000);
     const message=`● Recording ${Math.floor(seconds/60)}:${String(seconds%60).padStart(2,'0')} — Stop & save when your show ends.`;
-    $('rtrnRecordStatus').textContent=message;$('rtrnQuickStatus').textContent=message;
+    $('rtrnRecordStatus').textContent=message;$('rtrnQuickStatus').textContent=message;$('rtrnSaveFeedback').textContent=message;
     raf=requestAnimationFrame(keepDrawing);
   }}
   function status(message,recording=false){
     $('rtrnRecordStatus').textContent=message;$('rtrnRecordStatus').dataset.recording=String(recording);
     $('rtrnQuickStatus').textContent=message;
+    $('rtrnSaveFeedback').textContent=message;$('rtrnSaveFeedback').dataset.recording=String(recording);
   }
   function recordingFormat(){
     const safari=/Safari/.test(navigator.userAgent)&&!/Chrome|CriOS|Edg/.test(navigator.userAgent);
@@ -3710,33 +3721,44 @@ refresh();
       recorder.ondataavailable=e=>{if(e.data?.size)chunks.push(e.data)};
       recorder.onerror=e=>status('Recording error: '+(e.error?.message||'Check phone storage and try again.'));
       recorder.onstop=async()=>{
+       try{
         cancelAnimationFrame(raf);videoStream.getTracks().forEach(t=>t.stop());
         micStream?.getTracks().forEach(t=>t.stop());micStream=null;
         micSource?.disconnect();voiceGain?.disconnect();micSource=null;voiceGain=null;
         recordStream?.getTracks().forEach(t=>t.stop());recordStream=null;
         if(!chunks.length){recordButtons('idle');status('No video was captured. Please try a short test.');return}
-        if(outputURL)URL.revokeObjectURL(outputURL);
         const type=recorder.mimeType||mime;
         let blob=new Blob(chunks,{type});chunks=[];
         let seekWarning='';try{blob=await window.RTRNFinalizeShow(blob)}catch(err){seekWarning=' Original saved; rewind may be limited.';console.warn('WebM finalization:',err)}
-        outputURL=URL.createObjectURL(blob);
+        const nextURL=URL.createObjectURL(blob);
+        if(outputURL)URL.revokeObjectURL(outputURL);
+        outputURL=nextURL;
         const ext=type.includes('mp4')?'mp4':'webm';
         const safeTitle=$('rtrnShowTitle').value.trim().replace(/[^\p{L}\p{N}\p{M} _-]/gu,'').trim().replace(/\s+/g,'-').slice(0,60)||'RTRN-finished-show';
         const link=$('rtrnVideoDownload');
         link.href=outputURL;link.download=`${safeTitle}-${new Date().toISOString().slice(0,19).replace(/[:T]/g,'-')}.${ext}`;
         link.textContent='Download finished show ('+(blob.size/1024/1024).toFixed(1)+' MB)';
+        const quick=$('rtrnDownloadQuick');quick.href=link.href;quick.download=link.download;quick.textContent=link.textContent;
+        quick.hidden=false;$('rtrnSaveActions').hidden=false;$('rtrnOpenSavedQuick').hidden=true;
         link.hidden=false;status('Finishing library save… keep this tab open.',true);
         const poster=window.RTRNShowLibrary?.makePoster(canvas)||'';
         let saved=false;
         try{saved=await window.RTRNShowLibrary?.saveRecording(blob,link.download,poster)===true}catch(err){console.warn('Library save:',err)}
+        $('rtrnOpenSavedQuick').hidden=!saved;
         recordButtons('idle');
-        status(saved?'Show saved in this browser. Tap Download once for a backup.'+seekWarning:
-          'Could not save to the browser library. Tap Download now and keep this tab open until the file is saved.'+seekWarning,!saved);
+        status(saved?'Show saved in this browser. Open Saved Recordings or tap Download for a separate copy.'+seekWarning:
+          'Could not save to the browser library. Tap Download finished show below before leaving this page.'+seekWarning,!saved);
+       }catch(err){
+        recordButtons('idle');
+        status('Could not finish the recording: '+(err?.message||'Browser storage or memory error')+'. Keep this tab open and try a shorter show.',true);
+        console.error('Recording finalization:',err);
+       }
       };
       recorder.start(1000);startTime=Date.now();
       drawProgram();videoStream.getVideoTracks()[0]?.requestFrame?.();
       recordButtons('recording');
       $('rtrnVideoDownload').hidden=true;
+      $('rtrnDownloadQuick').hidden=true;$('rtrnOpenSavedQuick').hidden=true;$('rtrnSaveActions').hidden=true;
       status(micStream?'● Recording started. Your microphone, music, and studio are being captured.':
         '● Recording started without microphone. Music and studio are being captured.',true);
       raf=requestAnimationFrame(keepDrawing);
@@ -4196,14 +4218,16 @@ const openDB=()=>dbPromise??=new Promise((resolve,reject)=>{
  if(!window.indexedDB){reject(new Error('Browser storage unavailable'));return}
  const req=indexedDB.open(DB,1);
  req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains(STORE))req.result.createObjectStore(STORE,{keyPath:'id'})};
- req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);
-});
+ req.onsuccess=()=>{req.result.onversionchange=()=>{req.result.close();dbPromise=null};resolve(req.result)};req.onerror=()=>reject(req.error);
+}).catch(err=>{dbPromise=null;throw err});
 async function put(item){const db=await openDB();return new Promise((ok,no)=>{
  const t=db.transaction(STORE,'readwrite'),r=t.objectStore(STORE).put(item);
  r.onerror=()=>no(r.error);t.oncomplete=()=>ok(item);t.onerror=()=>no(t.error);
 })}
 async function all(){const db=await openDB();return new Promise((ok,no)=>{
- const r=db.transaction(STORE,'readonly').objectStore(STORE).getAll();r.onsuccess=()=>ok(r.result||[]);r.onerror=()=>no(r.error);
+ const items=[],r=db.transaction(STORE,'readonly').objectStore(STORE).openCursor();
+ r.onsuccess=()=>{const cursor=r.result;if(!cursor){ok(items);return}
+  const {id,created,name}=cursor.value;items.push({id,created,name});cursor.continue()};r.onerror=()=>no(r.error);
 })}
 async function get(id){const db=await openDB();return new Promise((ok,no)=>{
  const r=db.transaction(STORE,'readonly').objectStore(STORE).get(id);r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error);
@@ -4237,12 +4261,12 @@ function makePoster(source){
 }
 async function saveRecording(blob,name,poster=''){
  const item={id:idNew(),created:Date.now(),name:fileName(name),blob,size:blob.size,poster};
- try{await put(item);await refresh(item.id);
-  if(!selectedBlob)showVideo(item.blob,item.name,item.poster);
-  message('Saved to this browser. Download a backup before changing devices or browsers.');
-  // Keep the user's existing preview unchanged if they're editing another video.
-  return true;
- }catch(err){message('Browser library storage is full or unavailable: '+err.message);return false}
+ try{await put(item)}catch(err){message('Browser library storage is full or unavailable: '+err.message);return false}
+ try{await refresh(item.id)}catch(err){console.warn('Saved show list refresh:',err)}
+ // A preview error cannot undo a completed browser storage transaction.
+ try{if(!selectedBlob)showVideo(item.blob,item.name,item.poster)}catch(err){console.warn('Saved show preview:',err)}
+ message('Saved to this browser. Download a backup before changing devices or browsers.');
+ return true;
 }
 window.RTRNShowLibrary={saveRecording,makePoster};
 function showVideo(blob,name,poster=''){

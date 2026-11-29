@@ -165,13 +165,45 @@ try {
   assert.equal(storedCover,cover,'Saved show cover survives browser storage');
   assert.equal(recordingDownloads,0,'Saving a recording must not start an unrequested duplicate download');
   assert.match(await page.locator('#rtrnRecordStatus').textContent(),/Show saved in this browser/);
+  assert.match(await page.locator('#rtrnSaveFeedback').textContent(),/Show saved in this browser/,'The save result is visible below the preview');
+  assert(await page.locator('#rtrnDownloadQuick').isVisible(),'The separate backup is visible below the preview');
+  assert.equal(await page.locator('#rtrnDownloadQuick').getAttribute('download'),await page.locator('#rtrnVideoDownload').getAttribute('download'));
+  await page.locator('#rtrnOpenSavedQuick').tap();
+  assert(await page.locator('#rtrnSavedSelect').isVisible(),'The saved library opens directly from the recording result');
+  const savedCount=await page.locator('#rtrnSavedSelect option').count();
+  assert.equal(savedCount,2,'One finished show is in the browser library');
+  await page.locator('#mobileDock [data-mobile-target="stage"]').tap();
+  const [mobileBackup]=await Promise.all([page.waitForEvent('download'),page.locator('#rtrnDownloadQuick').tap()]);
+  assert.equal(mobileBackup.suggestedFilename(),await page.locator('#rtrnDownloadQuick').getAttribute('download'));
+  assert.equal(recordingDownloads,1,'One tap makes one backup download');
   await page.locator('#mobileDock [data-mobile-target="settings"]').tap();
   await page.locator('#rtrnRecordingFold > summary').tap();
   assert(await page.locator('#rtrnVideoDownload').isVisible(),'The saved video download is reachable on a phone');
-  const [mobileBackup]=await Promise.all([page.waitForEvent('download'),page.locator('#rtrnVideoDownload').tap()]);
-  assert.equal(mobileBackup.suggestedFilename(),await page.locator('#rtrnVideoDownload').getAttribute('download'));
-  assert.equal(recordingDownloads,1,'One tap makes one backup download');
   await page.locator('#rtrnRecordingFold > summary').tap();
+
+  // A full or unavailable browser library must leave a usable download under
+  // the preview; it must never report a failed transaction as a saved show.
+  await page.locator('#mobileDock [data-mobile-target="stage"]').tap();
+  await page.evaluate(()=>{
+    window.RTRNOriginalTransaction=IDBDatabase.prototype.transaction;
+    IDBDatabase.prototype.transaction=function(store,mode,...args){
+      if(this.name==='RTRN_Saved_Shows_V6'&&mode==='readwrite')throw new DOMException('Storage quota exceeded','QuotaExceededError');
+      return window.RTRNOriginalTransaction.call(this,store,mode,...args);
+    };
+  });
+  await startButton.tap();
+  await page.waitForFunction(()=>!document.getElementById('rtrnStopRecordQuick').disabled,{},{timeout:15000});
+  await page.waitForTimeout(1300);
+  await stopButton.tap();
+  await page.waitForFunction(()=>document.getElementById('rtrnSaveFeedback').textContent.includes('Could not save to the browser library'),{},{timeout:15000});
+  assert(await page.locator('#rtrnDownloadQuick').isVisible(),'A failed browser save keeps the immediate download visible');
+  assert(await page.locator('#rtrnOpenSavedQuick').isHidden(),'Failed browser saves must not claim a new library entry');
+  assert.equal(await page.locator('#rtrnSavedSelect option').count(),savedCount,'A rejected storage transaction did not add a show');
+  assert.equal(recordingDownloads,1,'A failed browser save does not trigger a duplicate automatic download');
+  const [failedSaveBackup]=await Promise.all([page.waitForEvent('download'),page.locator('#rtrnDownloadQuick').tap()]);
+  assert.equal(failedSaveBackup.suggestedFilename(),await page.locator('#rtrnDownloadQuick').getAttribute('download'));
+  assert.equal(recordingDownloads,2,'The failed save has a manual backup download');
+  await page.evaluate(()=>{IDBDatabase.prototype.transaction=window.RTRNOriginalTransaction;delete window.RTRNOriginalTransaction});
   const coverInfo=await page.evaluate(async url=>{
     const image=new Image();image.src=url;await image.decode();
     const canvas=document.createElement('canvas');canvas.width=48;canvas.height=27;
