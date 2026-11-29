@@ -1,6 +1,6 @@
 # Roads to Recognition Network — RTRN Studio
 
-A browser-based control room for recognition tributes, podcasts and comedy. The scene picker contains all 28 existing built-in scenes in collapsible categories, with search and favorites. Camera, media, prerecorded interviews, photo frames, music, sound effects, recording and editing remain in the existing studio.
+A browser-based control room for recognition tributes, podcasts and comedy. The scene picker contains 33 built-in scenes: the 28 original sets plus Sunset Tribute, Rain Window, Snow Window, Grandma and Robber, and Shopping Cart Skateboard. The collapsible categories have search and favorites. Camera, media, prerecorded interviews, photo frames, music, sound effects, recording and editing remain in the existing studio.
 
 ## Status
 
