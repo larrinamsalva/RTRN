@@ -501,8 +501,9 @@ try {
   await desktop.locator('#popBtn').click();
   const output=await outputOpened;
   await output.waitForLoadState('domcontentloaded');
+  await output.waitForFunction(()=>document.querySelector('#sceneFoldCurrent')?.textContent==='Meanwhile, Outside…');
   await chooseScene(desktop,'news');
-  await output.waitForFunction(()=>document.querySelector('#sceneStatus strong')?.textContent==='Recognition News Desk');
+  await output.waitForFunction(()=>document.querySelector('#sceneFoldCurrent')?.textContent==='Recognition News Desk');
   await output.close();
   await chooseScene(desktop,'window-weather');
   await desktop.locator('#rtrnBroadcastTab').click();
