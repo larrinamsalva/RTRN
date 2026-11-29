@@ -39,6 +39,8 @@ async function chooseScene(p,id,touch=false){
 try {
   const mobile = await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce',acceptDownloads:true});
   const page = await mobile.newPage();
+  let recordingDownloads=0;
+  page.on('download',()=>recordingDownloads++);
   const errors = [];
   page.on('pageerror',e=>errors.push(e.message));
   await page.goto(url);
@@ -97,6 +99,7 @@ try {
   await page.waitForFunction(()=>document.getElementById('rtrnAudioStatus').textContent.includes('Test tone played'));
   await page.locator('#rtrnAudioSetup summary').tap();
   assert(await page.locator('#rtrnAudioSetup').evaluate(el=>!el.open));
+  await page.locator('#rtrnShowTitle').fill('Corina / Interview');
   await startButton.tap();
   await stopButton.waitFor({state:'visible'});
   await page.waitForFunction(()=>!document.getElementById('rtrnStopRecordQuick').disabled,{},{timeout:15000});
@@ -116,6 +119,7 @@ try {
   await page.waitForFunction(()=>!document.getElementById('rtrnRecordQuick').disabled,{},{timeout:15000});
   assert(await stopButton.isDisabled());
   assert(await page.locator('#rtrnVideoDownload').getAttribute('download'),'Finished recording has a downloadable file');
+  assert((await page.locator('#rtrnVideoDownload').getAttribute('download')).startsWith('Corina-Interview-'),'Show title must be safe in the saved filename');
   // Verify the actual downloadable file, not only the presence of its link.
   async function verifySeekable(p){
     return p.evaluate(async()=>{
@@ -144,6 +148,12 @@ try {
     try{const items=await new Promise((ok,no)=>{const r=db.transaction('shows').objectStore('shows').getAll();r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});return items[0]?.poster;}finally{db.close()}
   });
   assert.equal(storedCover,cover,'Saved show cover survives browser storage');
+  assert.equal(recordingDownloads,0,'Saving a recording must not start an unrequested duplicate download');
+  const mobileBackupEvent=page.waitForEvent('download');
+  await page.locator('#rtrnVideoDownload').tap();
+  const savedBackup=await mobileBackupEvent;
+  assert.equal(savedBackup.suggestedFilename(),await page.locator('#rtrnVideoDownload').getAttribute('download'));
+  assert.equal(recordingDownloads,1,'One tap makes one backup download');
   const coverInfo=await page.evaluate(async url=>{
     const image=new Image();image.src=url;await image.decode();
     const canvas=document.createElement('canvas');canvas.width=48;canvas.height=27;
@@ -352,6 +362,8 @@ try {
   await mobile.close();
   const desktopContext = await browser.newContext({viewport:{width:1440,height:900}});
   const desktop = await desktopContext.newPage();
+  const desktopErrors=[];
+  desktop.on('pageerror',error=>desktopErrors.push(error.message));
   await desktop.goto(url);
   // Force the WebM path even on browsers that prefer MP4 for studio recording.
   const webm=await desktop.evaluate(async()=>{
@@ -469,6 +481,19 @@ try {
   const ids=await desktop.locator('#sceneList [data-scene]').evaluateAll(nodes=>nodes.map(n=>n.dataset.scene));
   assert.equal(ids.filter(id=>id.startsWith('holiday-')).length,0);
   for(const id of ['original-podcast','original-live','news','podcast','guest','music','comedy','cozy-1','cozy-2','cozy-3','cozy-4','window-washers','window-grandma','window-robber','window-sunset','window-weather','beach','mountain','porch','gazebo','gazebo-branded','purple-haze','midnight','stars','vintage-tea','vintage-man','dance-purple','dance-retro'])assert(ids.includes(id),'Missing '+id);
+  for(const id of ['podcast','guest','music','comedy']){
+    await chooseScene(desktop,id);
+    await desktop.waitForFunction(id=>{const image=document.getElementById('stageBackgroundImage');return document.querySelector('[data-scene="'+id+'"]').classList.contains('active')&&image?.complete&&image.naturalWidth>0},id);
+    assert(await desktop.locator('#rtrnRecordQuick').isVisible());
+  }
+  assert.equal(await desktop.locator('.topbar a').getAttribute('href'),'https://rtrn-show-workspace.larrina.chatgpt.site');
+  const outputOpened=desktop.waitForEvent('popup');
+  await desktop.locator('#popBtn').click();
+  const output=await outputOpened;
+  await output.waitForLoadState('domcontentloaded');
+  await chooseScene(desktop,'news');
+  await output.waitForFunction(()=>document.querySelector('#sceneStatus strong')?.textContent==='Recognition News Desk');
+  await output.close();
   await chooseScene(desktop,'window-weather');
   await desktop.locator('#rtrnBroadcastTab').click();
   const broadcastControls=desktop.locator('#rtrnBroadcastArea .controls');
@@ -855,5 +880,6 @@ try {
   await desktop.locator('#rtrnInterviewUpload').setInputFiles(guestFile('new-answer.webm'));
   assert.equal(await question.inputValue(),'','New answer must not inherit removed notes');
   console.log('Private host notes, ordering, save/restore, cue and removal passed.');
+  assert.deepEqual(desktopErrors,[],'No uncaught desktop browser errors');
 
 } finally {await browser.close();await new Promise(resolve=>server.close(resolve));}

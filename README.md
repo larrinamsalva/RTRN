@@ -12,7 +12,7 @@ A browser-based control room for recognition tributes, podcasts and comedy. The 
 
 ## Privacy and storage
 
-Uploads, scripts, and recordings are stored locally in the browser. Back up the library before changing browsers, devices or site addresses; local data does not automatically transfer. Do not commit personal photos, recordings, or credentials. The public repository contains the studio software and bundled artwork/audio, not the user's media library.
+Uploads, scripts, and recordings are stored locally in the browser. **Stop & save** saves the recording to the browser library; tap **Download finished show** once to keep a separate copy. If browser storage is full or unavailable, download before leaving the tab. Back up the library before changing browsers, devices or site addresses; local data does not automatically transfer. Do not commit personal photos, recordings, or credentials. The public repository contains the studio software and bundled artwork/audio, not the user's media library.
 
 ## Development and release
 
