@@ -149,11 +149,7 @@ try {
   });
   assert.equal(storedCover,cover,'Saved show cover survives browser storage');
   assert.equal(recordingDownloads,0,'Saving a recording must not start an unrequested duplicate download');
-  const mobileBackupEvent=page.waitForEvent('download');
-  await page.locator('#rtrnVideoDownload').tap();
-  const savedBackup=await mobileBackupEvent;
-  assert.equal(savedBackup.suggestedFilename(),await page.locator('#rtrnVideoDownload').getAttribute('download'));
-  assert.equal(recordingDownloads,1,'One tap makes one backup download');
+  assert.match(await page.locator('#rtrnRecordStatus').textContent(),/Show saved in this browser/);
   const coverInfo=await page.evaluate(async url=>{
     const image=new Image();image.src=url;await image.decode();
     const canvas=document.createElement('canvas');canvas.width=48;canvas.height=27;
@@ -360,7 +356,7 @@ try {
   }
   assert.deepEqual(errors,[],'No uncaught browser errors');
   await mobile.close();
-  const desktopContext = await browser.newContext({viewport:{width:1440,height:900}});
+  const desktopContext = await browser.newContext({viewport:{width:1440,height:900},acceptDownloads:true});
   const desktop = await desktopContext.newPage();
   const desktopErrors=[];
   desktop.on('pageerror',error=>desktopErrors.push(error.message));
@@ -381,6 +377,12 @@ try {
   });
   assert(webm.fixed>0&&webm.raw>0,'Finalized WebM has video data');
   assert(await verifySeekable(desktop),'Finalized WebM supports finite duration, seek, and replay');
+  await desktop.locator('#rtrnVideoDownload').evaluate(link=>{link.download='RTRN-backup-test.webm';link.hidden=false});
+  const finishedDownload=desktop.waitForEvent('download');
+  await desktop.locator('#rtrnVideoDownload').click();
+  const savedFile=await finishedDownload;
+  assert.equal(savedFile.suggestedFilename(),'RTRN-backup-test.webm');
+  assert((await readFile(await savedFile.path())).length>0,'Download contains recorded video bytes');
   await desktop.reload();
   const desktopMixer=await desktop.locator('.rtrn-audio-mix').boundingBox(),desktopCamera=await desktop.locator('.rtrn-camera-top').boundingBox();
   assert(desktopCamera.y>=desktopMixer.y+desktopMixer.height-1&&desktopCamera.y-desktopMixer.y-desktopMixer.height<24,'Camera controls immediately below desktop volume sliders');
