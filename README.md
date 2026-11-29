@@ -2,6 +2,8 @@
 
 A browser-based control room for recognition tributes, podcasts and comedy. The scene picker contains 33 built-in scenes: the 28 original sets plus Sunset Tribute, Rain Window, Snow Window, Grandma and Robber, and Shopping Cart Skateboard. The collapsible categories have search and favorites. Camera, media, prerecorded interviews, photo frames, music, sound effects, recording and editing remain in the existing studio.
 
+The **Control Room · 12 sections** guide below the preview opens the real setup, scene, guest, camera, interview, music, photo, recording, editor, saved show, help and settings controls. Saved Recordings and Video Editor have separate collapsible panels; neither must be opened to use the always-visible camera and recording shortcuts. All panels start closed until selected.
+
 ## Status
 
 - The public studio from the latest merged `main` branch is [RTRN Studio](https://larrinamsalva.github.io/RTRN/). A pull request is not reflected on that address until it is merged and GitHub Pages finishes publishing.
