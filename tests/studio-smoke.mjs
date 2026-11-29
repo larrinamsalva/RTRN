@@ -28,8 +28,14 @@ const server = createServer((req,res) => {
   res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});res.end(html)
 });
 await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
-const browser = await chromium.launch({args:['--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream']});
+const browser = await chromium.launch({executablePath:process.env.RTRN_CHROMIUM_PATH||undefined,args:['--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream']});
 const url = 'http://127.0.0.1:'+server.address().port;
+async function chooseScene(p,id,touch=false){
+  const button=p.locator('#sceneList [data-scene="'+id+'"]');
+  const category=button.locator('xpath=ancestor::details[contains(@class,"scene-category")]');
+  if(!await category.evaluate(node=>node.open))await category.locator(':scope > summary').click();
+  if(touch)await button.tap();else await button.click();
+}
 try {
   const mobile = await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce',acceptDownloads:true});
   const page = await mobile.newPage();
@@ -49,6 +55,11 @@ try {
   const sceneSummary = page.locator('#sceneFold > summary');
   await sceneSummary.tap();
   assert.equal(await page.locator('#sceneFold').evaluate(el=>el.open),true,'Tapping the scene arrow opens the section');
+  assert.equal(await page.locator('#sceneList .scene-category[open]').count(),0,'Scene categories start closed on phones');
+  await page.locator('#rtrnSceneSearch').fill('rain');
+  assert.equal(await page.locator('#sceneList .scene-category[open]').count(),1,'Searching opens matching weather scenes');
+  assert(await page.locator('[data-scene="window-weather"]').isVisible());
+  await page.locator('#rtrnSceneSearch').fill('');
   await sceneSummary.tap();
   assert.equal(await page.locator('#sceneFold').evaluate(el=>el.open),false,'Tapping again closes the section');
   const startButton=page.locator('#rtrnRecordQuick'), stopButton=page.locator('#rtrnStopRecordQuick');
@@ -197,7 +208,7 @@ try {
   assert(await page.locator('#stageBackgroundError').isHidden(),'Mobile scene background must load without error');
   await dock.locator('[data-mobile-target="scenes"]').tap();
   // The single-chair fireside camera must clear both mobile overlays and the fixed recording banner.
-  await page.locator('[data-scene="cozy-1"]').tap();
+  await chooseScene(page,'cozy-1',true);
   await page.waitForFunction(()=>{
     const stage=document.getElementById('stage').getBoundingClientRect();
     const host=document.getElementById('cameraBox').getBoundingClientRect();
@@ -209,7 +220,7 @@ try {
   console.log('Mobile Cozy Fireside camera clears headline, ticker and recording banner.');
   // The original desk, news and window sets also keep their visible cameras above overlays.
   for(const [id,count] of [['original-podcast',1],['original-live',1],['news',2],['window-washers',2],['window-grandma',2],['window-robber',2],['window-sunset',2],['window-weather',2]]){
-    await page.locator('[data-scene="'+id+'"]').tap();
+    await chooseScene(page,id,true);
     if(count===2)await page.locator('#rtrnDuoQuick').click();
     await page.waitForFunction(count=>{
       const stage=document.getElementById('stage').getBoundingClientRect();
@@ -226,7 +237,7 @@ try {
   }
   // All guest seats share the same mobile and recording banner clearance.
   for(const [id,count] of [['cozy-2',2],['cozy-3',3],['cozy-4',4]]){
-    await page.locator('[data-scene="'+id+'"]').tap();
+    await chooseScene(page,id,true);
     await page.locator('#rtrnDuoQuick').click();
     await page.waitForFunction(count=>{
       const stage=document.getElementById('stage').getBoundingClientRect();
@@ -243,7 +254,7 @@ try {
   }
   // Outdoor and lounge backgrounds retain every guest seat above preview/recording overlays.
   for(const [id,count] of [['beach',2],['mountain',2],['porch',2],['gazebo',3],['gazebo-branded',3],['purple-haze',2],['midnight',4],['stars',4]]){
-    await page.locator('[data-scene="'+id+'"]').tap();
+    await chooseScene(page,id,true);
     await page.locator('#rtrnDuoQuick').click();
     await page.waitForFunction(count=>{
       const stage=document.getElementById('stage').getBoundingClientRect();
@@ -258,7 +269,7 @@ try {
     console.log('Mobile outdoor seat clearance passed:',id);
   }
   for(const [id,filename,labels] of [['vintage-tea','vintage_tea_room.jpg',['Tea room — wall picture','Tea room — center table picture']],['vintage-man','vintage_good_old_days.jpg',['Wall picture 1','Wall picture 2','Wall picture 3','Wall picture 4']]]){
-    await page.locator('[data-scene="'+id+'"]').tap();
+    await chooseScene(page,id,true);
     await page.waitForFunction(filename=>{const img=document.getElementById('stageBackgroundImage');return img?.src.endsWith(filename)&&img.complete&&img.naturalWidth>=1200&&img.naturalHeight>=675},filename);
     await page.locator('#rtrnSecondBox').waitFor({state:'visible'});
     const host=await page.locator('#cameraBox').boundingBox(),guest=await page.locator('#rtrnSecondBox').boundingBox();
@@ -279,7 +290,7 @@ try {
   }
   async function checkDance(p){
     for(const [id,filename] of [['dance-purple','dance_purple_club.png'],['dance-retro','dance_retro_disco.png']]){
-      await p.locator('[data-scene="'+id+'"]').click();
+      await chooseScene(p,id,p===page);
       await p.waitForFunction(filename=>{const img=document.getElementById('stageBackgroundImage');return img?.src.endsWith(filename)&&img.complete&&img.naturalWidth>=1200},filename);
       await p.waitForFunction(()=>{const stage=document.getElementById('stage'),host=document.getElementById('cameraBox'),banner=document.getElementById('lowerThird');const s=stage.getBoundingClientRect(),h=host.getBoundingClientRect();return stage.classList.contains('rtrn-dance')&&h.height>=s.height*.48&&h.height>h.width&&h.bottom<=banner.getBoundingClientRect().top+1});
       assert(await p.locator('#rtrnSecondBox').isHidden());
@@ -308,7 +319,7 @@ try {
   await checkDance(page);
   // Rotate/resize the preview and exercise headline/ticker independently on a narrow phone.
   for(const [scene,count] of [['vintage-tea',2],['dance-retro',2],['stars',4]]){
-    await page.locator('[data-scene="'+scene+'"]').click();
+    await chooseScene(page,scene,true);
     await page.locator('#rtrnDuoQuick').click();
     for(const [width,height] of [[320,640],[844,390],[390,844]]){
       await page.setViewportSize({width,height});
@@ -438,11 +449,27 @@ try {
   assert.equal(await desktop.locator('#mediaLibraryFold').evaluate(el=>el.open),false);
   assert(await desktop.locator('#rtrnRecordQuick').isVisible());
   await desktop.locator('#sceneFold > summary').click();
+  assert.equal(await desktop.locator('#sceneList .scene-category[open]').count(),0,'All scene categories start closed on desktop');
+  assert.equal(await desktop.locator('#sceneList .scene-category').count(),6,'All built-in scene groups are listed');
+  await desktop.locator('#rtrnSceneSearch').fill('pigeon');
+  assert.deepEqual(await desktop.locator('#sceneList [data-scene]').evaluateAll(nodes=>nodes.map(n=>n.dataset.scene)),['comedy','window-grandma','window-robber']);
+  assert.equal(await desktop.locator('#sceneList .scene-category[open]').count(),1,'Search expands the result group');
+  await desktop.locator('#rtrnSceneSearch').fill('');
+  await chooseScene(desktop,'news');
+  await desktop.locator('[data-scene="news"]').locator('xpath=..').locator('.scene-favorite').click();
+  await desktop.locator('#rtrnSceneFavoritesOnly').check();
+  assert.deepEqual(await desktop.locator('#sceneList [data-scene]').evaluateAll(nodes=>nodes.map(n=>n.dataset.scene)),['news']);
+  await desktop.locator('#rtrnSceneFavoritesOnly').uncheck();
+  assert.deepEqual(await desktop.evaluate(()=>JSON.parse(localStorage.getItem('rtrn-v6-scene-favorites'))),['news']);
+  const beforeIgnoredMessage=await desktop.locator('#sceneFoldCurrent').textContent();
+  await desktop.evaluate(()=>window.postMessage({kind:'state',value:{scene:'comedy',headline:'Untrusted message'}},location.origin));
+  await desktop.waitForTimeout(50);
+  assert.equal(await desktop.locator('#sceneFoldCurrent').textContent(),beforeIgnoredMessage,'Untrusted window messages cannot change the studio');
   await checkDance(desktop);
   const ids=await desktop.locator('#sceneList [data-scene]').evaluateAll(nodes=>nodes.map(n=>n.dataset.scene));
   assert.equal(ids.filter(id=>id.startsWith('holiday-')).length,0);
-  for(const id of ['original-podcast','original-live','news','cozy-1','cozy-2','cozy-3','cozy-4','window-washers','window-grandma','window-robber','window-sunset','window-weather','beach','mountain','porch','gazebo','gazebo-branded','purple-haze','midnight','stars'])assert(ids.includes(id),'Missing '+id);
-  await desktop.locator('[data-scene="window-weather"]').click();
+  for(const id of ['original-podcast','original-live','news','podcast','guest','music','comedy','cozy-1','cozy-2','cozy-3','cozy-4','window-washers','window-grandma','window-robber','window-sunset','window-weather','beach','mountain','porch','gazebo','gazebo-branded','purple-haze','midnight','stars','vintage-tea','vintage-man','dance-purple','dance-retro'])assert(ids.includes(id),'Missing '+id);
+  await chooseScene(desktop,'window-weather');
   await desktop.locator('#rtrnBroadcastTab').click();
   const broadcastControls=desktop.locator('#rtrnBroadcastArea .controls');
   assert.equal(await broadcastControls.evaluate(el=>getComputedStyle(el).columnCount),'2','Desktop broadcast uses compact independent columns');
@@ -476,7 +503,7 @@ try {
   assert.notEqual(await stageImage.getAttribute('src'),before);
   assert(await desktop.locator('#stageBackgroundError').isHidden(),'Weather scene image must load without error');
   for(const id of ['window-washers','window-grandma','window-robber','window-sunset','window-weather']){
-    await desktop.locator('[data-scene="'+id+'"]').click();
+    await chooseScene(desktop,id);
     await desktop.locator('#rtrnSecondBox').waitFor({state:'visible'});
     assert(await desktop.locator('#cameraBox').isVisible(),'Host seat missing: '+id);
     const host=await desktop.locator('#cameraBox').boundingBox(),guest=await desktop.locator('#rtrnSecondBox').boundingBox();
@@ -490,19 +517,25 @@ try {
   assert(await desktop.locator('#rtrnSecondBox').isVisible(),'Snow keeps guest seat');
   await desktop.locator('#weatherSelect').selectOption('rain');
   assert(await desktop.locator('#rtrnSecondBox').isVisible(),'Rain keeps guest seat');
+  await desktop.locator('#sceneList .scene-category[data-category="Outdoor Studios"] > summary').click();
   const beachThumb=desktop.locator('[data-scene="beach"] img');
+  await beachThumb.scrollIntoViewIfNeeded();
   await desktop.waitForFunction(()=>{const img=document.querySelector('[data-scene="beach"] img');return img?.complete&&img.naturalWidth>=1200&&img.naturalHeight>=650});
   assert((await beachThumb.getAttribute('src')).endsWith(beachAssetName));
   const mountainThumb=desktop.locator('[data-scene="mountain"] img');
+  await mountainThumb.scrollIntoViewIfNeeded();
   await desktop.waitForFunction(()=>{const img=document.querySelector('[data-scene="mountain"] img');return img?.complete&&img.naturalWidth>=1200&&img.naturalHeight>=650});
   assert((await mountainThumb.getAttribute('src')).endsWith(mountainAssetName));
   const porchThumb=desktop.locator('[data-scene="porch"] img');
+  await porchThumb.scrollIntoViewIfNeeded();
   await desktop.waitForFunction(()=>{const img=document.querySelector('[data-scene="porch"] img');return img?.complete&&img.naturalWidth>=1200&&img.naturalHeight>=650});
   assert((await porchThumb.getAttribute('src')).endsWith(porchAssetName));
+  await desktop.locator('[data-scene="gazebo"] img').scrollIntoViewIfNeeded();
   await desktop.waitForFunction(()=>{const img=document.querySelector('[data-scene="gazebo"] img');return img?.complete&&img.naturalWidth>=1200&&img.naturalHeight>=650});
+  await desktop.locator('[data-scene="gazebo-branded"] img').scrollIntoViewIfNeeded();
   await desktop.waitForFunction(()=>{const img=document.querySelector('[data-scene="gazebo-branded"] img');return img?.complete&&img.naturalWidth>=1200&&img.naturalHeight>=650});
   for(const id of ['gazebo','gazebo-branded']){
-  await desktop.locator('[data-scene="'+id+'"]').click();
+  await chooseScene(desktop,id);
   await desktop.locator('#rtrnSeatPlaceholder3').waitFor({state:'visible'});
   assert(await desktop.locator('#cameraBox').isVisible());
   assert(await desktop.locator('#rtrnSecondBox').isVisible());
@@ -514,8 +547,8 @@ try {
   assert(await desktop.locator('#rtrnSeatPlaceholder3').isVisible());
   }
   for(const [id,count,frames] of [['purple-haze',2,2],['midnight',4,3],['stars',4,4]]){
+    await chooseScene(desktop,id);
     await desktop.waitForFunction(id=>{const img=document.querySelector('[data-scene="'+id+'"] img');return img?.complete&&img.naturalWidth>=1200&&img.naturalHeight>=650},id);
-    await desktop.locator('[data-scene="'+id+'"]').click();
     const seatIds=['cameraBox','rtrnSecondBox','rtrnSeatPlaceholder3','rtrnSeatPlaceholder4','rtrnSeatPlaceholder5'];
     await desktop.waitForFunction(({seatIds,count})=>seatIds.filter(id=>{const el=document.getElementById(id);return !el.hidden&&getComputedStyle(el).display!=='none'}).length===count,{seatIds,count});
     await desktop.waitForFunction(n=>document.querySelectorAll('#tablePortraits .table-photo').length===n,frames);
@@ -527,25 +560,25 @@ try {
     await desktop.waitForFunction(({seatIds,count})=>seatIds.filter(id=>{const el=document.getElementById(id);return !el.hidden&&getComputedStyle(el).display!=='none'}).length===count,{seatIds,count});
   }
   for(const id of ['beach','mountain','porch']){
-    await desktop.locator('[data-scene="'+id+'"]').click();
+    await chooseScene(desktop,id);
     await desktop.locator('#rtrnDuoQuick').click();
     assert(await desktop.locator('#rtrnSecondBox').isVisible());
     await desktop.locator('#rtrnSoloQuick').click();
     assert(!(await desktop.locator('#rtrnSecondBox').isVisible()));
   }
   for(const [id,count] of [['cozy-1',1],['cozy-2',2],['cozy-3',3],['cozy-4',4],['beach',2],['mountain',2],['porch',2],['gazebo',3],['gazebo-branded',3],['original-podcast',1],['original-live',1],['news',2]]){
-    await desktop.locator('[data-scene="'+id+'"]').click();
+    await chooseScene(desktop,id);
     await desktop.waitForFunction(()=>document.querySelectorAll('#tablePortraits .table-photo').length===2);
     if(count){await desktop.waitForFunction(n=>['cameraBox','rtrnSecondBox','rtrnSeatPlaceholder3','rtrnSeatPlaceholder4'].filter(id=>{const e=document.getElementById(id);return !e.hidden&&getComputedStyle(e).display!=='none'}).length===n,count);}
   }
   for(const [scene,left,right] of [['cozy-1',8.5,88.5],['cozy-2',2,94.5]]){
-    await desktop.locator('[data-scene="'+scene+'"]').click();
+    await chooseScene(desktop,scene);
     await desktop.waitForFunction(()=>document.querySelectorAll('#tablePortraits .table-photo').length===2);
     const frames=await desktop.locator('#tablePortraits .table-photo').evaluateAll(nodes=>nodes.map(n=>({left:parseFloat(n.style.left),border:getComputedStyle(n,'::after').borderTopStyle})));
     assert.deepEqual(frames.map(f=>f.left),[left,right],'Photos should sit on the outer tables');
     assert(frames.every(f=>f.border==='ridge'),'Both end-table photos should have raised gold borders');
   }
-  await desktop.locator('[data-scene="cozy-3"]').click();
+  await chooseScene(desktop,'cozy-3');
   assert(await desktop.locator('#rtrnSeatPlaceholder3').isVisible(),'Three-seat sofa must show its middle guest');
   assert(await desktop.locator('#rtrnSeatPlaceholder4').isHidden(),'Three-seat sofa must not show a fourth guest');
   assert(await desktop.locator('#stage').evaluate(el=>el.classList.contains('rtrn-portrait-seats')),'Cozy 3 portrait frames must be enabled');
@@ -553,11 +586,11 @@ try {
   assert(await desktop.locator('#rtrnSeatPlaceholder3').isHidden(),'Solo must hide the middle guest');
   await desktop.locator('#rtrnDuoQuick').click();
   assert(await desktop.locator('#rtrnSeatPlaceholder3').isVisible(),'Guest mode must restore the middle guest');
-  await desktop.locator('[data-scene="cozy-4"]').click();
+  await chooseScene(desktop,'cozy-4');
   assert(await desktop.locator('#stage').evaluate(el=>el.classList.contains('rtrn-portrait-seats')),'Cozy 4 portrait frames must be enabled');
   // Check actual stage-relative positions, not viewport pixels.
   for(const [scene,count,width] of [['cozy-3',3,21],['cozy-4',4,16]]){
-    await desktop.locator('[data-scene="'+scene+'"]').click();
+    await chooseScene(desktop,scene);
     await desktop.waitForFunction(({count,width})=>['cameraBox','rtrnSecondBox','rtrnSeatPlaceholder3','rtrnSeatPlaceholder4'].slice(0,count).every(id=>{const e=document.getElementById(id);return !e.hidden&&parseFloat(e.style.width)===width;}),{count,width});
     const frames=await desktop.locator('#tablePortraits .table-photo').evaluateAll(nodes=>nodes.map(n=>({left:parseFloat(n.style.left),right:parseFloat(n.style.left)+parseFloat(n.style.width),border:getComputedStyle(n,'::after').borderTopStyle})));
     assert.equal(frames.length,2);assert(frames[0].right<10&&frames[1].left>90,'Small photos belong on outer end tables');assert(frames.every(f=>f.border==='ridge'),'Small photos need visible gold frame molding');
@@ -599,7 +632,7 @@ try {
   await desktop.locator('#newSceneFiles').setInputFiles({name:'five-seat-test.png',mimeType:'image/png',buffer:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jR2sAAAAASUVORK5CYII=','base64')});
   await desktop.locator('#addCustomScenes').click();
   const custom=desktop.locator('[data-scene^="custom-scene-"]').first();
-  await custom.click();
+  await chooseScene(desktop,await custom.getAttribute('data-scene'));
   await desktop.locator('#rtrnBroadcastTab').click();
   await desktop.locator('#rtrnSeatsFold > summary').click();
   const seatIds=['cameraBox','rtrnSecondBox','rtrnSeatPlaceholder3','rtrnSeatPlaceholder4','rtrnSeatPlaceholder5'];
@@ -706,9 +739,12 @@ try {
   // Reload intentionally collapses the scene selector; open it as a user would.
   assert.equal(await desktop.locator('#sceneFold').evaluate(el=>el.open),false);
   await desktop.locator('#sceneFold > summary').click();
+  assert.equal(await desktop.locator('#sceneList .scene-category[open]').count(),0,'Reload closes scene categories');
+  assert.equal(await desktop.locator('[data-scene="news"]').locator('xpath=..').locator('.scene-favorite').getAttribute('aria-pressed'),'true','Favorite survives reload');
+  await desktop.locator('#sceneList .scene-category[data-category="Cozy Studios"] > summary').click();
   await desktop.locator('#sceneFold [data-scene="cozy-1"]').waitFor({state:'visible'});
   for(const scene of ['cozy-1','cozy-2','original-podcast','original-live']){
-    await desktop.locator('[data-scene="'+scene+'"]').click();
+    await chooseScene(desktop,scene);
     await desktop.waitForFunction(()=>document.querySelectorAll('#tablePortraits .table-photo').length===2&&document.getElementById('stage').classList.contains('rtrn-gold-table-frames'));
     const frames=await desktop.locator('#tablePortraits .table-photo').evaluateAll(nodes=>nodes.map(n=>({x:parseFloat(n.style.left),border:getComputedStyle(n,'::after').borderTopStyle})));
     assert(frames.every(f=>f.border==='ridge'),'Gold picture frame molding must be visible');
@@ -719,7 +755,7 @@ try {
   // A fresh page must restore the original video bytes, queue order and selected answer.
   await desktop.reload();
   await desktop.locator('#sceneFold > summary').click();
-  await desktop.locator('#sceneFold [data-scene="cozy-2"]').click();
+  await chooseScene(desktop,'cozy-2');
   await desktop.locator('#rtrnDuoQuick').click();
   await desktop.locator('#rtrnInterviewFold > summary').click();
   await desktop.locator('#rtrnInterviewProjects option[value="Comedy interview"]').waitFor({state:'attached'});
