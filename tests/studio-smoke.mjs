@@ -150,6 +150,13 @@ try {
   assert.equal(storedCover,cover,'Saved show cover survives browser storage');
   assert.equal(recordingDownloads,0,'Saving a recording must not start an unrequested duplicate download');
   assert.match(await page.locator('#rtrnRecordStatus').textContent(),/Show saved in this browser/);
+  await page.locator('#mobileDock [data-mobile-target="settings"]').tap();
+  await page.locator('#rtrnRecordingFold > summary').tap();
+  assert(await page.locator('#rtrnVideoDownload').isVisible(),'The saved video download is reachable on a phone');
+  const [mobileBackup]=await Promise.all([page.waitForEvent('download'),page.locator('#rtrnVideoDownload').tap()]);
+  assert.equal(mobileBackup.suggestedFilename(),await page.locator('#rtrnVideoDownload').getAttribute('download'));
+  assert.equal(recordingDownloads,1,'One tap makes one backup download');
+  await page.locator('#rtrnRecordingFold > summary').tap();
   const coverInfo=await page.evaluate(async url=>{
     const image=new Image();image.src=url;await image.decode();
     const canvas=document.createElement('canvas');canvas.width=48;canvas.height=27;
@@ -378,9 +385,10 @@ try {
   assert(webm.fixed>0&&webm.raw>0,'Finalized WebM has video data');
   assert(await verifySeekable(desktop),'Finalized WebM supports finite duration, seek, and replay');
   await desktop.locator('#rtrnVideoDownload').evaluate(link=>{link.download='RTRN-backup-test.webm';link.hidden=false});
-  const finishedDownload=desktop.waitForEvent('download');
-  await desktop.locator('#rtrnVideoDownload').click();
-  const savedFile=await finishedDownload;
+  await desktop.locator('#rtrnBroadcastTab').click();
+  await desktop.locator('#rtrnRecordingFold > summary').click();
+  assert(await desktop.locator('#rtrnVideoDownload').isVisible(),'The saved video download is reachable on desktop');
+  const [savedFile]=await Promise.all([desktop.waitForEvent('download'),desktop.locator('#rtrnVideoDownload').click()]);
   assert.equal(savedFile.suggestedFilename(),'RTRN-backup-test.webm');
   assert((await readFile(await savedFile.path())).length>0,'Download contains recorded video bytes');
   await desktop.reload();

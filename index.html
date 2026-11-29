@@ -884,11 +884,11 @@ body:not(.output-mode){touch-action:pan-y pinch-zoom}
 <div style="padding:0 0 8px">
 <ol>
 <li><strong>Record your character first:</strong> Put on a costume and use your phone camera to record one short answer per interview question. Name them 01, 02, 03 in order. Optionally record a silent listening or reaction clip.</li>
-<li><strong>Set up the studio:</strong> Change back into your host outfit. Choose a scene with at least two seats and select Guest seats. Open Virtual Guest Interview, choose the guest seat, then select Scripted interview (answer clips).</li>
+<li><strong>Set up the studio:</strong> Change back into your host outfit. Add an optional show title below the preview. Choose a scene with at least two seats and select Guest seats. Open Virtual Guest Interview, choose the guest seat, then select Scripted interview (answer clips).</li>
 <li><strong>Prepare your questions:</strong> Upload your answer clips, select each clip and enter its Host question / cue notes. Add your optional listening clip. Enable Cue next answer when a clip finishes so each answer waits for you.</li>
 <li><strong>Practice:</strong> Tap Start rehearsal, ask a question, then tap Play answer. Repeat for each clip. Tap End rehearsal to reset the first answer and allow recording.</li>
 <li><strong>Record both roles:</strong> Start your host camera, check your microphone, wear headphones to avoid echo, then tap Start recording. Ask each question out loud, press Play answer, and react naturally. Repeat until finished.</li>
-<li><strong>Save and review:</strong> Tap Stop &amp; save video. Check that both voices and both seats appear in the saved show before sharing. Try a 30-second test first.</li>
+<li><strong>Save and review:</strong> Tap Stop &amp; save video and wait for the library save message. Tap Download finished show once for a backup. Replay it and check both voices and both seats before sharing. Try a 30-second test first.</li>
 </ol>
 <p class="mini">Example: Host: “What's your favorite hobby?” Character: “Mindin' everybody else's business!” Save your interview setup and keep backups of the original clips.</p>
 </div></details>
@@ -926,11 +926,11 @@ body:not(.output-mode){touch-action:pan-y pinch-zoom}
 <p class="mini">The original Podcast Studio also lets you add photos inside its gold wall frames in Photos &amp; Frames. Use Music only to pick a song.</p>
 </details>
 <details class="control-block rtrn-broadcast-fold rtrn-record-controls" id="rtrnRecordingFold"><summary>Record finished show &amp; saved video editor</summary>
-<p>The video includes the selected studio scene, camera video, wall photos, tribute card, titles, microphone, music and available effects. Tap Record, present your show, then Stop &amp; save. Keep this tab open until the download finishes.</p>
+<p>The video includes the selected studio scene, camera video, wall photos, tribute card, titles, microphone, music and available effects. Enter an optional show title below the preview. Tap Record, present your show, then Stop &amp; save. Keep this tab open until the browser confirms the library save, then tap Download once for a backup.</p>
 <div class="switch-line"><span>Record without microphone (silent voices)</span><input id="rtrnSilentRecording" type="checkbox"/></div>
 <div class="rtrn-action-grid"><button class="btn btn-primary" id="rtrnRecordStart" type="button">● Start recording</button><button class="btn btn-danger" disabled="" id="rtrnRecordStop" type="button">■ Stop &amp; save video</button><button class="btn" id="rtrnBleepBroadcast" type="button">🔇 Bleep words (0.8 seconds)</button></div>
 <div aria-live="polite" id="rtrnRecordStatus" role="status">Ready. Test the camera and music before recording.</div>
-<a hidden="" id="rtrnVideoDownload">Download saved show again</a>
+<a hidden="" id="rtrnVideoDownload">Download finished show</a>
 <p class="mini">Recording stays on this device. A phone browser may limit long recordings; leave enough storage and try a short test first.</p>
 <section aria-labelledby="rtrnShowLibHeading" class="rtrn-v6-show-library" id="rtrnShowsPanel">
 <h3 id="rtrnShowLibHeading">📼 Saved shows &amp; video editor (test)</h3>
@@ -946,7 +946,7 @@ body:not(.output-mode){touch-action:pan-y pinch-zoom}
 <p><strong>Example:</strong> To censor a word from 12.5 to 13.2 seconds, enter 12.5 for Start time and 13.2 for End time, choose Bleep this section and export. To remove a long pause instead, choose Cut this section.</p>
 <p><strong>Phone tip:</strong> Test with a short video first. Make sure there is free storage and leave the app in the foreground. If your browser cannot export, try a supported desktop browser.</p>
 </div></details>
-<p class="mini">Finished shows save to this browser when your device has room, and still download as backups. Choose a show or import a video. Mark the unwanted section and cut it, or replace its sound with a bleep. Export makes a <strong>new copy</strong> in real time; your original stays untouched.</p>
+<p class="mini">Finished shows save to this browser when your device has room. Tap Download once for a separate backup. Choose a show or import a video to edit; mark a section and cut it or replace its sound with a bleep. Export makes a <strong>new copy</strong> in real time; your original stays untouched.</p>
 <label for="rtrnSavedSelect">Choose a saved show</label>
 <select id="rtrnSavedSelect"><option value="">No saved shows yet</option></select>
 <div class="rtrn-action-grid"><button class="btn" id="rtrnDownloadSaved" type="button">⬇ Download selected show</button><button class="btn" id="rtrnDeleteSaved" type="button">Delete selected show</button></div>
