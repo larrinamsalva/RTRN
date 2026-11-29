@@ -46,6 +46,16 @@ try {
   await page.goto(url);
   await page.locator('#rtrnRecordQuick').waitFor({state:'visible'});
   assert.equal(await page.locator('details[open]').count(),0,'All expandable sections start closed on mobile');
+  await page.locator('#rtrnControlMap > summary').tap();
+  assert.equal(await page.locator('#rtrnControlMap [data-control-section]').count(),12);
+  await page.locator('[data-control-section="saved"]').tap();
+  assert(await page.locator('#rtrnSavedSelect').isVisible(),'Saved Recordings is reachable from the phone guide');
+  await page.locator('[data-control-section="camera"]').tap();
+  assert(await page.locator('#rtrnAudioInput').isVisible(),'Microphone setup is reachable from the phone guide');
+  assert(await page.locator('#rtrnCameraQuick').isVisible(),'Camera shortcut stays accessible');
+  await page.locator('#rtrnSavedShowsFold').evaluate(el=>el.open=false);
+  await page.locator('#rtrnAudioSetup > summary').tap();
+  await page.locator('#rtrnControlMap > summary').tap();
   const editorHelp=page.locator('#rtrnEditorHelp');
   assert.equal(await editorHelp.evaluate(el=>el.open),false,'Editor directions start closed');
   assert.match(await editorHelp.textContent(),/Mark start at playhead/);
@@ -191,14 +201,16 @@ try {
       const guide=page.locator('#rtrnSelfInterviewHelp');
       assert.equal(await guide.evaluate(el=>el.open),false,'Self-interview guide starts closed');
       assert.equal(await page.locator('#rtrnBroadcastArea .controls').evaluate(el=>getComputedStyle(el).columnCount),'1');
+      await page.locator('#rtrnHelpFold > summary').tap();
       await guide.locator('summary').tap();
       assert.equal(await guide.evaluate(el=>el.open),true);
       assert.match(await guide.textContent(),/Record your character first/);
       assert.match(await guide.textContent(),/Play answer/);
       await guide.locator('summary').tap();
       assert.equal(await guide.evaluate(el=>el.open),false);
+      await page.locator('#rtrnHelpFold > summary').tap();
       const folds=page.locator('#rtrnBroadcastArea .controls > details.rtrn-broadcast-fold');
-      assert.equal(await folds.count(),7);
+      assert.equal(await folds.count(),6);
       assert.equal(await page.locator('#rtrnBroadcastArea .controls > details[open]').count(),0);
       const headline=page.locator('#rtrnHeadlineFold'), camera=page.locator('#rtrnCameraFold');
       assert(await page.locator('#headlineInput').isHidden());
@@ -517,13 +529,23 @@ try {
   assert.equal(await broadcastControls.evaluate(el=>getComputedStyle(el).display),'block','Broadcast cards no longer stretch in grid rows');
   const selfGuide=desktop.locator('#rtrnSelfInterviewHelp');
   assert.equal(await selfGuide.evaluate(el=>el.open),false);
+  await desktop.locator('#rtrnHelpFold > summary').click();
   await selfGuide.locator('summary').click();
   assert.equal(await selfGuide.evaluate(el=>el.open),true);
   assert.match(await selfGuide.textContent(),/Stop & save video/);
   await selfGuide.locator('summary').click();
   assert.equal(await selfGuide.evaluate(el=>el.open),false);
-  assert.equal(await broadcastControls.locator(':scope > details.rtrn-broadcast-fold').count(),7);
+  await desktop.locator('#rtrnHelpFold > summary').click();
+  assert.equal(await broadcastControls.locator(':scope > details.rtrn-broadcast-fold').count(),6);
   assert.equal(await broadcastControls.locator(':scope > details[open]').count(),0);
+  assert(await desktop.locator('#rtrnSavedSelect').isHidden());
+  await desktop.locator('#rtrnSavedShowsFold > summary').click();
+  assert(await desktop.locator('#rtrnSavedSelect').isVisible(),'Saved Recordings opens independently');
+  await desktop.locator('#rtrnSavedShowsFold > summary').click();
+  assert(await desktop.locator('#rtrnVideoImport').isHidden());
+  await desktop.locator('#rtrnVideoEditorFold > summary').click();
+  assert(await desktop.locator('#rtrnVideoImport').isVisible(),'Video Editor opens independently');
+  await desktop.locator('#rtrnVideoEditorFold > summary').click();
   const recordFold=desktop.locator('#rtrnRecordingFold');
   assert(await desktop.locator('#rtrnRecordStart').isHidden());
   await recordFold.locator(':scope > summary').click();
@@ -531,6 +553,7 @@ try {
   await recordFold.locator(':scope > summary').click();
   assert(await desktop.locator('#rtrnRecordStart').isHidden());
   assert(await desktop.locator('#rtrnRecordQuick').isVisible(),'Quick recording remains accessible');
+  await desktop.locator('#rtrnSettingsFold > summary').click();
   await desktop.locator('#weatherView > summary').click();
   await desktop.locator('#rtrnSeatsFold > summary').click();
   assert.equal(await desktop.locator('#weatherView').evaluate(el=>el.open),true,'Weather and seats can stay open independently');
@@ -899,6 +922,14 @@ try {
   await desktop.locator('#rtrnInterviewUpload').setInputFiles(guestFile('new-answer.webm'));
   assert.equal(await question.inputValue(),'','New answer must not inherit removed notes');
   console.log('Private host notes, ordering, save/restore, cue and removal passed.');
+  await desktop.locator('#rtrnControlMap > summary').click();
+  const routes=[['setup','rtrnHeadlineFold'],['scenes','sceneFold'],['guests','rtrnSeatsFold'],['camera','rtrnAudioSetup'],['interview','rtrnInterviewFold'],['music','mediaLibraryFold'],['photos','wallFramesFold'],['recording','rtrnRecordingFold'],['editor','rtrnVideoEditorFold'],['saved','rtrnSavedShowsFold'],['help','rtrnHelpFold'],['settings','rtrnSettingsFold']];
+  for(const [key,id] of routes){
+    await desktop.locator('[data-control-section="'+key+'"]').click();
+    assert(await desktop.locator('#'+id).isVisible(),'Control Room section not reachable: '+key);
+    assert(await desktop.locator('#'+id).evaluate(el=>el.open),'Control Room section not opened: '+key);
+  }
+  console.log('All twelve Control Room routes opened their actual controls.');
   assert.deepEqual(desktopErrors,[],'No uncaught desktop browser errors');
 
 } finally {await browser.close();await new Promise(resolve=>server.close(resolve));}
