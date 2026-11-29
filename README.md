@@ -14,7 +14,7 @@ The **Control Room · 12 sections** guide below the preview opens the real setup
 
 ## Privacy and storage
 
-Uploads, scripts, and recordings are stored locally in the browser. **Stop & save** saves the recording to the browser library; tap **Download finished show** once to keep a separate copy. If browser storage is full or unavailable, download before leaving the tab. Back up the library before changing browsers, devices or site addresses; local data does not automatically transfer. Do not commit personal photos, recordings, or credentials. The public repository contains the studio software and bundled artwork/audio, not the user's media library.
+Uploads, scripts, and recordings are stored locally in the browser. **Stop & save** saves the recording to the browser library and confirms the result directly below the preview. **Open Saved Recordings** shows the browser copy. Tap **Download finished show** below the preview to keep a separate file in the device's Downloads area. If browser storage is full or unavailable, the result says so and keeps the download available; download before leaving the tab. Back up the library before changing browsers, devices or site addresses; local data does not automatically transfer. Do not commit personal photos, recordings, or credentials. The public repository contains the studio software and bundled artwork/audio, not the user's media library.
 
 ## Development and release
 
