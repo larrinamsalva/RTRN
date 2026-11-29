@@ -29,6 +29,10 @@ assert(definition,'Scene catalog must exist');
 const scenes=vm.runInNewContext('('+definition[1]+')');
 const sceneIds=scenes.map(scene=>scene.id);
 assert.equal(new Set(sceneIds).size,sceneIds.length,'Scene IDs must be unique');
+const catalog=html.match(/const SCENE_CATEGORY_IDS=(\{[\s\S]*?\});/);
+assert(catalog,'Scene categories must exist');
+const categorized=Object.values(vm.runInNewContext('('+catalog[1]+')')).flat();
+assert.deepEqual([...categorized].sort(),[...sceneIds].sort(),'Every built-in scene must appear exactly once in the picker');
 const artStart=html.indexOf('const ART = ')+12;
 assert(artStart>=12,'Embedded artwork must exist');
 const artEnd=html.indexOf('};',artStart)+1;
@@ -41,5 +45,5 @@ for(const scene of scenes)assert(artKeys.has(scene.img),`Missing artwork for ${s
 for(const [,name] of html.matchAll(/\bART\.\w+\s*=\s*new URL\(['"]([^'"]+)['"]/g)){
   assert(existsSync(resolve(root,name)),`Missing scene asset: ${name}`);
 }
-assert.equal(scenes.length,28,'All 28 known built-in scenes must remain available');
+assert.equal(scenes.length,33,'The 28 original scenes and five added studio sets must remain available');
 console.log(`Static audit passed: ${scripts.length} scripts, ${ids.length} control IDs, ${scenes.length} scenes and their local assets.`);

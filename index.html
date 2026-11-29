@@ -996,6 +996,10 @@ const windowView=content=>scenicSVG('<image href="'+ART.news+'" width="1280" hei
 ART.washers=ART.news;
 const windowCrop=(box)=>windowView('<svg width="238" height="388" viewBox="'+box+'" preserveAspectRatio="xMidYMid slice"><image href="'+ART.comedy+'" width="1280" height="720"/></svg>');
 ART.grandma=windowCrop('515 54 340 340');ART.robber=windowCrop('928 30 345 350');
+// Two existing comedy characters share the same desk window in this set.
+ART.grandmaRobber=windowView('<svg width="119" height="388" viewBox="515 54 340 340" preserveAspectRatio="xMidYMid slice"><image href="'+ART.comedy+'" width="1280" height="720"/></svg><svg x="119" width="119" height="388" viewBox="928 30 345 350" preserveAspectRatio="xMidYMid slice"><image href="'+ART.comedy+'" width="1280" height="720"/></svg>');
+// A fictional cart stunt outside the studio window, drawn locally for offline use.
+ART.cartSkateboard=windowView('<defs><linearGradient id="cartSky" x2="0" y2="1"><stop stop-color="#615297"/><stop offset="1" stop-color="#f3ad78"/></linearGradient></defs><rect width="238" height="388" fill="url(#cartSky)"/><path d="M0 248l58-80 48 69 55-98 77 110v139H0Z" fill="#483e72"/><path d="M0 301h238v87H0Z" fill="#343249"/><path d="M12 309h212" stroke="#f6dca4" stroke-width="5"/><g fill="none" stroke="#f6e9d4" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M19 137h24l18 82h122l27-71H52"/><path d="M73 165h125M84 186h107"/><circle cx="82" cy="239" r="8"/><circle cx="172" cy="239" r="8"/><path d="M26 276q93 25 187 0"/></g><circle cx="57" cy="283" r="9" fill="#b8e6da"/><circle cx="184" cy="283" r="9" fill="#b8e6da"/><path d="M101 97q25-29 51 0M125 72v39" stroke="#fff3ca" stroke-width="6" fill="none" stroke-linecap="round"/>');
 ART.sunset=windowView('<defs><linearGradient id="ss" x2="0" y2="1"><stop stop-color="#523b91"/><stop offset=".56" stop-color="#e97785"/><stop offset="1" stop-color="#ffd68b"/></linearGradient></defs><rect width="238" height="388" fill="url(#ss)"/><circle cx="135" cy="216" r="42" fill="#fff0b0"/><path d="M0 258L60 200 105 263 151 230 238 270V388H0Z" fill="#554562"/><path d="M0 303L45 277 104 316 182 281 238 315V388H0Z" fill="#242e45"/>');
 const weatherWindow=snow=>windowView('<rect width="238" height="388" fill="#788da3"/><path d="M0 280L52 226 99 280 169 205 238 278V388H0Z" fill="'+(snow?'#e9f0f1':'#46596b')+'"/>'+Array.from({length:64},(_,i)=>{const x=(i*79+11)%238,y=(i*113+15)%388;return snow?'<circle cx="'+x+'" cy="'+y+'" r="'+(2+i%4)+'" fill="#fff" opacity=".85"/>':'<path d="M'+x+' '+y+'l-9 25" stroke="#d7eaff" stroke-opacity=".65" stroke-width="2"/>'}).join(''));
 ART.snow=weatherWindow(true);ART.rain=weatherWindow(false);
@@ -1058,6 +1062,11 @@ const SCENES=[
 {"id":"window-robber","name":"Robber & Pigeon Patrol","desc":"Fictional window comedy","img":"robber","label":"RTRN • FICTIONAL COMEDY","headline":"Stories worth sharing.","group":"🪟 Window & Weather Scenes","fictional":true},
 {"id":"window-sunset","name":"Sunset Window","desc":"Warm evening sky for any occasion","img":"sunset","label":"ROADS TO RECOGNITION","headline":"Stories worth sharing.","group":"🪟 Window & Weather Scenes","fictional":false},
 {"id":"window-weather","name":"Live Weather Window","desc":"Live U.S. conditions or manual snow and rain","img":"snow","label":"ROADS TO RECOGNITION","headline":"Stories worth sharing.","group":"🪟 Window & Weather Scenes","fictional":false},
+{id:'window-rain',name:'Rain Window Studio',desc:'Rainy window set · manual scenery, not live weather',img:'rain',label:'ROADS TO RECOGNITION',headline:'Stories worth sharing.',fictional:false},
+{id:'window-snow',name:'Snow Window Studio',desc:'Snowy window set · manual scenery, not live weather',img:'snow',label:'ROADS TO RECOGNITION',headline:'Stories worth sharing.',fictional:false},
+{id:'sunset-tribute',name:'Sunset Tribute Studio',desc:'Quiet sunset window · tribute photo and two seats',img:'sunset',label:'ROADS TO RECOGNITION • SUNSET TRIBUTE',headline:'A life worth remembering.',fictional:false,solemn:true},
+{id:'window-grandma-robber',name:'Grandma and Robber',desc:'Both comedy characters in the window · fictional',img:'grandmaRobber',label:'RTRN • FICTIONAL COMEDY',headline:'Grandma and the robber cross paths.',fictional:true},
+{id:'window-cart-skateboard',name:'Shopping Cart Skateboard',desc:'Fictional cart stunt outside the studio window',img:'cartSkateboard',label:'RTRN • FICTIONAL COMEDY',headline:'Shopping Cart Steve is rolling by!',fictional:true},
 {"id":"beach","name":"Beach Conversation","desc":"Two beach chairs · host and guest","img":"beach","label":"ROADS TO RECOGNITION","headline":"Stories worth sharing.","group":"🏞️ Outdoor Studios","fictional":false},
 {"id":"mountain","name":"Mountain Nature Retreat","desc":"Two nature chairs · host and guest","img":"mountain","label":"ROADS TO RECOGNITION","headline":"Stories worth sharing.","group":"🏞️ Outdoor Studios","fictional":false},
 {"id":"porch","name":"Country Front Porch","desc":"Two wooden rocking chairs · host and guest","img":"porch","label":"ROADS TO RECOGNITION • PORCH CONVERSATIONS","headline":"Come sit a spell and share your story.","group":"🏞️ Outdoor Studios","fictional":false},
@@ -1082,14 +1091,15 @@ let outputWindow=null,stream=null,camTimer=0,lastCamDraw=0,flashTimer=null;
  window.RTRNTrustedOutputMessage=event=>event.origin===location.origin && (outputMode?event.source===window.opener:event.source===outputWindow);
 const sceneList=el('sceneList');
 const sceneSearch=el('rtrnSceneSearch'),sceneFavoritesOnly=el('rtrnSceneFavoritesOnly');
+const sceneUserOpenCategories=new Set();
 const SCENE_CATEGORIES=['Original Studios','Cozy Studios','Outdoor Studios','Specialty Studios','Weather Studios','Comedy & Animated Scenes','My Custom Scenes','Other Studios'];
 const SCENE_CATEGORY_IDS={
  'Original Studios':['original-podcast','original-live','news','podcast','guest'],
  'Cozy Studios':['cozy-1','cozy-2','cozy-3','cozy-4'],
  'Outdoor Studios':['beach','mountain','porch','gazebo','gazebo-branded','purple-haze','stars'],
- 'Specialty Studios':['music','midnight','vintage-tea','vintage-man','dance-purple','dance-retro'],
- 'Weather Studios':['window-sunset','window-weather'],
- 'Comedy & Animated Scenes':['comedy','window-washers','window-grandma','window-robber']
+ 'Specialty Studios':['music','midnight','vintage-tea','vintage-man','dance-purple','dance-retro','sunset-tribute'],
+ 'Weather Studios':['window-sunset','window-weather','window-rain','window-snow'],
+ 'Comedy & Animated Scenes':['comedy','window-washers','window-grandma','window-robber','window-grandma-robber','window-cart-skateboard']
 };
 function sceneCategory(s){
  if(s.custom)return 'My Custom Scenes';
@@ -1098,7 +1108,6 @@ function sceneCategory(s){
 let sceneFavorites=new Set();
 try{const saved=JSON.parse(localStorage.getItem('rtrn-v6-scene-favorites')||'[]');if(Array.isArray(saved))sceneFavorites=new Set(saved.filter(id=>typeof id==='string'&&id.length<100));}catch(e){}
 function renderSceneChoices(){
-  const openGroups=new Set([...sceneList.querySelectorAll('.scene-category[open]')].map(node=>node.dataset.category));
   const query=sceneSearch.value.trim().toLocaleLowerCase();
   const favoritesOnly=sceneFavoritesOnly.checked;
  sceneList.replaceChildren();
@@ -1108,8 +1117,9 @@ function renderSceneChoices(){
    if(!matches.length)continue;
    visibleCount+=matches.length;
    const group=document.createElement('details');group.className='scene-category';group.dataset.category=category;
-   group.open=openGroups.has(category)||!!query||favoritesOnly;
+   group.open=sceneUserOpenCategories.has(category)||!!query||favoritesOnly;
    const summary=document.createElement('summary');summary.textContent=category+' ';
+   summary.addEventListener('click',()=>{if(group.open)sceneUserOpenCategories.delete(category);else sceneUserOpenCategories.add(category)});
    const count=document.createElement('span');count.className='scene-category-count';count.textContent=matches.length+' scene'+(matches.length===1?'':'s');summary.append(count);
    const grid=document.createElement('div');grid.className='scene-category-grid';group.append(summary,grid);
    for(const s of matches){
@@ -2447,6 +2457,9 @@ const frameLayout={
   {id:'cozy-4-wall-4',name:'Four Seats — wall frame 4 (photo or video)',box:[575,45,127,110],shape:'polygon(0 0,100% 0,100% 100%,0 100%)'}
  ]
 };
+// These sets reuse the news desk artwork outside the window. Give their wall
+// logo and shelf frames separate saved photo IDs from the original News Desk.
+for(const art of ['grandmaRobber','cartSkateboard'])frameLayout[art]=frameLayout.news.map(def=>({...def,id:art+'-'+def.id}));
 // Coordinates are normalized percentages, independent of artwork pixel size.
 const tabletop=(art,side,box)=>({id:art+'-table-'+side,name:art==='vintageTea'?'Tea room — center table picture':['news','washers','grandma','robber','sunset','snow','rain'].includes(art)?(side==='left'?'Small picture 1 — back table between chairs':'Small picture 2 — side table by window'):(side==='left'?'Left':side==='right'?'Right':'Frame '+side)+' desk / table photo',box,percent:true,table:true,shape:'polygon(0 0,100% 0,100% 100%,0 100%)'});
 const tabletopPositions={
@@ -2472,6 +2485,8 @@ const tabletopPositions={
  sunset:[[45.5,49.1,5,11.6],[79.6,49.4,4.7,11.1]],
  snow:[[45.5,49.1,5,11.6],[79.6,49.4,4.7,11.1]],
  rain:[[45.5,49.1,5,11.6],[79.6,49.4,4.7,11.1]],
+ grandmaRobber:[[45.5,49.1,5,11.6],[79.6,49.4,4.7,11.1]],
+ cartSkateboard:[[45.5,49.1,5,11.6],[79.6,49.4,4.7,11.1]],
  podcast:[[10,65,6,10],[85,65,6,10]]
 };
 for(const [art,boxes] of Object.entries(tabletopPositions)){
@@ -2977,7 +2992,7 @@ refresh();
   const isVintage=()=>['vintage-tea','vintage-man'].includes(state.scene);
   const isDance=()=>['dance-purple','dance-retro'].includes(state.scene);
   const isCozy = () => /^cozy-[1-4]$/.test(state.scene)||isOutdoor()||isVintage();
-  const isWindowScene = () => /^window-(washers|grandma|robber|sunset|weather)$/.test(state.scene);
+  const isWindowScene = () => /^window-(washers|grandma|robber|sunset|weather|rain|snow|grandma-robber|cart-skateboard)$/.test(state.scene)||state.scene==='sunset-tribute';
   const isCustom = () => state.scene.startsWith('custom-scene-');
   const isOriginalDesk=()=>['original-podcast','original-live'].includes(state.scene);
   const goldTableScene=()=>isVintage()||state.scene==='news'||isWindowScene()||isOriginalDesk()||/^cozy-[1-4]$/.test(state.scene);
@@ -2994,7 +3009,7 @@ refresh();
     'cozy-2':{oneX:15.5,oneY:48,oneSize:18,twoX:66.5,twoY:48,twoSize:18},
     'cozy-3':{oneX:13.5,oneY:43,oneSize:21,twoX:65.5,twoY:43,twoSize:21},
     'cozy-4':{oneX:9,oneY:37,oneSize:16,twoX:31,twoY:37,twoSize:16},
-    ...Object.fromEntries(['news','window-washers','window-grandma','window-robber','window-sunset','window-weather'].map(id=>[id,{oneX:13,oneY:35,oneSize:24,twoX:54,twoY:35,twoSize:24}])),
+    ...Object.fromEntries(['news','window-washers','window-grandma','window-robber','window-sunset','window-weather','window-rain','window-snow','sunset-tribute','window-grandma-robber','window-cart-skateboard'].map(id=>[id,{oneX:13,oneY:35,oneSize:24,twoX:54,twoY:35,twoSize:24}])),
     beach:{oneX:9.5,oneY:30,oneSize:23,twoX:67.5,twoY:30,twoSize:23},
     mountain:{oneX:14.5,oneY:33,oneSize:19,twoX:70.5,twoY:33,twoSize:19},
     porch:{oneX:11.8,oneY:39,oneSize:18,twoX:65.1,twoY:39, twoSize:13.6},
@@ -3163,7 +3178,7 @@ refresh();
     if(layout==='duo')Object.assign(conf,{oneX:23,oneY:22,oneSize:36,twoX:50,twoY:22,twoSize:34});
     save();syncControls();paintHostLayers();
   }
-  window.RTRNChooseSceneSeats=id=>{if(id.startsWith('custom-scene-')){chooseLayout(seatCount()>1?'duo':'solo');return}if(['vintage-tea','vintage-man','cozy-2','cozy-3','cozy-4','beach','mountain','porch','gazebo','gazebo-branded','purple-haze','midnight','stars','news','window-washers','window-grandma','window-robber','window-sunset','window-weather'].includes(id))chooseLayout('duo');else if(['cozy-1','original-podcast','original-live','dance-purple','dance-retro'].includes(id))chooseLayout('solo');};
+  window.RTRNChooseSceneSeats=id=>{if(id.startsWith('custom-scene-')){chooseLayout(seatCount()>1?'duo':'solo');return}if(['vintage-tea','vintage-man','cozy-2','cozy-3','cozy-4','beach','mountain','porch','gazebo','gazebo-branded','purple-haze','midnight','stars','news','window-washers','window-grandma','window-robber','window-sunset','window-weather','window-rain','window-snow','sunset-tribute','window-grandma-robber','window-cart-skateboard'].includes(id))chooseLayout('duo');else if(['cozy-1','original-podcast','original-live','dance-purple','dance-retro'].includes(id))chooseLayout('solo');};
   $('rtrnLayout').addEventListener('change',e=>chooseLayout(e.target.value));
   $('rtrnCustomSeatCount').addEventListener('change',e=>{if(!isCustom())return;const count=Number(e.target.value);cozySaved[state.scene]={count};saveCozy();chooseLayout(count>1?'duo':'solo');window.RTRNDrawExtraSeats?.()});
   $('rtrnSoloQuick').addEventListener('click',()=>chooseLayout('solo'));

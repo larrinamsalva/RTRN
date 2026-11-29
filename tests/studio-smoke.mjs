@@ -62,6 +62,11 @@ try {
   assert.equal(await page.locator('#sceneList .scene-category[open]').count(),1,'Searching opens matching weather scenes');
   assert(await page.locator('[data-scene="window-weather"]').isVisible());
   await page.locator('#rtrnSceneSearch').fill('');
+  assert.equal(await page.locator('#sceneList .scene-category[open]').count(),0,'Clearing search closes categories opened only by the search');
+  await page.locator('#rtrnSceneSearch').fill('shopping cart');
+  assert(await page.locator('[data-scene="window-cart-skateboard"]').isVisible());
+  await page.locator('#rtrnSceneSearch').fill('');
+  assert.equal(await page.locator('#sceneList .scene-category[open]').count(),0);
   await sceneSummary.tap();
   assert.equal(await page.locator('#sceneFold').evaluate(el=>el.open),false,'Tapping again closes the section');
   const startButton=page.locator('#rtrnRecordQuick'), stopButton=page.locator('#rtrnStopRecordQuick');
@@ -232,7 +237,7 @@ try {
   assert(await page.locator('#rtrnSecondBox').isHidden(),'Fireside must remain a one-chair scene');
   console.log('Mobile Cozy Fireside camera clears headline, ticker and recording banner.');
   // The original desk, news and window sets also keep their visible cameras above overlays.
-  for(const [id,count] of [['original-podcast',1],['original-live',1],['news',2],['window-washers',2],['window-grandma',2],['window-robber',2],['window-sunset',2],['window-weather',2]]){
+  for(const [id,count] of [['original-podcast',1],['original-live',1],['news',2],['window-washers',2],['window-grandma',2],['window-robber',2],['window-sunset',2],['window-rain',2],['window-snow',2],['sunset-tribute',2],['window-grandma-robber',2],['window-cart-skateboard',2],['window-weather',2]]){
     await chooseScene(page,id,true);
     if(count===2)await page.locator('#rtrnDuoQuick').click();
     await page.waitForFunction(count=>{
@@ -490,7 +495,7 @@ try {
   await checkDance(desktop);
   const ids=await desktop.locator('#sceneList [data-scene]').evaluateAll(nodes=>nodes.map(n=>n.dataset.scene));
   assert.equal(ids.filter(id=>id.startsWith('holiday-')).length,0);
-  for(const id of ['original-podcast','original-live','news','podcast','guest','music','comedy','cozy-1','cozy-2','cozy-3','cozy-4','window-washers','window-grandma','window-robber','window-sunset','window-weather','beach','mountain','porch','gazebo','gazebo-branded','purple-haze','midnight','stars','vintage-tea','vintage-man','dance-purple','dance-retro'])assert(ids.includes(id),'Missing '+id);
+  for(const id of ['original-podcast','original-live','news','podcast','guest','music','comedy','cozy-1','cozy-2','cozy-3','cozy-4','window-washers','window-grandma','window-robber','window-sunset','window-weather','window-rain','window-snow','sunset-tribute','window-grandma-robber','window-cart-skateboard','beach','mountain','porch','gazebo','gazebo-branded','purple-haze','midnight','stars','vintage-tea','vintage-man','dance-purple','dance-retro'])assert(ids.includes(id),'Missing '+id);
   for(const id of ['podcast','guest','music','comedy']){
     await chooseScene(desktop,id);
     await desktop.waitForFunction(id=>{const image=document.getElementById('stageBackgroundImage');return document.querySelector('[data-scene="'+id+'"]').classList.contains('active')&&image?.complete&&image.naturalWidth>0},id);
@@ -538,8 +543,11 @@ try {
   await desktop.waitForFunction(previous=>{const img=document.getElementById('stageBackgroundImage');return img?.getAttribute('src')!==previous&&img?.complete&&img.naturalWidth>0&&getComputedStyle(img).visibility==='visible'},before);
   assert.notEqual(await stageImage.getAttribute('src'),before);
   assert(await desktop.locator('#stageBackgroundError').isHidden(),'Weather scene image must load without error');
-  for(const id of ['window-washers','window-grandma','window-robber','window-sunset','window-weather']){
+  for(const id of ['window-washers','window-grandma','window-robber','window-sunset','window-rain','window-snow','sunset-tribute','window-grandma-robber','window-cart-skateboard','window-weather']){
     await chooseScene(desktop,id);
+    await desktop.waitForFunction(()=>{const img=document.getElementById('stageBackgroundImage');return img?.complete&&img.naturalWidth>0});
+    assert(await desktop.locator('#stageBackgroundError').isHidden(),'Scene art failed: '+id);
+    assert((await desktop.locator('#photoFrameTarget option').count())>=4,'Wall and table photo frames missing: '+id);
     await desktop.locator('#rtrnSecondBox').waitFor({state:'visible'});
     assert(await desktop.locator('#cameraBox').isVisible(),'Host seat missing: '+id);
     const host=await desktop.locator('#cameraBox').boundingBox(),guest=await desktop.locator('#rtrnSecondBox').boundingBox();
