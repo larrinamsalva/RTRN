@@ -379,6 +379,14 @@ try {
         return !el.hidden&&box.width>0&&box.height>=stage.height*.15&&box.bottom<=limit+1;
       });
     },count,{timeout:6000});
+    if(id==='cozy-3'){
+      const seats=await page.evaluate(()=>['cameraBox','rtrnSeatPlaceholder3','rtrnSecondBox'].map(id=>{
+        const box=document.getElementById(id);
+        return {x:parseFloat(box.style.left),y:parseFloat(box.style.top),width:parseFloat(box.style.width)};
+      }));
+      assert.deepEqual(seats.map(seat=>seat.x),[14,40,66],'Cozy Couch cameras should center on all three sofa cushions');
+      assert(seats.every(seat=>seat.width===20&&seat.y>=44),'Cozy Couch cameras should sit lower on the sofa without losing mobile banner clearance');
+    }
     console.log('Mobile Cozy seat clearance passed:',id);
   }
   // Outdoor and lounge backgrounds retain every guest seat above preview/recording overlays.
@@ -836,12 +844,32 @@ try {
   await chooseScene(desktop,'cozy-4');
   assert(await desktop.locator('#stage').evaluate(el=>el.classList.contains('rtrn-portrait-seats')),'Cozy 4 portrait frames must be enabled');
   // Check actual stage-relative positions, not viewport pixels.
-  for(const [scene,count,width] of [['cozy-3',3,21],['cozy-4',4,16]]){
+  for(const [scene,count,width] of [['cozy-3',3,20],['cozy-4',4,16]]){
     await chooseScene(desktop,scene);
     await desktop.waitForFunction(({count,width})=>['cameraBox','rtrnSecondBox','rtrnSeatPlaceholder3','rtrnSeatPlaceholder4'].slice(0,count).every(id=>{const e=document.getElementById(id);return !e.hidden&&parseFloat(e.style.width)===width;}),{count,width});
     const frames=await desktop.locator('#tablePortraits .table-photo').evaluateAll(nodes=>nodes.map(n=>({left:parseFloat(n.style.left),right:parseFloat(n.style.left)+parseFloat(n.style.width),border:getComputedStyle(n,'::after').borderTopStyle})));
     assert.equal(frames.length,2);assert(frames[0].right<10&&frames[1].left>90,'Small photos belong on outer end tables');assert(frames.every(f=>f.border==='ridge'),'Small photos need visible gold frame molding');
   }
+  const savedPlacementContext=await browser.newContext();
+  await savedPlacementContext.addInitScript(()=>{
+    localStorage.setItem('rtrn-cozy-furniture-fit-v1','1');
+    localStorage.setItem('rtrn-cozy-final-fit-v1','1');
+    localStorage.setItem('rtrn-cozy-seats-v6',JSON.stringify({'cozy-3':{oneX:13.5,oneY:43,oneSize:21,twoX:65.5,twoY:46,twoSize:21,seat3:{x:39.5,y:43,size:21}}}));
+  });
+  const savedPlacementPage=await savedPlacementContext.newPage();
+  await savedPlacementPage.goto(url);
+  await chooseScene(savedPlacementPage,'cozy-3');
+  const restored=await savedPlacementPage.evaluate(()=>({
+    hostX:parseFloat(document.getElementById('cameraBox').style.left),
+    guestY:parseFloat(document.getElementById('rtrnSecondBox').style.top),
+    middle:window.RTRNExtraSeatPosition(3),
+    saved:JSON.parse(localStorage.getItem('rtrn-cozy-seats-v6'))['cozy-3']
+  }));
+  assert.equal(restored.hostX,14,'Old default host position should move onto the sofa');
+  assert.equal(restored.guestY,46,'A manually moved guest should keep its saved height');
+  assert.deepEqual(restored.middle,{x:40,y:48,size:20},'Old default middle seat should use the new sofa position');
+  assert.equal(restored.saved.twoY,46,'The migration must retain custom guest placement');
+  await savedPlacementContext.close();
 
   await desktop.locator('#rtrnSoloQuick').click();
   assert(!(await desktop.locator('#rtrnSecondBox').isVisible()));
