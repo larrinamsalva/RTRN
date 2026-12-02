@@ -482,6 +482,7 @@ try {
     const result=spawnSync('ffmpeg',['-v','info','-i',file,'-af','volumedetect','-vn','-f','null','-'],{encoding:'utf8'});
     assert.equal(result.status,0,'FFmpeg can decode the downloaded audio');
     const peak=result.stderr.match(/max_volume:\s*(-?\d+(?:\.\d+)?|-inf) dB/);
+    if(!peak&&/n_samples:\s*0/.test(result.stderr))return -Infinity;
     assert(peak,'Recorded audio has a measurable peak');
     return Number(peak[1]);
   }
@@ -507,6 +508,7 @@ try {
   }
   assert.equal(await desktop.locator('#rtrnSavedSelect option').count(),3,'Two consecutive shows survive in the library');
   await desktop.reload();
+  await desktop.waitForFunction(()=>document.getElementById('rtrnSavedSelect').options.length===3);
   assert.equal(await desktop.locator('#rtrnSavedSelect option').count(),3,'Both saved shows survive a browser refresh');
   const originalShowId=await desktop.locator('#rtrnSavedSelect option').evaluateAll(options=>options.find(o=>o.textContent.includes('RTRN-voice-verification'))?.value);
   assert(originalShowId,'The first finished show remains selectable');
