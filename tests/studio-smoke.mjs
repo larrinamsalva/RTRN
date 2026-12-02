@@ -59,6 +59,14 @@ try {
   assert.equal(await page.locator('details[open]').count(),0,'All expandable sections start closed on mobile');
   await page.locator('#rtrnControlMap > summary').tap();
   assert.equal(await page.locator('#rtrnControlMap [data-control-section]').count(),12);
+  assert(await page.locator('#rtrnDuoQuick').isDisabled(),'Original podcast is a one-seat scene');
+  await page.locator('[data-control-section="interview"]').tap();
+  assert.match(await page.locator('#sceneStatus').textContent(),/Guest Interview Desk Set/);
+  assert(await page.locator('#rtrnDuoQuick').isEnabled(),'The interview shortcut selects guest seating');
+  assert(await page.locator('#rtrnInterviewFold').isVisible(),'Interview controls open from a one-seat scene');
+  assert.equal(await page.locator('#rtrnInterviewFold').evaluate(el=>el.open),true);
+  await page.locator('#rtrnPodcastQuick').tap();
+  assert(await page.locator('#rtrnInterviewFold').isHidden(),'Returning to Solo hides guest controls');
   await page.locator('[data-control-section="saved"]').tap();
   assert(await page.locator('#rtrnSavedSelect').isVisible(),'Saved Recordings is reachable from the phone guide');
   await page.locator('[data-control-section="camera"]').tap();
