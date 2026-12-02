@@ -3086,7 +3086,7 @@ refresh();
   const isCustom = () => state.scene.startsWith('custom-scene-');
   const isOriginalDesk=()=>['original-podcast','original-live'].includes(state.scene);
   const goldTableScene=()=>isVintage()||state.scene==='news'||isWindowScene()||isOriginalDesk()||/^cozy-[1-4]$/.test(state.scene);
-  const hasSceneSeats = () => isOriginalDesk()||isCozy()||isWindowScene()||state.scene==='news'||isCustom()||isDance();
+  const hasSceneSeats = () => isOriginalDesk()||isCozy()||isWindowScene()||['news','guest'].includes(state.scene)||isCustom()||isDance();
   const isOriginal = () => state.scene==='original-podcast'||state.scene==='original-live'||hasSceneSeats();
   const cozyPresets={
     'dance-purple':{oneX:35,oneY:5,oneSize:30},
@@ -3099,6 +3099,7 @@ refresh();
     'cozy-2':{oneX:15.5,oneY:48,oneSize:18,twoX:66.5,twoY:48,twoSize:18},
     'cozy-3':{oneX:13.5,oneY:43,oneSize:21,twoX:65.5,twoY:43,twoSize:21},
     'cozy-4':{oneX:9,oneY:37,oneSize:16,twoX:31,twoY:37,twoSize:16},
+    guest:{oneX:13,oneY:30,oneSize:24,twoX:54,twoY:30,twoSize:24},
     ...Object.fromEntries(['news','window-washers','window-grandma','window-robber','window-sunset','window-weather','window-rain','window-snow','sunset-tribute','window-grandma-robber','window-cart-skateboard'].map(id=>[id,{oneX:13,oneY:35,oneSize:24,twoX:54,twoY:35,twoSize:24}])),
     beach:{oneX:9.5,oneY:30,oneSize:23,twoX:67.5,twoY:30,twoSize:23},
     mountain:{oneX:14.5,oneY:33,oneSize:19,twoX:70.5,twoY:33,twoSize:19},
@@ -3142,7 +3143,7 @@ refresh();
   
   const sourceReady = () => !!secondStream || !!secondFileURL;
   const inRange = (v,lo,hi) => Math.min(hi,Math.max(lo,Number(v)||0));
-  const deskWindowClearance=()=>isOriginalDesk()||isWindowScene()||state.scene==='news';
+  const deskWindowClearance=()=>isOriginalDesk()||isWindowScene()||['news','guest'].includes(state.scene);
   const seatedBannerClearance=()=>deskWindowClearance()||isOutdoor()||/^cozy-[1-4]$/.test(state.scene);
   // Keep seated cameras above the preview and recording overlays.
   function clearSeatOverlays(box,top){
