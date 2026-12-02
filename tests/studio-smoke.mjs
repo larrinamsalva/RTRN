@@ -89,6 +89,21 @@ try {
   const mixerRect=await page.locator('.rtrn-audio-mix').boundingBox(),cameraRect=await page.locator('.rtrn-camera-top').boundingBox();
   assert(cameraRect.y>=mixerRect.y+mixerRect.height-1&&cameraRect.y-mixerRect.y-mixerRect.height<24,'Camera controls immediately below mobile volume sliders');
   assert(await startCam.isEnabled());assert(await stopCam.isDisabled());
+  // Simulate an Android permission refusal, then retry without refreshing.
+  // Fake media is used; this does not replace physical phone permission testing.
+  await page.evaluate(()=>{
+    const media=navigator.mediaDevices;
+    window.RTRNTestGetUserMedia=media.getUserMedia;
+    media.getUserMedia=function(constraints){
+      if(constraints.video)return Promise.reject(new DOMException('Test camera permission denied','NotAllowedError'));
+      return window.RTRNTestGetUserMedia.call(this,constraints);
+    };
+  });
+  await startCam.tap();
+  await page.waitForFunction(()=>document.getElementById('cameraStatus').textContent.includes('Test camera permission denied')&&!document.getElementById('rtrnCameraQuick').disabled);
+  assert(await stopCam.isDisabled(),'Refused camera permission does not leave a running camera');
+  assert.equal(await page.locator('#cameraVideo').evaluate(el=>el.srcObject),null);
+  await page.evaluate(()=>{navigator.mediaDevices.getUserMedia=window.RTRNTestGetUserMedia;delete window.RTRNTestGetUserMedia;});
   await startCam.tap();
   await page.waitForFunction(()=>{const video=document.getElementById('cameraVideo');return video.srcObject?.getVideoTracks().some(t=>t.readyState==='live')&&video.readyState>=2&&!document.getElementById('rtrnCameraStopQuick').disabled});
   assert(await startCam.isDisabled());
@@ -106,6 +121,19 @@ try {
   assert.equal(await page.locator('#rtrnMusicLevel').textContent(),'50%');
   await page.locator('#rtrnAudioSetup summary').tap();
   assert(await page.locator('#rtrnAudioInput').isVisible());
+  await page.evaluate(()=>{
+    const media=navigator.mediaDevices;
+    window.RTRNTestGetUserMedia=media.getUserMedia;
+    media.getUserMedia=function(constraints){
+      if(constraints.audio)return Promise.reject(new DOMException('Test microphone permission denied','NotAllowedError'));
+      return window.RTRNTestGetUserMedia.call(this,constraints);
+    };
+  });
+  await page.locator('#rtrnAudioMicTest').tap();
+  await page.waitForFunction(()=>document.getElementById('rtrnAudioStatus').textContent.includes('Test microphone permission denied')&&!document.getElementById('rtrnAudioMicTest').disabled);
+  assert(await page.locator('#rtrnAudioMicStop').isDisabled());
+  assert.equal(await page.locator('#rtrnAudioMeter').evaluate(el=>el.value),0);
+  await page.evaluate(()=>{navigator.mediaDevices.getUserMedia=window.RTRNTestGetUserMedia;delete window.RTRNTestGetUserMedia;});
   await page.locator('#rtrnAudioMicTest').tap();
   await page.waitForFunction(()=>document.getElementById('rtrnAudioMeter').value>0,null,{timeout:10000});
   await page.locator('#rtrnAudioMicStop').tap();
@@ -114,6 +142,21 @@ try {
   await page.waitForFunction(()=>document.getElementById('rtrnAudioStatus').textContent.includes('Test tone played'));
   await page.locator('#rtrnAudioSetup summary').tap();
   assert(await page.locator('#rtrnAudioSetup').evaluate(el=>!el.open));
+  // A denied recording microphone must unlock both quick controls and permit retry.
+  await page.evaluate(()=>{
+    const media=navigator.mediaDevices;
+    window.RTRNTestGetUserMedia=media.getUserMedia;
+    media.getUserMedia=function(constraints){
+      if(constraints.audio)return Promise.reject(new DOMException('Test recording permission denied','NotAllowedError'));
+      return window.RTRNTestGetUserMedia.call(this,constraints);
+    };
+  });
+  await startButton.tap();
+  await page.waitForFunction(()=>document.getElementById('rtrnSaveFeedback').textContent.includes('Test recording permission denied')&&!document.getElementById('rtrnRecordQuick').disabled);
+  assert(await stopButton.isDisabled(),'Refused microphone permission does not start a recording');
+  assert(await page.locator('#rtrnAudioInput').isEnabled(),'Microphone selection unlocks after recording failure');
+  await page.evaluate(()=>{navigator.mediaDevices.getUserMedia=window.RTRNTestGetUserMedia;delete window.RTRNTestGetUserMedia;});
+  console.log('Mobile camera and microphone refusal/retry checks passed.');
   await page.locator('#rtrnShowTitle').fill('Corina / Interview');
   await startButton.tap();
   await stopButton.waitFor({state:'visible'});
