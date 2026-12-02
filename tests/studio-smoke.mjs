@@ -384,8 +384,8 @@ try {
         const box=document.getElementById(id);
         return {x:parseFloat(box.style.left),y:parseFloat(box.style.top),width:parseFloat(box.style.width)};
       }));
-      assert.deepEqual(seats.map(seat=>seat.x),[14,40,66],'Cozy Couch cameras should center on all three sofa cushions');
-      assert(seats.every(seat=>seat.width===20&&seat.y>=44),'Cozy Couch cameras should sit lower on the sofa without losing mobile banner clearance: '+JSON.stringify(seats));
+      assert.deepEqual(seats.map(seat=>seat.x),[16.25,42.25,68.25],'Cozy Couch cameras should center on all three sofa cushions');
+      assert(seats.every(seat=>seat.width===15.5&&seat.y>=44),'Cozy Couch cameras should sit lower on the sofa without losing mobile banner clearance: '+JSON.stringify(seats));
     }
     console.log('Mobile Cozy seat clearance passed:',id);
   }
@@ -844,7 +844,7 @@ try {
   await chooseScene(desktop,'cozy-4');
   assert(await desktop.locator('#stage').evaluate(el=>el.classList.contains('rtrn-portrait-seats')),'Cozy 4 portrait frames must be enabled');
   // Check actual stage-relative positions, not viewport pixels.
-  for(const [scene,count,width] of [['cozy-3',3,20],['cozy-4',4,16]]){
+  for(const [scene,count,width] of [['cozy-3',3,15.5],['cozy-4',4,16]]){
     await chooseScene(desktop,scene);
     await desktop.waitForFunction(({count,width})=>['cameraBox','rtrnSecondBox','rtrnSeatPlaceholder3','rtrnSeatPlaceholder4'].slice(0,count).every(id=>{const e=document.getElementById(id);return !e.hidden&&parseFloat(e.style.width)===width;}),{count,width});
     const frames=await desktop.locator('#tablePortraits .table-photo').evaluateAll(nodes=>nodes.map(n=>({left:parseFloat(n.style.left),right:parseFloat(n.style.left)+parseFloat(n.style.width),border:getComputedStyle(n,'::after').borderTopStyle})));
@@ -865,9 +865,9 @@ try {
     middle:window.RTRNExtraSeatPosition(3),
     saved:JSON.parse(localStorage.getItem('rtrn-cozy-seats-v6'))['cozy-3']
   }));
-  assert.equal(restored.hostX,14,'Old default host position should move onto the sofa');
+  assert.equal(restored.hostX,16.25,'Old default host position should move onto the sofa');
   assert.equal(restored.guestY,46,'A manually moved guest should keep its saved height');
-  assert.deepEqual(restored.middle,{x:40,y:48,size:20},'Old default middle seat should use the new sofa position');
+  assert.deepEqual(restored.middle,{x:42.25,y:48,size:15.5},'Old default middle seat should use the new sofa position');
   assert.equal(restored.saved.twoY,46,'The migration must retain custom guest placement');
   await savedPlacementContext.close();
 
