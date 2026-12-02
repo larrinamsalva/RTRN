@@ -1,6 +1,7 @@
 import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { readFile } from 'node:fs/promises';
 const html = await readFile(new URL('../index.html', import.meta.url));
 const beachAssetName='a_crisp_sunlit_photorealistic_beach_lounge_scene.png';
@@ -44,6 +45,16 @@ try {
   const errors = [];
   page.on('pageerror',e=>errors.push(e.message));
   await page.goto(url);
+  for(const [width,height] of [[320,640],[360,780],[390,844],[412,915],[844,390]]){
+    await page.setViewportSize({width,height});
+    const dimensions=await page.evaluate(()=>({viewport:innerWidth,document:document.documentElement.scrollWidth,body:document.body.scrollWidth}));
+    assert(dimensions.document<=dimensions.viewport+1&&dimensions.body<=dimensions.viewport+1,
+      `Phone ${width}x${height} has horizontal overflow: ${JSON.stringify(dimensions)}`);
+    assert(await page.locator('#rtrnRecordQuick').isVisible(),`Recording shortcut missing at ${width}x${height}`);
+    assert(await page.locator('#rtrnCameraQuick').isVisible(),`Camera shortcut missing at ${width}x${height}`);
+  }
+  await page.setViewportSize({width:390,height:844});
+  console.log('Phone portrait, landscape and horizontal overflow checks passed.');
   await page.locator('#rtrnRecordQuick').waitFor({state:'visible'});
   assert.equal(await page.locator('details[open]').count(),0,'All expandable sections start closed on mobile');
   await page.locator('#rtrnControlMap > summary').tap();
@@ -459,6 +470,74 @@ try {
   const desktop = await desktopContext.newPage();
   const desktopErrors=[];
   desktop.on('pageerror',error=>desktopErrors.push(error.message));
+  async function downloadedMedia(download){
+    const file=await download.path();
+    const metadata=JSON.parse(execFileSync('ffprobe',['-v','error','-show_entries','format=duration:stream=codec_type','-of','json',file],{encoding:'utf8'}));
+    assert(metadata.streams?.some(s=>s.codec_type==='video'),'Downloaded file has a video stream');
+    assert(metadata.streams?.some(s=>s.codec_type==='audio'),'Downloaded file has an audio stream');
+    assert(Number(metadata.format?.duration)>0,'Downloaded file has a finite duration');
+    return {file,duration:Number(metadata.format.duration)};
+  }
+  function peakAudio(file){
+    const result=spawnSync('ffmpeg',['-v','info','-i',file,'-af','volumedetect','-vn','-f','null','-'],{encoding:'utf8'});
+    assert.equal(result.status,0,'FFmpeg can decode the downloaded audio');
+    const peak=result.stderr.match(/max_volume:\s*(-?\d+(?:\.\d+)?|-inf) dB/);
+    assert(peak,'Recorded audio has a measurable peak');
+    return Number(peak[1]);
+  }
+  const recordFoldForQA=desktop.locator('#rtrnRecordingFold');
+  await desktop.locator('#rtrnBroadcastTab').click();
+  await recordFoldForQA.locator(':scope > summary').click();
+  for(const [title,silent] of [['RTRN voice verification',false],['RTRN silent verification',true]]){
+    await desktop.locator('#rtrnSilentRecording').setChecked(silent);
+    await desktop.locator('#rtrnShowTitle').fill(title);
+    await desktop.locator('#rtrnRecordQuick').click();
+    await desktop.waitForFunction(()=>!document.getElementById('rtrnStopRecordQuick').disabled,null,{timeout:15000});
+    await desktop.waitForTimeout(silent?1600:2600);
+    await desktop.locator('#rtrnStopRecordQuick').click();
+    await desktop.waitForFunction(()=>document.getElementById('rtrnSaveFeedback').textContent.includes('Show saved in this browser'),null,{timeout:20000});
+    assert(await desktop.locator('#rtrnDownloadQuick').isVisible(),'Every finished show keeps a manual backup download');
+    const [download]=await Promise.all([desktop.waitForEvent('download'),desktop.locator('#rtrnDownloadQuick').click()]);
+    const media=await downloadedMedia(download);
+    assert(media.duration>1,`Recording ${title} has nonzero duration`);
+    const peak=peakAudio(media.file);
+    if(silent)assert(peak===-Infinity||peak<=-60,`Silent mode captured unexpected sound: ${peak} dB`);
+    else assert(peak>-60,`Microphone was missing from saved audio: ${peak} dB`);
+    console.log(`Decoded recording ${title}: ${media.duration.toFixed(2)}s, audio peak ${peak} dB.`);
+  }
+  assert.equal(await desktop.locator('#rtrnSavedSelect option').count(),3,'Two consecutive shows survive in the library');
+  await desktop.reload();
+  assert.equal(await desktop.locator('#rtrnSavedSelect option').count(),3,'Both saved shows survive a browser refresh');
+  const originalShowId=await desktop.locator('#rtrnSavedSelect option').evaluateAll(options=>options.find(o=>o.textContent.includes('RTRN-voice-verification'))?.value);
+  assert(originalShowId,'The first finished show remains selectable');
+  await desktop.locator('#rtrnBroadcastTab').click();
+  await desktop.locator('#rtrnSavedShowsFold > summary').click();
+  await desktop.locator('#rtrnVideoEditorFold > summary').click();
+  await desktop.locator('#rtrnSavedSelect').selectOption(originalShowId);
+  await desktop.waitForFunction(()=>document.getElementById('rtrnReviewPlayer').readyState>=1);
+  assert((await desktop.locator('#rtrnReviewPlayer').getAttribute('poster'))?.startsWith('data:image/jpeg'),'Saved show reload restores its thumbnail');
+  const sourceDuration=await desktop.locator('#rtrnReviewPlayer').evaluate(v=>v.duration);
+  assert(sourceDuration>2,'Saved show is playable after refresh');
+  await desktop.locator('#rtrnReviewPlayer').evaluate(v=>{v.currentTime=.4});
+  await desktop.locator('#rtrnMarkStart').click();
+  await desktop.locator('#rtrnReviewPlayer').evaluate(v=>{v.currentTime=.9});
+  await desktop.locator('#rtrnMarkEnd').click();
+  assert.equal(await desktop.locator('#rtrnEditStart').inputValue(),'0.4');
+  assert.equal(await desktop.locator('#rtrnEditEnd').inputValue(),'0.9');
+  for(const mode of ['bleep','cut']){
+    await desktop.locator(mode==='bleep'?'#rtrnBleepSelection':'#rtrnCutSelection').click();
+    const [edited]=await Promise.all([desktop.waitForEvent('download',{timeout:30000}),desktop.locator('#rtrnExportEdited').click()]);
+    await desktop.waitForFunction(()=>document.getElementById('rtrnShowLibStatus').textContent.includes('Edited copy exported'),null,{timeout:30000});
+    const media=await downloadedMedia(edited);
+    assert(peakAudio(media.file)>-60,`Edited ${mode} copy lost its audio`);
+    if(mode==='cut')assert(media.duration<sourceDuration-.15,`Cut export did not shorten the show: ${media.duration} versus ${sourceDuration}`);
+    else assert(Math.abs(media.duration-sourceDuration)<.8,'Bleep export changed show duration unexpectedly');
+    console.log(`Decoded ${mode} export: ${media.duration.toFixed(2)}s.`);
+  }
+  assert.equal(await desktop.locator('#rtrnSavedSelect option').count(),5,'Both edited copies are saved beside the originals');
+  assert(await desktop.locator(`#rtrnSavedSelect option[value="${originalShowId}"]`).count(),'Editing preserves the original recording');
+  console.log('Consecutive voice/silent recordings, refresh, downloadable audio and editor exports passed.');
+  await desktop.reload();
   await desktop.goto(url);
   // Force the WebM path even on browsers that prefer MP4 for studio recording.
   const webm=await desktop.evaluate(async()=>{
@@ -582,6 +661,14 @@ try {
   await checkDance(desktop);
   const ids=await desktop.locator('#sceneList [data-scene]').evaluateAll(nodes=>nodes.map(n=>n.dataset.scene));
   assert.equal(ids.filter(id=>id.startsWith('holiday-')).length,0);
+  for(const id of ids){
+    await chooseScene(desktop,id);
+    await desktop.waitForFunction(id=>{
+      const image=document.getElementById('stageBackgroundImage');
+      return document.querySelector(`[data-scene="${id}"]`)?.classList.contains('active')&&image?.complete&&image.naturalWidth>0&&document.getElementById('stageBackgroundError').hidden;
+    },id,{timeout:10000});
+  }
+  console.log('All 33 built-in scenes loaded in Chromium.');
   for(const id of ['original-podcast','original-live','news','podcast','guest','music','comedy','cozy-1','cozy-2','cozy-3','cozy-4','window-washers','window-grandma','window-robber','window-sunset','window-weather','window-rain','window-snow','sunset-tribute','window-grandma-robber','window-cart-skateboard','beach','mountain','porch','gazebo','gazebo-branded','purple-haze','midnight','stars','vintage-tea','vintage-man','dance-purple','dance-retro'])assert(ids.includes(id),'Missing '+id);
   for(const id of ['podcast','guest','music','comedy']){
     await chooseScene(desktop,id);
