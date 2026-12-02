@@ -858,6 +858,7 @@ try {
   });
   const savedPlacementPage=await savedPlacementContext.newPage();
   await savedPlacementPage.goto(url);
+  await savedPlacementPage.locator('#sceneFold > summary').click();
   await chooseScene(savedPlacementPage,'cozy-3');
   const restored=await savedPlacementPage.evaluate(()=>({
     hostX:parseFloat(document.getElementById('cameraBox').style.left),
