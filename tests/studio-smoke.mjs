@@ -1,8 +1,8 @@
 import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
-import { execFileSync, spawnSync } from 'node:child_process';
 import { readFile } from 'node:fs/promises';
+import { execFileSync, spawnSync } from 'node:child_process';
 const html = await readFile(new URL('../index.html', import.meta.url));
 const beachAssetName='a_crisp_sunlit_photorealistic_beach_lounge_scene.png';
 const beachAsset=await readFile(new URL('../'+beachAssetName,import.meta.url));
@@ -45,6 +45,7 @@ try {
   const errors = [];
   page.on('pageerror',e=>errors.push(e.message));
   await page.goto(url);
+  await page.locator('#rtrnRecordQuick').waitFor({state:'visible'});
   for(const [width,height] of [[320,640],[360,780],[390,844],[412,915],[844,390]]){
     await page.setViewportSize({width,height});
     const dimensions=await page.evaluate(()=>({viewport:innerWidth,document:document.documentElement.scrollWidth,body:document.body.scrollWidth}));
@@ -55,7 +56,6 @@ try {
   }
   await page.setViewportSize({width:390,height:844});
   console.log('Phone portrait, landscape and horizontal overflow checks passed.');
-  await page.locator('#rtrnRecordQuick').waitFor({state:'visible'});
   assert.equal(await page.locator('details[open]').count(),0,'All expandable sections start closed on mobile');
   await page.locator('#rtrnControlMap > summary').tap();
   assert.equal(await page.locator('#rtrnControlMap [data-control-section]').count(),12);
@@ -470,6 +470,10 @@ try {
   const desktop = await desktopContext.newPage();
   const desktopErrors=[];
   desktop.on('pageerror',error=>desktopErrors.push(error.message));
+  await desktop.goto(url);
+  console.log('Desktop start:',await desktop.url(),await desktop.title(),
+    'broadcast tab count:',await desktop.locator('#rtrnBroadcastTab').count(),
+    'page errors:',desktopErrors);
   async function downloadedMedia(download){
     const file=await download.path();
     const metadata=JSON.parse(execFileSync('ffprobe',['-v','error','-show_entries','format=duration:stream=codec_type','-of','json',file],{encoding:'utf8'}));
@@ -540,7 +544,6 @@ try {
   assert(await desktop.locator(`#rtrnSavedSelect option[value="${originalShowId}"]`).count(),'Editing preserves the original recording');
   console.log('Consecutive voice/silent recordings, refresh, downloadable audio and editor exports passed.');
   await desktop.reload();
-  await desktop.goto(url);
   // Force the WebM path even on browsers that prefer MP4 for studio recording.
   const webm=await desktop.evaluate(async()=>{
     const canvas=document.createElement('canvas');canvas.width=160;canvas.height=90;
@@ -663,6 +666,7 @@ try {
   await checkDance(desktop);
   const ids=await desktop.locator('#sceneList [data-scene]').evaluateAll(nodes=>nodes.map(n=>n.dataset.scene));
   assert.equal(ids.filter(id=>id.startsWith('holiday-')).length,0);
+  for(const id of ['original-podcast','original-live','news','podcast','guest','music','comedy','cozy-1','cozy-2','cozy-3','cozy-4','window-washers','window-grandma','window-robber','window-sunset','window-weather','window-rain','window-snow','sunset-tribute','window-grandma-robber','window-cart-skateboard','beach','mountain','porch','gazebo','gazebo-branded','purple-haze','midnight','stars','vintage-tea','vintage-man','dance-purple','dance-retro'])assert(ids.includes(id),'Missing '+id);
   for(const id of ids){
     await chooseScene(desktop,id);
     await desktop.waitForFunction(id=>{
@@ -671,7 +675,6 @@ try {
     },id,{timeout:10000});
   }
   console.log('All 33 built-in scenes loaded in Chromium.');
-  for(const id of ['original-podcast','original-live','news','podcast','guest','music','comedy','cozy-1','cozy-2','cozy-3','cozy-4','window-washers','window-grandma','window-robber','window-sunset','window-weather','window-rain','window-snow','sunset-tribute','window-grandma-robber','window-cart-skateboard','beach','mountain','porch','gazebo','gazebo-branded','purple-haze','midnight','stars','vintage-tea','vintage-man','dance-purple','dance-retro'])assert(ids.includes(id),'Missing '+id);
   for(const id of ['podcast','guest','music','comedy']){
     await chooseScene(desktop,id);
     await desktop.waitForFunction(id=>{const image=document.getElementById('stageBackgroundImage');return document.querySelector('[data-scene="'+id+'"]').classList.contains('active')&&image?.complete&&image.naturalWidth>0},id);
