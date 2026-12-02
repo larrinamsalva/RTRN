@@ -3097,7 +3097,7 @@ refresh();
     'original-live':{oneX:39,oneY:30.5,oneSize:22},
     'cozy-1':{oneX:39,oneY:50,oneSize:22,twoX:56,twoY:27,twoSize:27},
     'cozy-2':{oneX:15.5,oneY:48,oneSize:18,twoX:66.5,twoY:48,twoSize:18},
-    'cozy-3':{oneX:14,oneY:48,oneSize:20,twoX:66,twoY:48,twoSize:20},
+    'cozy-3':{oneX:16.25,oneY:48,oneSize:15.5,twoX:68.25,twoY:48,twoSize:15.5},
     'cozy-4':{oneX:9,oneY:37,oneSize:16,twoX:31,twoY:37,twoSize:16},
     guest:{oneX:13,oneY:30,oneSize:24,twoX:54,twoY:30,twoSize:24},
     ...Object.fromEntries(['news','window-washers','window-grandma','window-robber','window-sunset','window-weather','window-rain','window-snow','sunset-tribute','window-grandma-robber','window-cart-skateboard'].map(id=>[id,{oneX:13,oneY:35,oneSize:24,twoX:54,twoY:35,twoSize:24}])),
@@ -3140,7 +3140,7 @@ refresh();
   try{if(localStorage.getItem('rtrn-vintage-banner-clearance-v1')!=='1'){for(const [id,oldY] of [['vintage-tea',46],['vintage-man',55]]){const saved=cozySaved[id];if(!saved)continue;for(const key of ['oneY','twoY'])if(saved[key]===oldY)delete saved[key];}localStorage.setItem('rtrn-cozy-seats-v6',JSON.stringify(cozySaved));localStorage.setItem('rtrn-vintage-banner-clearance-v1','1');}}catch(_){}
   const sceneSeatConf=()=>isDance()?{...conf,oneX:conf.layout==='duo'?16:35,oneY:5,oneSize:30,twoX:54,twoY:5,twoSize:30}:hasSceneSeats()?{...conf,...(isCustom()?{oneX:customSeat(1).x,oneY:32,oneSize:customSeat(1).size,twoX:customSeat(2).x,twoY:32,twoSize:customSeat(2).size}:cozyPresets[state.scene]),...(cozySaved[state.scene]||{})}:conf;
   window.RTRNSeatCount=seatCount;
-  window.RTRNExtraSeatPosition=n=>{const base=state.scene==='midnight'?(n===3?{x:57.5,y:39,size:15}:{x:78,y:42,size:16}):state.scene==='stars'?(n===3?{x:58.4,y:40,size:11.8}:{x:81,y:41,size:15}):isCustom()?customSeat(n):['gazebo','gazebo-branded'].includes(state.scene)?{x:73.2,y:37.5,size:18} :state.scene==='cozy-3'?{x:40,y:48,size:20}:state.scene==='cozy-4'?{x:n===3?55.5:77.5,y:37,size:16}:{x:n===3?55:77,y:32,size:17};return {...base,...(cozySaved[state.scene]?.['seat'+n]||{})}};
+  window.RTRNExtraSeatPosition=n=>{const base=state.scene==='midnight'?(n===3?{x:57.5,y:39,size:15}:{x:78,y:42,size:16}):state.scene==='stars'?(n===3?{x:58.4,y:40,size:11.8}:{x:81,y:41,size:15}):isCustom()?customSeat(n):['gazebo','gazebo-branded'].includes(state.scene)?{x:73.2,y:37.5,size:18} :state.scene==='cozy-3'?{x:42.25,y:48,size:15.5}:state.scene==='cozy-4'?{x:n===3?55.5:77.5,y:37,size:16}:{x:n===3?55:77,y:32,size:17};return {...base,...(cozySaved[state.scene]?.['seat'+n]||{})}};
   window.RTRNSetExtraSeatPosition=(n,key,value)=>{const saved=cozySaved[state.scene]??={};(saved['seat'+n]??={})[key]=Number(value);saveCozy()};
   const saveCozy=()=>{try{localStorage.setItem('rtrn-cozy-seats-v6',JSON.stringify(cozySaved))}catch(_){}};
   
