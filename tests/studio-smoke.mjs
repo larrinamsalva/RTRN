@@ -1110,6 +1110,40 @@ try {
     assert(await desktop.locator('#'+id).evaluate(el=>el.open),'Control Room section not opened: '+key);
   }
   console.log('All twelve Control Room routes opened their actual controls.');
+  // Check the actual downloaded mix with no microphone, so a fake mic tone
+  // cannot mask missing music or sound effects in the finished file.
+  const mixPage=await desktopContext.newPage(),mixErrors=[];
+  mixPage.on('pageerror',error=>mixErrors.push(error.message));
+  await mixPage.goto(url);
+  await mixPage.locator('#rtrnBroadcastTab').click();
+  await mixPage.locator('#rtrnRecordingFold > summary').click();
+  await mixPage.locator('#rtrnSilentRecording').check();
+  await openSongs(mixPage);
+  await playTrack(mixPage,'Exclusive A.wav').click();
+  await mixPage.waitForFunction(()=>!document.getElementById('musicPlayer').paused);
+  async function saveAndDecodeMix(title,trigger){
+    await mixPage.locator('#rtrnShowTitle').fill(title);
+    await mixPage.locator('#rtrnRecordQuick').click();
+    await mixPage.waitForFunction(()=>!document.getElementById('rtrnStopRecordQuick').disabled,null,{timeout:15000});
+    await trigger();
+    await mixPage.waitForTimeout(1800);
+    await mixPage.locator('#rtrnStopRecordQuick').click();
+    await mixPage.waitForFunction(()=>document.getElementById('rtrnSaveFeedback').textContent.includes('Show saved in this browser'),null,{timeout:20000});
+    const [download]=await Promise.all([mixPage.waitForEvent('download'),mixPage.locator('#rtrnDownloadQuick').click()]);
+    const media=await downloadedMedia(download),peak=peakAudio(media.file);
+    assert(media.duration>1&&peak>-60,`${title} is missing audible program audio: ${peak} dB`);
+    return peak;
+  }
+  const musicPeak=await saveAndDecodeMix('RTRN music mix verification',async()=>{});
+  await mixPage.locator('#rtrnStopMusicQuick').click();
+  await mixPage.locator('#audienceFold > summary').click();
+  const effectPeak=await saveAndDecodeMix('RTRN effect mix verification',async()=>{
+    await mixPage.locator('[data-reaction="news"]').click();
+    await mixPage.waitForFunction(()=>document.getElementById('effectStatus').textContent.includes('NEWS sound playing'));
+  });
+  assert.deepEqual(mixErrors,[],'No browser errors during program audio mix checks');
+  await mixPage.close();
+  console.log(`Downloaded microphone-free music and sound-effect mixes contain audio: ${musicPeak} and ${effectPeak} dB.`);
   assert.deepEqual(desktopErrors,[],'No uncaught desktop browser errors');
 
 } finally {await browser.close();await new Promise(resolve=>server.close(resolve));}
