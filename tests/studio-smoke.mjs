@@ -385,7 +385,7 @@ try {
         return {x:parseFloat(box.style.left),y:parseFloat(box.style.top),width:parseFloat(box.style.width)};
       }));
       assert.deepEqual(seats.map(seat=>seat.x),[14,40,66],'Cozy Couch cameras should center on all three sofa cushions');
-      assert(seats.every(seat=>seat.width===20&&seat.y>=44),'Cozy Couch cameras should sit lower on the sofa without losing mobile banner clearance');
+      assert(seats.every(seat=>seat.width===20&&seat.y>=44),'Cozy Couch cameras should sit lower on the sofa without losing mobile banner clearance: '+JSON.stringify(seats));
     }
     console.log('Mobile Cozy seat clearance passed:',id);
   }
