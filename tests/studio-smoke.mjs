@@ -63,6 +63,11 @@ try {
   await page.locator('[data-control-section="interview"]').tap();
   assert.match(await page.locator('#sceneStatus').textContent(),/Guest Interview Desk Set/);
   assert(await page.locator('#rtrnDuoQuick').isEnabled(),'The interview shortcut selects guest seating');
+  await page.waitForFunction(()=>{
+    const host=document.getElementById('cameraBox'),guest=document.getElementById('rtrnSecondBox');
+    const a=host.getBoundingClientRect(),b=guest.getBoundingClientRect(),banner=document.getElementById('lowerThird').getBoundingClientRect();
+    return !guest.hidden&&a.width>0&&b.width>0&&a.right<b.left&&a.bottom<=banner.top+1&&b.bottom<=banner.top+1;
+  });
   assert(await page.locator('#rtrnInterviewFold').isVisible(),'Interview controls open from a one-seat scene');
   assert.equal(await page.locator('#rtrnInterviewFold').evaluate(el=>el.open),true);
   await page.locator('#rtrnPodcastQuick').tap();
