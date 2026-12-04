@@ -55,7 +55,8 @@ try {
     const initial=await placement(page);
     assert(initial.host.right<initial.guest.left);
     for(const seat of [initial.host,initial.guest]){
-      assert(seat.bottom>65&&seat.bottom<74,'The video box should end on its boulder: '+JSON.stringify(seat));
+      assert(Math.abs(seat.top-34.5)<.75,'Both video boxes should start slightly higher: '+JSON.stringify(seat));
+      assert(seat.bottom>65&&seat.bottom<69,'The video box should end on its boulder: '+JSON.stringify(seat));
     }
     assert(Math.abs((initial.host.left+initial.host.right)/2-23.6)<1&&Math.abs((initial.guest.left+initial.guest.right)/2-75.3)<1,'Camera boxes should sit over separate boulders');
     assert(!initial.overflow);
