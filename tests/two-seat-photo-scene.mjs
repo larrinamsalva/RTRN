@@ -4,6 +4,10 @@ import { readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 export async function checkTwoSeatScene(spec) {
   const signSelector='#framePortraits [data-frame-id^="'+spec.signPrefix+'"]';
+  const uploads=spec.uploads??[
+    {label:'Left '+spec.signName,color:'#f015d0',rgb:[240,21,208]},
+    {label:'Right '+spec.signName,color:'#14e510',rgb:[20,229,16]}
+  ];
   const html=await readFile(new URL('../index.html',import.meta.url));
   const image=await readFile(new URL('../'+spec.asset,import.meta.url));
   const server=createServer((req,res)=>{
@@ -38,10 +42,10 @@ export async function checkTwoSeatScene(spec) {
     },signSelector);
   }
   function readyPhotos(p){
-    return p.waitForFunction(signSelector=>{
+    return p.waitForFunction(({signSelector,count})=>{
       const pictures=[...document.querySelectorAll(signSelector+' img')];
-      return pictures.length===2&&pictures.every(img=>img.complete&&img.naturalWidth>0);
-    },signSelector);
+      return pictures.length===count&&pictures.every(img=>img.complete&&img.naturalWidth>0);
+    },{signSelector,count:uploads.length});
   }
   try {
     for(const [viewport,mobile] of [[{width:1280,height:900},false],[{width:390,height:844},true]]){
@@ -69,19 +73,19 @@ export async function checkTwoSeatScene(spec) {
       assert(await page.locator('#rtrnSecondBox').isVisible());
       await page.locator('#rtrnPhotoTab').click();
       await opened(page.locator('#wallFramesFold'));
-      for(const [side,color] of [['Left','#f015d0'],['Right','#14e510']]){
+      for(const {label,color} of uploads){
         const base64=await page.evaluate(color=>{
           const c=document.createElement('canvas');c.width=64;c.height=45;
           const ctx=c.getContext('2d');ctx.fillStyle=color;ctx.fillRect(0,0,64,45);
           return c.toDataURL().split(',')[1];
         },color);
-        await page.getByLabel('Upload '+side+' '+spec.signName,{exact:true})
-          .setInputFiles({name:side+' Test.png',mimeType:'image/png',buffer:Buffer.from(base64,'base64')});
+        await page.getByLabel('Upload '+label,{exact:true})
+          .setInputFiles({name:label+' Test.png',mimeType:'image/png',buffer:Buffer.from(base64,'base64')});
       }
       await readyPhotos(page);
       const result=await placement(page);
       const overlap=(a,b)=>a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top;
-      assert.equal(result.signs.length,2);
+      assert.equal(result.signs.length,uploads.length);
       assert(result.signs.every(sign=>!overlap(sign,result.host)&&!overlap(sign,result.guest)));
       await page.reload();
       await readyPhotos(page);
@@ -121,8 +125,10 @@ export async function checkTwoSeatScene(spec) {
           return signs.map(s=>Array.from(cx.getImageData(
             Math.round((s.left+s.right)*c.width/200),Math.round((s.top+s.bottom)*c.height/200),1,1).data));
         },result.signs);
-        assert(pixels[0][0]>165&&pixels[0][1]<90&&pixels[0][2]>135,'Left sign missing from recording: '+pixels[0]);
-        assert(pixels[1][0]<90&&pixels[1][1]>155&&pixels[1][2]<95,'Right sign missing from recording: '+pixels[1]);
+        for(const [i,pixel] of pixels.entries()){
+          assert(uploads[i].rgb.every((channel,j)=>Math.abs(channel-pixel[j])<45),
+            uploads[i].label+' missing from recording: '+pixel);
+        }
       }
       await choose(page,'original-podcast',mobile);
       assert.equal(await page.locator(signSelector).count(),0);
