@@ -1,6 +1,8 @@
 # Roads to Recognition Network — RTRN Studio
 
-A browser-based control room for recognition tributes, podcasts and comedy. The scene picker contains 33 built-in scenes: the 28 original sets plus Sunset Tribute, Rain Window, Snow Window, Grandma and Robber, and Shopping Cart Skateboard. The collapsible categories have search and favorites. Camera, media, prerecorded interviews, photo frames, music, sound effects, recording and editing remain in the existing studio.
+A browser-based control room for recognition tributes, podcasts and comedy. The scene picker contains 34 built-in scenes, including Creekside Conversation. The collapsible categories have search and favorites. Camera, media, prerecorded interviews, photo frames, music, sound effects, recording and editing remain in the existing studio.
+
+**Creekside Conversation:** Under **Scenes → Outdoor Studios**, this background opens with a Host camera and a Guest camera on separate boulders. Use **Photos & Frames** to upload or choose saved pictures for the left and right creek trail signs. **Solo** hides the guest without moving the host.
 
 The **Control Room · 12 sections** guide below the preview opens the real setup, scene, guest, camera, interview, music, photo, recording, editor, saved show, help and settings controls. Saved Recordings and Video Editor have separate collapsible panels; neither must be opened to use the always-visible camera and recording shortcuts. All panels start closed until selected.
 
