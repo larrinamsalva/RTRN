@@ -17,7 +17,7 @@ const brandedGazeboAsset=await readFile(new URL('../'+brandedGazeboAssetName,imp
 const newAssets = new Map();
 for(const filename of ['sunset_cannabis_field_lounge.png','midnight_lounge_cannabis_studio.png','moonlit_purple_gold_garden_lounge.png'])newAssets.set('/'+filename,await readFile(new URL('../'+filename,import.meta.url)));
 const vintageAssets=new Map();
-for(const filename of ['vintage_tea_room.jpg','vintage_good_old_days.jpg','creekside-conversation.jpg','dance_purple_club.png','dance_retro_disco.png'])vintageAssets.set('/'+filename,await readFile(new URL('../'+filename,import.meta.url)));
+for(const filename of ['vintage_tea_room.jpg','vintage_good_old_days.jpg','creekside-conversation.jpg','mothership-sidewalk.jpg','dance_purple_club.png','dance_retro_disco.png'])vintageAssets.set('/'+filename,await readFile(new URL('../'+filename,import.meta.url)));
 const server = createServer((req,res) => {
   if(vintageAssets.has(req.url)){res.writeHead(200,{'Content-Type':req.url.endsWith('.png')?'image/png':'image/jpeg'});res.end(vintageAssets.get(req.url));return}
   if(newAssets.has(req.url)){res.writeHead(200,{'Content-Type':'image/png'});res.end(newAssets.get(req.url));return}
@@ -687,7 +687,7 @@ try {
   await checkDance(desktop);
   const ids=await desktop.locator('#sceneList [data-scene]').evaluateAll(nodes=>nodes.map(n=>n.dataset.scene));
   assert.equal(ids.filter(id=>id.startsWith('holiday-')).length,0);
-  for(const id of ['original-podcast','original-live','news','podcast','guest','music','comedy','cozy-1','cozy-2','cozy-3','cozy-4','window-washers','window-grandma','window-robber','window-sunset','window-weather','window-rain','window-snow','sunset-tribute','window-grandma-robber','window-cart-skateboard','beach','mountain','creek','porch','gazebo','gazebo-branded','purple-haze','midnight','stars','vintage-tea','vintage-man','dance-purple','dance-retro'])assert(ids.includes(id),'Missing '+id);
+  for(const id of ['original-podcast','original-live','news','podcast','guest','music','comedy','cozy-1','cozy-2','cozy-3','cozy-4','window-washers','window-grandma','window-robber','window-sunset','window-weather','window-rain','window-snow','sunset-tribute','window-grandma-robber','window-cart-skateboard','beach','mountain','creek','mothership-sidewalk','porch','gazebo','gazebo-branded','purple-haze','midnight','stars','vintage-tea','vintage-man','dance-purple','dance-retro'])assert(ids.includes(id),'Missing '+id);
   for(const id of ids){
     await chooseScene(desktop,id);
     await desktop.waitForFunction(id=>{
@@ -695,7 +695,7 @@ try {
       return document.querySelector(`[data-scene="${id}"]`)?.classList.contains('active')&&image?.complete&&image.naturalWidth>0&&document.getElementById('stageBackgroundError').hidden;
     },id,{timeout:10000});
   }
-  console.log('All 34 built-in scenes loaded in Chromium.');
+  console.log('All 35 built-in scenes loaded in Chromium.');
   for(const id of ['podcast','guest','music','comedy']){
     await chooseScene(desktop,id);
     await desktop.waitForFunction(id=>{const image=document.getElementById('stageBackgroundImage');return document.querySelector('[data-scene="'+id+'"]').classList.contains('active')&&image?.complete&&image.naturalWidth>0},id);
@@ -1179,3 +1179,6 @@ try {
 
 // Creekside seats, editable signs, and their pixels in a saved recording.
 await import("./creek-scene.mjs");
+
+// Check the fan set’s two cameras and user-editable photo signs in the recorded output.
+await import("./mothership-scene.mjs");
