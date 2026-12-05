@@ -66,6 +66,7 @@ export async function checkTwoSeatScene(spec) {
       const initial=await placement(page);
       const separate=seats=>seats.every((seat,i)=>i===0||seats[i-1].right<seat.left);
       assert(separate(initial.seats));
+      if(spec.minSeatWidth)assert(initial.seats.every(seat=>seat.right-seat.left>=spec.minSeatWidth));
       for(const seat of initial.seats){
         assert(Math.abs(seat.top-spec.top)<.75,'Video box top differed from the authored placement: '+JSON.stringify(seat));
         assert(seat.bottom>spec.bottom[0]&&seat.bottom<spec.bottom[1],'The video box bottom should reach its seat: '+JSON.stringify(seat));
@@ -94,6 +95,7 @@ export async function checkTwoSeatScene(spec) {
       const result=await placement(page);
       const overlap=(a,b)=>a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top;
       assert.equal(result.signs.length,uploads.length);
+      if(spec.maxPhotoWidth)assert(result.signs.every(sign=>sign.right-sign.left<=spec.maxPhotoWidth));
       assert(result.signs.every(sign=>result.seats.every(seat=>!overlap(sign,seat))));
       await page.reload();
       await readyPhotos(page);
