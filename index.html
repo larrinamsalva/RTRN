@@ -618,6 +618,9 @@ body:not(.output-mode){touch-action:pan-y pinch-zoom}
 .stage.rtrn-four-panel .stage-foot .lowerthird{max-width:22.5%}
 .stage.rtrn-four-panel .lowerthird :is(.eyebrow,.headline){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .stage.rtrn-green-room .stage-foot .lowerthird{max-width:14.5%}
+.stage.rtrn-record-loft .network-mark{padding:3px 5px;max-width:8%}
+.stage.rtrn-record-loft .network-name{display:none}
+.stage.rtrn-record-loft .network-mark .mark{font-size:clamp(7px,1.2vw,15px);white-space:nowrap}
 .stage.rtrn-green-room .lowerthird .headline{font-size:clamp(8px,1.45vw,18px)}
 .frame-portrait[data-frame-id^="green-room-lounge-frame-"]{background:#151b14}
 </style>
@@ -1095,6 +1098,7 @@ prepareLiveWeatherArt(null);
 const outdoorChair=(x,beach)=>'<g transform="translate('+x+' 0)"><ellipse cx="160" cy="585" rx="154" ry="22" fill="#182b33" opacity=".28"/><path d="M46 464L13 595M274 464L306 595M56 540L43 590M266 540L281 590" stroke="#45332c" stroke-width="18" stroke-linecap="round"/><rect x="24" y="225" width="270" height="295" rx="42" fill="#5f3a2b" stroke="#cda978" stroke-width="12"/><rect x="40" y="241" width="238" height="260" rx="28" fill="'+(beach?'url(#stripe)':'url(#cushion)')+'"/><path d="M20 480Q160 452 300 480L280 553Q160 578 40 553Z" fill="'+(beach?'#e2c28a':'#655276')+'" stroke="#9d7755" stroke-width="8"/><path d="M15 445H80M240 445H305" stroke="#cda978" stroke-width="19" stroke-linecap="round"/></g>';
 const outdoorArt=beach=>scenicSVG('<defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="'+(beach?'#389ac6':'#496f94')+'"/><stop offset="1" stop-color="'+(beach?'#f6dca5':'#dce6df')+'"/></linearGradient><linearGradient id="ground" x2="0" y2="1"><stop stop-color="'+(beach?'#e8c994':'#58725c')+'"/><stop offset="1" stop-color="'+(beach?'#b68a59':'#263e37')+'"/></linearGradient><linearGradient id="cushion" x2="1" y2="1"><stop stop-color="#b09ac5"/><stop offset="1" stop-color="#53435f"/></linearGradient><pattern id="stripe" width="38" height="38" patternUnits="userSpaceOnUse"><rect width="38" height="38" fill="#f1ebd4"/><rect width="19" height="38" fill="#426f84"/></pattern></defs><rect width="1280" height="720" fill="url(#sky)"/><circle cx="1050" cy="112" r="55" fill="#fff0bb"/>'+(beach?'<path d="M0 280Q640 240 1280 280V500H0Z" fill="#278f9c"/><path d="M0 365Q320 385 640 360T1280 365M0 410Q320 430 640 405T1280 410" fill="none" stroke="#c7eae2" stroke-width="7"/><path d="M0 446Q380 414 640 466T1280 440V720H0Z" fill="url(#ground)"/><path d="M80 438Q124 230 94 75" stroke="#795443" stroke-width="20" fill="none"/><g fill="#366d58"><path d="M94 75Q25 15 0 101Q48 77 94 75M94 75Q167 4 225 88Q150 62 94 75M94 75Q166 85 193 165Q136 116 94 75M94 75Q20 110 12 175Q57 112 94 75"/></g>':'<path d="M0 362L215 76 345 242 495 40 680 250 850 96 1100 360 1280 200V550H0Z" fill="#788d99"/><path d="M125 195L215 76 293 176 241 154 216 183 195 144Z M399 159L495 40 592 150 520 117 496 144 471 111Z M780 178L850 96 931 190 873 163 851 183 832 149Z" fill="#f2f5ef"/><path d="M0 391Q250 340 540 403T1280 390V720H0Z" fill="url(#ground)"/>'+Array.from({length:15},(_,i)=>{let x=i*91-32,h=85+(i*57)%130;return '<path d="M'+x+' 435l40 -'+h+' 40 '+h+'Z" fill="'+(i%2?'#355b49':'#294d46')+'"/>'}).join(''))+'<rect x="600" y="495" width="80" height="84" rx="7" fill="#6d4c35"/><ellipse cx="640" cy="496" rx="90" ry="25" fill="#d0a77b"/>'+outdoorChair(160,beach)+outdoorChair(800,beach));
 ART.secretLibrary=new URL('secret-library.jpg',location.href).href;
+ART.rainyLoft=new URL('rainy-record-loft.jpg',location.href).href;
 ART.gothicFireside=new URL('gothic-fireside.jpg',location.href).href;
 ART.crystalLounge=new URL('midnight-crystal-lounge.jpg',location.href).href;
 ART.greenRoom=new URL('green-room-lounge.jpg',location.href).href;
@@ -1143,6 +1147,7 @@ const SCENES=[
 {"id":"mountain","name":"Mountain Nature Retreat","desc":"Two nature chairs · host and guest","img":"mountain","label":"ROADS TO RECOGNITION","headline":"Stories worth sharing.","group":"🏞️ Outdoor Studios","fictional":false},
 {id:'creek',name:'Creekside Conversation',desc:'Clear water and colorful river stones · two boulder seats · two signs for your photos',img:'creek',label:'ROADS TO RECOGNITION • CREEKSIDE',headline:'Good stories flow here.',group:'🏞️ Outdoor Studios',fictional:false},
 {id:'secret-library',name:'The Secret Library',desc:'Hidden passage · four velvet seats · four editable photo frames',img:'secretLibrary',label:'RTRN • THE SECRET LIBRARY',headline:'Stories by firelight.',group:'Specialty Studios',fictional:false},
+{id:'rainy-record-loft',name:'Rainy Record Loft',desc:'Rainy windows and a turntable · four-seat purple couch · four editable photo frames',img:'rainyLoft',label:'RTRN • RECORD LOFT',headline:'Spinning stories.',group:'Cozy Studios',fictional:false},
 {id:'gothic-fireside',name:'Gothic Fireside',desc:'Spooky fireplace and a candlelit castle table · two seats · four editable photo frames',img:'gothicFireside',label:'RTRN • GOTHIC FIRESIDE',headline:'By candlelight.',group:'Cozy Studios',fictional:false},
 {id:'midnight-crystal-lounge',name:'Midnight Crystal Lounge (21+)',desc:'Plush four-seat couch · candlelit crystal table and corner hookah · four editable photo frames',img:'crystalLounge',label:'RTRN • CRYSTAL LOUNGE',headline:'Crystal Lounge.',group:'Cozy Studios',fictional:false},
 {id:'green-room-lounge',name:'Green Room Lounge (21+)',desc:'Leafy cannabis-themed virtual lounge · four camera seats · four editable photo frames',img:'greenRoom',label:'RTRN • GREEN ROOM LOUNGE',headline:'Green Room.',group:'Specialty Studios',fictional:false},
@@ -1177,7 +1182,7 @@ const sceneUserOpenCategories=new Set();
 const SCENE_CATEGORIES=['Original Studios','Cozy Studios','Outdoor Studios','Specialty Studios','Weather Studios','Comedy & Animated Scenes','My Custom Scenes','Other Studios'];
 const SCENE_CATEGORY_IDS={
  'Original Studios':['original-podcast','original-live','news','podcast','guest'],
- 'Cozy Studios':['gothic-fireside','midnight-crystal-lounge','cozy-1','cozy-2','cozy-3','cozy-4'],
+ 'Cozy Studios':['rainy-record-loft','gothic-fireside','midnight-crystal-lounge','cozy-1','cozy-2','cozy-3','cozy-4'],
  'Outdoor Studios':['rose-courtyard','beach','mountain','creek','porch','gazebo','gazebo-branded','purple-haze','stars'],
  'Specialty Studios':['green-room-lounge','music','secret-library','castle-after-dark','spaceship-cockpit','mothership-sidewalk','midnight','vintage-tea','vintage-man','dance-purple','dance-retro','sunset-tribute'],
  'Weather Studios':['window-sunset','window-weather','window-rain','window-snow'],
@@ -1489,7 +1494,7 @@ let cueSeq=0;const receivedCues=new Set();
 function uniqueCue(m){if(!m||m.cueId===undefined)return true;if(receivedCues.has(m.cueId))return false;receivedCues.add(m.cueId);if(receivedCues.size>100)receivedCues.clear();return true;}
 function renderExtras(){
  const win=el('cityWindow');win.dataset.scene=state.scene;
- win.hidden=!(state.ambient&&!state.quietWindow)||state.scene.startsWith('custom-scene-')||state.scene.startsWith('window-')||state.scene.startsWith('dance-')||['vintage-tea','vintage-man','beach','mountain','creek','mothership-sidewalk','spaceship-cockpit','castle-after-dark','secret-library','rose-courtyard','recognition-comedy-stage','green-room-lounge','gothic-fireside','midnight-crystal-lounge','porch','gazebo','gazebo-branded','purple-haze','midnight','stars'].includes(state.scene);
+ win.hidden=!(state.ambient&&!state.quietWindow)||state.scene.startsWith('custom-scene-')||state.scene.startsWith('window-')||state.scene.startsWith('dance-')||['vintage-tea','vintage-man','beach','mountain','creek','mothership-sidewalk','spaceship-cockpit','castle-after-dark','secret-library','rose-courtyard','recognition-comedy-stage','green-room-lounge','gothic-fireside','midnight-crystal-lounge','rainy-record-loft','porch','gazebo','gazebo-branded','purple-haze','midnight','stars'].includes(state.scene);
  el('birds').style.display=birdActive?'block':'none';
  el('ambientToggle').checked=!!state.ambient;
  el('quietToggle').checked=!!state.quietWindow;
@@ -2605,6 +2610,7 @@ frameLayout.castle=[
 // Built-in four-person sets use separate persistent photo IDs.
 for(const [art,id,names,boxes] of [
  ['secretLibrary','secret-library','Library',[[11.25,27.78,13.25,14.44],[32.25,27.78,13.25,14.44],[54.5,27.78,13.25,14.44],[75.5,27.78,13.25,14.44]]],
+ ['rainyLoft','rainy-record-loft','Loft wall',[[11.35,8.85,8.1,20.7],[22.9,8.85,8.1,20.7],[69.4,8.85,8.1,20.7],[81,8.85,8.1,20.7]]],
  ['gothicFireside','gothic-fireside','Gothic wall',[[11.3,19.77,8.01,14.45],[23.44,19.77,8.01,14.45],[68.72,19.77,8.01,14.45],[80.86,19.77,8.01,14.45]]],
  ['crystalLounge','midnight-crystal-lounge','Crystal wall',[[20.4,17.2,8.9,17.8],[37.5,17.2,8.9,17.8],[53.6,17.2,8.9,17.8],[70.9,17.2,9.2,17.8]]],
  ['greenRoom','green-room-lounge','Green Room wall',[[15,11.6,13.5,10.6],[34.1,11.6,13.55,10.6],[53.1,11.6,13.55,10.6],[72,11.6,13.45,10.6]]],
@@ -3146,6 +3152,7 @@ refresh();
   // with the extra-guest renderer so the row stays aligned at every width.
   const panelSeatPresets={
     'secret-library':[{x:8.85,y:43.7,size:14.8},{x:31.1,y:43.7,size:14.8},{x:53.725,y:43.7,size:14.8},{x:76.35,y:43.7,size:14.8}],
+    'rainy-record-loft':[{x:16.875,y:43.6,size:15},{x:34.25,y:43.6,size:15},{x:51.625,y:43.6,size:15},{x:68.875,y:43.6,size:15}],
     'midnight-crystal-lounge':[{x:18.6,y:41.2,size:14.8},{x:34.725,y:41.2,size:14.8},{x:50.725,y:41.2,size:14.8},{x:66.725,y:41.2,size:14.8}],
     'green-room-lounge':[{x:7.125,y:40.5,size:16.5},{x:29.75,y:40.5,size:16.5},{x:53.75,y:40.5,size:16.5},{x:76.25,y:40.5,size:16.5}],
     'recognition-comedy-stage':[{x:8,y:29.1,size:19},{x:29.125,y:29.1,size:19},{x:51.875,y:29.1,size:19},{x:72.75,y:29.1,size:19}],
@@ -3153,7 +3160,7 @@ refresh();
   };
   const isFourPanel=()=>Object.hasOwn(panelSeatPresets,state.scene);
   window.RTRNPanelSeatHeight=size=>isFourPanel()?Math.min(30,size*(state.scene==='recognition-comedy-stage'?1.10:1.4)):null;
-  const isOutdoor = () => ['beach','mountain','creek','mothership-sidewalk','spaceship-cockpit','castle-after-dark','secret-library','rose-courtyard','recognition-comedy-stage','green-room-lounge','gothic-fireside','midnight-crystal-lounge','porch','gazebo','gazebo-branded','purple-haze','midnight','stars'].includes(state.scene);
+  const isOutdoor = () => ['beach','mountain','creek','mothership-sidewalk','spaceship-cockpit','castle-after-dark','secret-library','rose-courtyard','recognition-comedy-stage','green-room-lounge','gothic-fireside','midnight-crystal-lounge','rainy-record-loft','porch','gazebo','gazebo-branded','purple-haze','midnight','stars'].includes(state.scene);
   const isVintage=()=>['vintage-tea','vintage-man'].includes(state.scene);
   const isDance=()=>['dance-purple','dance-retro'].includes(state.scene);
   const isCozy = () => /^cozy-[1-4]$/.test(state.scene)||isOutdoor()||isVintage();
@@ -3271,6 +3278,7 @@ refresh();
     stage.classList.toggle('rtrn-cozy',/^cozy-/.test(state.scene));
     stage.classList.toggle('rtrn-dance',isDance());
     stage.classList.toggle('rtrn-four-panel',isFourPanel());
+    stage.classList.toggle('rtrn-record-loft',state.scene==='rainy-record-loft');
     stage.classList.toggle('rtrn-green-room',state.scene==='green-room-lounge');
     stage.classList.toggle('rtrn-gothic-fireside',state.scene==='gothic-fireside');
     stage.classList.toggle('rtrn-castle',state.scene==='castle-after-dark');
@@ -3362,7 +3370,7 @@ refresh();
     if(layout==='duo')Object.assign(conf,{oneX:23,oneY:22,oneSize:36,twoX:50,twoY:22,twoSize:34});
     save();syncControls();paintHostLayers();
   }
-  window.RTRNChooseSceneSeats=id=>{if(id.startsWith('custom-scene-')){chooseLayout(seatCount()>1?'duo':'solo');return}if(['vintage-tea','vintage-man','cozy-2','cozy-3','cozy-4','beach','mountain','creek','mothership-sidewalk','spaceship-cockpit','castle-after-dark','secret-library','rose-courtyard','recognition-comedy-stage','green-room-lounge','gothic-fireside','midnight-crystal-lounge','porch','gazebo','gazebo-branded','purple-haze','midnight','stars','news','guest','window-washers','window-grandma','window-robber','window-sunset','window-weather','window-rain','window-snow','sunset-tribute','window-grandma-robber','window-cart-skateboard'].includes(id))chooseLayout('duo');else if(['cozy-1','original-podcast','original-live','dance-purple','dance-retro'].includes(id))chooseLayout('solo');};
+  window.RTRNChooseSceneSeats=id=>{if(id.startsWith('custom-scene-')){chooseLayout(seatCount()>1?'duo':'solo');return}if(['vintage-tea','vintage-man','cozy-2','cozy-3','cozy-4','beach','mountain','creek','mothership-sidewalk','spaceship-cockpit','castle-after-dark','secret-library','rose-courtyard','recognition-comedy-stage','green-room-lounge','gothic-fireside','midnight-crystal-lounge','rainy-record-loft','porch','gazebo','gazebo-branded','purple-haze','midnight','stars','news','guest','window-washers','window-grandma','window-robber','window-sunset','window-weather','window-rain','window-snow','sunset-tribute','window-grandma-robber','window-cart-skateboard'].includes(id))chooseLayout('duo');else if(['cozy-1','original-podcast','original-live','dance-purple','dance-retro'].includes(id))chooseLayout('solo');};
   $('rtrnLayout').addEventListener('change',e=>chooseLayout(e.target.value));
   $('rtrnCustomSeatCount').addEventListener('change',e=>{if(!isCustom())return;const count=Number(e.target.value);cozySaved[state.scene]={count};saveCozy();chooseLayout(count>1?'duo':'solo');window.RTRNDrawExtraSeats?.()});
   $('rtrnSoloQuick').addEventListener('click',()=>chooseLayout('solo'));
@@ -3520,7 +3528,7 @@ refresh();
     const img=node.querySelector('img,video');if(!img)return;
     const b=relativeBox(node);
     const isLogo=['news-big','original-podcast-logo','original-live-screen'].includes(node.dataset.frameId);
-    const isPhotoSign=/^(?:(?:creek|mothership)-sign|spaceship-panel|castle-frame|secret-library-frame|rose-courtyard-frame|recognition-comedy-stage-frame|green-room-lounge-frame|gothic-fireside-frame|midnight-crystal-lounge-frame)-/.test(node.dataset.frameId);
+    const isPhotoSign=/^(?:(?:creek|mothership)-sign|spaceship-panel|castle-frame|secret-library-frame|rose-courtyard-frame|recognition-comedy-stage-frame|green-room-lounge-frame|gothic-fireside-frame|midnight-crystal-lounge-frame|rainy-record-loft-frame)-/.test(node.dataset.frameId);
     try{
       ctx.save();ctx.beginPath();
       if(node.style.clipPath.startsWith('ellipse'))ctx.ellipse(b.x+b.w/2,b.y+b.h/2,b.w/2,b.h/2,0,0,Math.PI*2);
@@ -3609,9 +3617,10 @@ refresh();
       }
     }
     if(state.mark){
-      ctx.fillStyle='#24113dbb';ctx.fillRect(22,20,223,61);
-      title('RTRN ✦',33,48,26,'#f9d792',900,200);
-      title('ROADS TO RECOGNITION',33,69,11,'#e9d8f6',700,210);
+      const compactLoft=state.scene==='rainy-record-loft';
+      ctx.fillStyle='#24113dbb';ctx.fillRect(22,20,compactLoft?96:223,compactLoft?32:61);
+      title('RTRN ✦',33,compactLoft?43:48,compactLoft?17:26,'#f9d792',900,compactLoft?78:200);
+      if(!compactLoft)title('ROADS TO RECOGNITION',33,69,11,'#e9d8f6',700,210);
     }
     ctx.fillStyle=state.live?'#a62243cc':'#192d32cc';ctx.fillRect(1003,24,255,38);
     title(state.live?'● ON AIR':'● STUDIO PREVIEW',1013,51,17,'#fff',800,240);

@@ -39,7 +39,7 @@ export async function checkTwoSeatScene(spec) {
         top:(r.top-stage.top)/stage.height*100,bottom:(r.bottom-stage.top)/stage.height*100}};
       return {seats:seatIds.map(id=>rel(document.getElementById(id))),
         signs:[...document.querySelectorAll(signSelector)].map(rel),
-        banner:rel(document.getElementById("lowerThird")),overflow:document.documentElement.scrollWidth>innerWidth+1};
+        banner:rel(document.getElementById("lowerThird")),brand:rel(document.getElementById("networkMark")),overflow:document.documentElement.scrollWidth>innerWidth+1};
     },{signSelector,seatIds});
   }
   function readyPhotos(p){
@@ -95,6 +95,7 @@ export async function checkTwoSeatScene(spec) {
       const result=await placement(page);
       const overlap=(a,b)=>a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top;
       assert.equal(result.signs.length,uploads.length);
+      if(spec.brandClearance)assert(result.signs.every(sign=>!overlap(sign,result.brand)));
       if(spec.maxPhotoWidth)assert(result.signs.every(sign=>sign.right-sign.left<=spec.maxPhotoWidth));
       assert(result.signs.every(sign=>result.seats.every(seat=>!overlap(sign,seat))));
       await page.reload();
@@ -114,6 +115,7 @@ export async function checkTwoSeatScene(spec) {
           const layout=await placement(page);
           assert(!layout.overflow&&separate(layout.seats));
           if(spec.tableClearance)assert(layout.banner.right<spec.tableClearance);
+          if(spec.brandClearance)assert(layout.signs.every(sign=>!overlap(sign,layout.brand)));
           assert(layout.signs.every(sign=>layout.seats.every(seat=>!overlap(sign,seat))));
         }
       }else{
