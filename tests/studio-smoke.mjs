@@ -17,7 +17,7 @@ const brandedGazeboAsset=await readFile(new URL('../'+brandedGazeboAssetName,imp
 const newAssets = new Map();
 for(const filename of ['sunset_cannabis_field_lounge.png','midnight_lounge_cannabis_studio.png','moonlit_purple_gold_garden_lounge.png'])newAssets.set('/'+filename,await readFile(new URL('../'+filename,import.meta.url)));
 const vintageAssets=new Map();
-for(const filename of ['vintage_tea_room.jpg','vintage_good_old_days.jpg','creekside-conversation.jpg','mothership-sidewalk.jpg','spaceship-cockpit.jpg','castle-after-dark.jpg','secret-library.jpg','rose-courtyard.jpg','recognition-comedy-stage.jpg','green-room-lounge.jpg','gothic-fireside.jpg','midnight-crystal-lounge.jpg','rainy-record-loft.jpg','dance_purple_club.png','dance_retro_disco.png'])vintageAssets.set('/'+filename,await readFile(new URL('../'+filename,import.meta.url)));
+for(const filename of ['vintage_tea_room.jpg','vintage_good_old_days.jpg','creekside-conversation.jpg','mothership-sidewalk.jpg','spaceship-cockpit.jpg','castle-after-dark.jpg','secret-library.jpg','rose-courtyard.jpg','recognition-comedy-stage.jpg','green-room-lounge.jpg','gothic-fireside.jpg','midnight-crystal-lounge.jpg','rainy-record-loft.jpg','snowy-cabin-porch.jpg','dance_purple_club.png','dance_retro_disco.png'])vintageAssets.set('/'+filename,await readFile(new URL('../'+filename,import.meta.url)));
 const server = createServer((req,res) => {
   if(vintageAssets.has(req.url)){res.writeHead(200,{'Content-Type':req.url.endsWith('.png')?'image/png':'image/jpeg'});res.end(vintageAssets.get(req.url));return}
   if(newAssets.has(req.url)){res.writeHead(200,{'Content-Type':'image/png'});res.end(newAssets.get(req.url));return}
@@ -688,7 +688,7 @@ try {
   await checkDance(desktop);
   const ids=await desktop.locator('#sceneList [data-scene]').evaluateAll(nodes=>nodes.map(n=>n.dataset.scene));
   assert.equal(ids.filter(id=>id.startsWith('holiday-')).length,0);
-  for(const id of ['original-podcast','original-live','news','podcast','guest','music','comedy','cozy-1','cozy-2','cozy-3','cozy-4','window-washers','window-grandma','window-robber','window-sunset','window-weather','window-rain','window-snow','sunset-tribute','window-grandma-robber','window-cart-skateboard','beach','mountain','creek','mothership-sidewalk','spaceship-cockpit','castle-after-dark','secret-library','rose-courtyard','recognition-comedy-stage','green-room-lounge','gothic-fireside','midnight-crystal-lounge','rainy-record-loft','porch','gazebo','gazebo-branded','purple-haze','midnight','stars','vintage-tea','vintage-man','dance-purple','dance-retro'])assert(ids.includes(id),'Missing '+id);
+  for(const id of ['original-podcast','original-live','news','podcast','guest','music','comedy','cozy-1','cozy-2','cozy-3','cozy-4','window-washers','window-grandma','window-robber','window-sunset','window-weather','window-rain','window-snow','sunset-tribute','window-grandma-robber','window-cart-skateboard','beach','mountain','creek','mothership-sidewalk','spaceship-cockpit','castle-after-dark','secret-library','rose-courtyard','recognition-comedy-stage','green-room-lounge','gothic-fireside','midnight-crystal-lounge','rainy-record-loft','snowy-cabin-porch','porch','gazebo','gazebo-branded','purple-haze','midnight','stars','vintage-tea','vintage-man','dance-purple','dance-retro'])assert(ids.includes(id),'Missing '+id);
   for(const id of ids){
     await chooseScene(desktop,id);
     await desktop.waitForFunction(id=>{
@@ -1191,3 +1191,5 @@ await import("./castle-scene.mjs");
 await import("./four-panel-scenes.mjs");
 
 await import("./gothic-fireside.mjs");
+
+await import("./snowy-cabin-porch.mjs");
