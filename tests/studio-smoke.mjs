@@ -17,7 +17,7 @@ const brandedGazeboAsset=await readFile(new URL('../'+brandedGazeboAssetName,imp
 const newAssets = new Map();
 for(const filename of ['sunset_cannabis_field_lounge.png','midnight_lounge_cannabis_studio.png','moonlit_purple_gold_garden_lounge.png'])newAssets.set('/'+filename,await readFile(new URL('../'+filename,import.meta.url)));
 const vintageAssets=new Map();
-for(const filename of ['vintage_tea_room.jpg','vintage_good_old_days.jpg','creekside-conversation.jpg','mothership-sidewalk.jpg','spaceship-cockpit.jpg','castle-after-dark.jpg','secret-library.jpg','rose-courtyard.jpg','recognition-comedy-stage.jpg','green-room-lounge.jpg','gothic-fireside.jpg','midnight-crystal-lounge.jpg','rainy-record-loft.jpg','snowy-cabin-porch.jpg','summer-fishing-lake.jpg','offroad-ridge-jump.jpg','dance_purple_club.png','dance_retro_disco.png'])vintageAssets.set('/'+filename,await readFile(new URL('../'+filename,import.meta.url)));
+for(const filename of ['vintage_tea_room.jpg','vintage_good_old_days.jpg','creekside-conversation.jpg','mothership-sidewalk.jpg','spaceship-cockpit.jpg','castle-after-dark.jpg','secret-library.jpg','rose-courtyard.jpg','recognition-comedy-stage.jpg','green-room-lounge.jpg','gothic-fireside.jpg','midnight-crystal-lounge.jpg','rainy-record-loft.jpg','snowy-cabin-porch.jpg','summer-fishing-lake.jpg','offroad-ridge-jump.jpg','limo-after-dark.jpg','dance_purple_club.png','dance_retro_disco.png'])vintageAssets.set('/'+filename,await readFile(new URL('../'+filename,import.meta.url)));
 const server = createServer((req,res) => {
   if(vintageAssets.has(req.url)){res.writeHead(200,{'Content-Type':req.url.endsWith('.png')?'image/png':'image/jpeg'});res.end(vintageAssets.get(req.url));return}
   if(newAssets.has(req.url)){res.writeHead(200,{'Content-Type':'image/png'});res.end(newAssets.get(req.url));return}
@@ -670,7 +670,9 @@ try {
   assert(await desktop.locator('#rtrnRecordQuick').isVisible());
   await desktop.locator('#sceneFold > summary').click();
   assert.equal(await desktop.locator('#sceneList .scene-category[open]').count(),0,'All scene categories start closed on desktop');
-  assert.equal(await desktop.locator('#sceneList .scene-category').count(),6,'All built-in scene groups are listed');
+  assert.deepEqual(await desktop.locator('#sceneList .scene-category').evaluateAll(nodes=>nodes.map(node=>node.dataset.category)),
+    ['Original Studios','Cozy Studios','Outdoor Studios','Car Scenes','Specialty Studios','Weather Studios','Comedy & Animated Scenes'],
+    'All built-in scene groups are listed in order');
   await desktop.locator('#rtrnSceneSearch').fill('pigeon');
   assert.deepEqual(await desktop.locator('#sceneList [data-scene]').evaluateAll(nodes=>nodes.map(n=>n.dataset.scene)),['comedy','window-grandma','window-robber']);
   assert.equal(await desktop.locator('#sceneList .scene-category[open]').count(),1,'Search expands the result group');
@@ -688,7 +690,7 @@ try {
   await checkDance(desktop);
   const ids=await desktop.locator('#sceneList [data-scene]').evaluateAll(nodes=>nodes.map(n=>n.dataset.scene));
   assert.equal(ids.filter(id=>id.startsWith('holiday-')).length,0);
-  for(const id of ['original-podcast','original-live','news','podcast','guest','music','comedy','cozy-1','cozy-2','cozy-3','cozy-4','window-washers','window-grandma','window-robber','window-sunset','window-weather','window-rain','window-snow','sunset-tribute','window-grandma-robber','window-cart-skateboard','beach','mountain','creek','mothership-sidewalk','spaceship-cockpit','castle-after-dark','secret-library','rose-courtyard','recognition-comedy-stage','green-room-lounge','gothic-fireside','midnight-crystal-lounge','rainy-record-loft','snowy-cabin-porch','summer-fishing-lake','offroad-ridge-jump','porch','gazebo','gazebo-branded','purple-haze','midnight','stars','vintage-tea','vintage-man','dance-purple','dance-retro'])assert(ids.includes(id),'Missing '+id);
+  for(const id of ['original-podcast','original-live','news','podcast','guest','music','comedy','cozy-1','cozy-2','cozy-3','cozy-4','window-washers','window-grandma','window-robber','window-sunset','window-weather','window-rain','window-snow','sunset-tribute','window-grandma-robber','window-cart-skateboard','beach','mountain','creek','mothership-sidewalk','spaceship-cockpit','castle-after-dark','secret-library','rose-courtyard','recognition-comedy-stage','green-room-lounge','gothic-fireside','midnight-crystal-lounge','rainy-record-loft','snowy-cabin-porch','summer-fishing-lake','offroad-ridge-jump','limo-after-dark','porch','gazebo','gazebo-branded','purple-haze','midnight','stars','vintage-tea','vintage-man','dance-purple','dance-retro'])assert(ids.includes(id),'Missing '+id);
   for(const id of ids){
     await chooseScene(desktop,id);
     await desktop.waitForFunction(id=>{
@@ -696,7 +698,7 @@ try {
       return document.querySelector(`[data-scene="${id}"]`)?.classList.contains('active')&&image?.complete&&image.naturalWidth>0&&document.getElementById('stageBackgroundError').hidden;
     },id,{timeout:10000});
   }
-  console.log('All 35 built-in scenes loaded in Chromium.');
+  console.log('All '+ids.length+' built-in scenes loaded in Chromium.');
   for(const id of ['podcast','guest','music','comedy']){
     await chooseScene(desktop,id);
     await desktop.waitForFunction(id=>{const image=document.getElementById('stageBackgroundImage');return document.querySelector('[data-scene="'+id+'"]').classList.contains('active')&&image?.complete&&image.naturalWidth>0},id);
@@ -773,6 +775,13 @@ try {
   assert(await desktop.locator('#rtrnSecondBox').isVisible(),'Snow keeps guest seat');
   await desktop.locator('#weatherSelect').selectOption('rain');
   assert(await desktop.locator('#rtrnSecondBox').isVisible(),'Rain keeps guest seat');
+  const carScenes=desktop.locator('#sceneList .scene-category[data-category="Car Scenes"]');
+  assert.equal(await carScenes.count(),1,'Car Scenes should be a separate section');
+  assert.deepEqual(await carScenes.locator('button[data-scene]').evaluateAll(nodes=>nodes.map(node=>node.dataset.scene).sort()),
+    ['limo-after-dark','offroad-ridge-jump'],'Both vehicle scenes belong together');
+  for(const id of ['limo-after-dark','offroad-ridge-jump']){
+    assert.equal(await desktop.locator('#sceneList [data-scene="'+id+'"]').count(),1,'Scene should appear only once: '+id);
+  }
   await desktop.locator('#sceneList .scene-category[data-category="Outdoor Studios"] > summary').click();
   const beachThumb=desktop.locator('[data-scene="beach"] img');
   await beachThumb.scrollIntoViewIfNeeded();
@@ -1195,3 +1204,4 @@ await import("./gothic-fireside.mjs");
 await import("./snowy-cabin-porch.mjs");
 await import("./summer-fishing-lake.mjs");
 await import("./offroad-ridge-jump.mjs");
+await import("./limo-after-dark.mjs");
