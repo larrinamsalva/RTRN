@@ -4,6 +4,7 @@ import { readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 export async function checkTwoSeatScene(spec) {
   const signSelector='#framePortraits [data-frame-id^="'+spec.signPrefix+'"]';
+  const seatIds=spec.seatIds??["cameraBox","rtrnSecondBox"];
   const uploads=spec.uploads??[
     {label:'Left '+spec.signName,color:'#f015d0',rgb:[240,21,208]},
     {label:'Right '+spec.signName,color:'#14e510',rgb:[20,229,16]}
@@ -31,15 +32,15 @@ export async function checkTwoSeatScene(spec) {
     if(mobile)await button.tap();else await button.click();
   }
   function placement(p){
-    return p.evaluate(signSelector=>{
+    return p.evaluate(({signSelector,seatIds})=>{
       const stage=document.getElementById('stage').getBoundingClientRect();
       const rel=node=>{const r=node.getBoundingClientRect();return {
         left:(r.left-stage.left)/stage.width*100,right:(r.right-stage.left)/stage.width*100,
         top:(r.top-stage.top)/stage.height*100,bottom:(r.bottom-stage.top)/stage.height*100}};
-      return {host:rel(document.getElementById('cameraBox')),guest:rel(document.getElementById('rtrnSecondBox')),
+      return {seats:seatIds.map(id=>rel(document.getElementById(id))),
         signs:[...document.querySelectorAll(signSelector)].map(rel),
-        overflow:document.documentElement.scrollWidth>innerWidth+1};
-    },signSelector);
+        banner:rel(document.getElementById("lowerThird")),overflow:document.documentElement.scrollWidth>innerWidth+1};
+    },{signSelector,seatIds});
   }
   function readyPhotos(p){
     return p.waitForFunction(({signSelector,count})=>{
@@ -56,21 +57,28 @@ export async function checkTwoSeatScene(spec) {
       await choose(page,spec.id,mobile);
       await page.waitForFunction(asset=>{const img=document.getElementById('stageBackgroundImage');return img.complete&&img.naturalWidth>=1200&&img.src.endsWith(asset)},spec.asset);
       assert((await page.locator('#sceneStatus').textContent()).includes(spec.title));
-      assert(await page.locator('#cameraBox').isVisible());
-      assert(await page.locator('#rtrnSecondBox').isVisible());
+      const checkSeats=async (group=true)=>{
+        for(const [i,id] of seatIds.entries())assert.equal(await page.locator('#'+id).isVisible(),i===0||group,id);
+        if(seatIds.length===4)assert(await page.locator('#rtrnSeatPlaceholder5').isHidden());
+      };
+      await checkSeats();
+      if(seatIds.length===4)assert.equal(await page.locator('#rtrnDuoQuick').textContent(),'Four people');
       const initial=await placement(page);
-      assert(initial.host.right<initial.guest.left);
-      for(const seat of [initial.host,initial.guest]){
+      const separate=seats=>seats.every((seat,i)=>i===0||seats[i-1].right<seat.left);
+      assert(separate(initial.seats));
+      for(const seat of initial.seats){
         assert(Math.abs(seat.top-spec.top)<.75,'Video box top differed from the authored placement: '+JSON.stringify(seat));
         assert(seat.bottom>spec.bottom[0]&&seat.bottom<spec.bottom[1],'The video box bottom should reach its seat: '+JSON.stringify(seat));
       }
-      assert(Math.abs((initial.host.left+initial.host.right)/2-spec.centers[0])<1&&Math.abs((initial.guest.left+initial.guest.right)/2-spec.centers[1])<1,'Camera boxes should sit over separate seats');
+      assert(initial.seats.every((seat,i)=>Math.abs((seat.left+seat.right)/2-spec.centers[i])<1),
+        'Camera boxes should sit over separate seats');
       assert(!initial.overflow);
+      if(spec.tableClearance)assert(initial.banner.right<spec.tableClearance);
       if(!mobile&&spec.imagePreview)await page.locator('#stage').screenshot({path:spec.imagePreview});
       await page.locator('#rtrnSoloQuick').click();
-      assert(await page.locator('#rtrnSecondBox').isHidden());
+      await checkSeats(false);
       await page.locator('#rtrnDuoQuick').click();
-      assert(await page.locator('#rtrnSecondBox').isVisible());
+      await checkSeats();
       await page.locator('#rtrnPhotoTab').click();
       await opened(page.locator('#wallFramesFold'));
       for(const {label,color} of uploads){
@@ -86,24 +94,25 @@ export async function checkTwoSeatScene(spec) {
       const result=await placement(page);
       const overlap=(a,b)=>a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top;
       assert.equal(result.signs.length,uploads.length);
-      assert(result.signs.every(sign=>!overlap(sign,result.host)&&!overlap(sign,result.guest)));
+      assert(result.signs.every(sign=>result.seats.every(seat=>!overlap(sign,seat))));
       await page.reload();
       await readyPhotos(page);
-      assert(await page.locator('#rtrnSecondBox').isVisible());
+      await checkSeats();
       if(mobile){
         for(const [width,height] of spec.checkSeatAcrossSizes ? [[320,640],[390,844],[412,915],[844,390]] : [[844,390]]){
           await page.setViewportSize({width,height});
-          if(spec.checkSeatAcrossSizes)await page.waitForFunction(({min,max})=>{
+          if(spec.checkSeatAcrossSizes)await page.waitForFunction(({min,max,seatIds})=>{
             const stage=document.getElementById('stage').getBoundingClientRect();
-            return ['cameraBox','rtrnSecondBox'].every(id=>{
+            return seatIds.every(id=>{
               const box=document.getElementById(id).getBoundingClientRect();
               const bottom=(box.bottom-stage.top)/stage.height*100;
               return bottom>min&&bottom<max;
             });
-          },{min:spec.bottom[0],max:spec.bottom[1]},{timeout:5000});
+          },{min:spec.bottom[0],max:spec.bottom[1],seatIds},{timeout:5000});
           const layout=await placement(page);
-          assert(!layout.overflow&&layout.host.right<layout.guest.left);
-          assert(layout.signs.every(sign=>!overlap(sign,layout.host)&&!overlap(sign,layout.guest)));
+          assert(!layout.overflow&&separate(layout.seats));
+          if(spec.tableClearance)assert(layout.banner.right<spec.tableClearance);
+          assert(layout.signs.every(sign=>layout.seats.every(seat=>!overlap(sign,seat))));
         }
       }else{
         // Record the composite without requiring a physical camera. The
