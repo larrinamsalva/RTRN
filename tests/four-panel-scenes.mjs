@@ -9,7 +9,7 @@ const specs=[
 for(const spec of specs){
  if(process.env.RTRN_FOUR_PANEL_SCENE&&process.env.RTRN_FOUR_PANEL_SCENE!==spec.id)continue;
  await checkTwoSeatScene({
-  ...spec,asset:spec.id+".jpg",signPrefix:spec.id+"-frame-",seatIds,checkSeatAcrossSizes:true,
+  ...spec,asset:spec.id+".jpg",signPrefix:spec.id+"-frame-",seatIds,checkSeatAcrossSizes:true,tableClearance:25,
   uploads:colors.map(([color,...rgb],i)=>({label:spec.label+" photo "+(i+1),color,rgb})),
  });
 }

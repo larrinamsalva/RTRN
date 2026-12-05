@@ -39,7 +39,7 @@ export async function checkTwoSeatScene(spec) {
         top:(r.top-stage.top)/stage.height*100,bottom:(r.bottom-stage.top)/stage.height*100}};
       return {seats:seatIds.map(id=>rel(document.getElementById(id))),
         signs:[...document.querySelectorAll(signSelector)].map(rel),
-        overflow:document.documentElement.scrollWidth>innerWidth+1};
+        banner:rel(document.getElementById("lowerThird")),overflow:document.documentElement.scrollWidth>innerWidth+1};
     },{signSelector,seatIds});
   }
   function readyPhotos(p){
@@ -73,6 +73,7 @@ export async function checkTwoSeatScene(spec) {
       assert(initial.seats.every((seat,i)=>Math.abs((seat.left+seat.right)/2-spec.centers[i])<1),
         'Camera boxes should sit over separate seats');
       assert(!initial.overflow);
+      if(spec.tableClearance)assert(initial.banner.right<spec.tableClearance);
       if(!mobile&&spec.imagePreview)await page.locator('#stage').screenshot({path:spec.imagePreview});
       await page.locator('#rtrnSoloQuick').click();
       await checkSeats(false);
@@ -110,6 +111,7 @@ export async function checkTwoSeatScene(spec) {
           },{min:spec.bottom[0],max:spec.bottom[1],seatIds},{timeout:5000});
           const layout=await placement(page);
           assert(!layout.overflow&&separate(layout.seats));
+          if(spec.tableClearance)assert(layout.banner.right<spec.tableClearance);
           assert(layout.signs.every(sign=>layout.seats.every(seat=>!overlap(sign,seat))));
         }
       }else{

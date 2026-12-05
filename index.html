@@ -615,6 +615,8 @@ body:not(.output-mode){touch-action:pan-y pinch-zoom}
  .stage:is(.rtrn-mothership,.rtrn-spaceship,.rtrn-castle,.rtrn-four-panel) .lowerthird .headline{font-size:clamp(8px,2.05vw,13px);line-height:1.12}
  .stage:is(.rtrn-mothership,.rtrn-spaceship,.rtrn-castle,.rtrn-four-panel) .ticker{height:clamp(8px,2.4vw,12px);margin-top:2px}
 }
+.stage.rtrn-four-panel .stage-foot .lowerthird{max-width:22.5%}
+.stage.rtrn-four-panel .lowerthird :is(.eyebrow,.headline){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 </style>
 </head>
 <style id="rtrn-scene-catalog-styles">
@@ -1133,8 +1135,8 @@ const SCENES=[
 {"id":"beach","name":"Beach Conversation","desc":"Two beach chairs · host and guest","img":"beach","label":"ROADS TO RECOGNITION","headline":"Stories worth sharing.","group":"🏞️ Outdoor Studios","fictional":false},
 {"id":"mountain","name":"Mountain Nature Retreat","desc":"Two nature chairs · host and guest","img":"mountain","label":"ROADS TO RECOGNITION","headline":"Stories worth sharing.","group":"🏞️ Outdoor Studios","fictional":false},
 {id:'creek',name:'Creekside Conversation',desc:'Clear water and colorful river stones · two boulder seats · two signs for your photos',img:'creek',label:'ROADS TO RECOGNITION • CREEKSIDE',headline:'Good stories flow here.',group:'🏞️ Outdoor Studios',fictional:false},
-{id:'secret-library',name:'The Secret Library',desc:'Hidden passage · four velvet seats · four editable photo frames',img:'secretLibrary',label:'RTRN • THE SECRET LIBRARY',headline:'Every story has a hidden chapter.',group:'Specialty Studios',fictional:false},
-{id:'rose-courtyard',name:'Rose Courtyard',desc:'Castle garden and fountain · four seats · four editable photo frames',img:'roseCourtyard',label:'RTRN • ROSE COURTYARD',headline:'Good stories bloom here.',group:'Outdoor Studios',fictional:false},
+{id:'secret-library',name:'The Secret Library',desc:'Hidden passage · four velvet seats · four editable photo frames',img:'secretLibrary',label:'RTRN • THE SECRET LIBRARY',headline:'Stories by firelight.',group:'Specialty Studios',fictional:false},
+{id:'rose-courtyard',name:'Rose Courtyard',desc:'Castle garden and fountain · four seats · four editable photo frames',img:'roseCourtyard',label:'RTRN • ROSE COURTYARD',headline:'Stories bloom here.',group:'Outdoor Studios',fictional:false},
 {id:'castle-after-dark',name:'Castle After Dark',desc:'Moonlit waterfall · two velvet armchairs · four editable gold photo frames',img:'castle',label:'RTRN • CASTLE AFTER DARK',headline:'Stories by candlelight.',group:'Specialty Studios',fictional:false},
 {id:'spaceship-cockpit',name:'Spaceship Cockpit',desc:'Ringed planet view · two captain’s chairs · five editable photo panels',img:'spaceship',label:'RTRN • LIVE FROM ORBIT',headline:'Welcome aboard.',group:'Specialty Studios',fictional:false},
 {id:'mothership-sidewalk',name:'Mothership Sidewalk · Fan Set (21+)',desc:'Waiting outside the comedy club · two seats · two wall photo signs · fictional fan recreation',img:'mothership',label:'RTRN • UNOFFICIAL COMEDY FAN SET',headline:'Waiting for the show.',group:'🌙 After Dark Studios',fictional:false},
@@ -3592,10 +3594,11 @@ refresh();
     ctx.fillStyle=state.live?'#a62243cc':'#192d32cc';ctx.fillRect(1003,24,255,38);
     title(state.live?'● ON AIR':'● STUDIO PREVIEW',1013,51,17,'#fff',800,240);
     if(state.banner){
-      ctx.fillStyle='#281447ee';ctx.fillRect(25,595,Math.min(1100,Math.max(460,ctx.measureText(state.headline||'').width+90)),79);
+      const bannerWidth=isFourPanel()?265:Math.min(1100,Math.max(460,ctx.measureText(state.headline||'').width+90));
+      ctx.fillStyle='#281447ee';ctx.fillRect(25,595,bannerWidth,79);
       ctx.fillStyle='#f4cb87';ctx.fillRect(25,595,6,79);
-      title(scene.label,45,619,16,'#f4cb87',800,980);
-      title(state.headline||scene.headline,45,653,28,'#fff',750,1090);
+      title(scene.label,45,619,16,'#f4cb87',800,isFourPanel()?235:980);
+      title(state.headline||scene.headline,45,653,28,'#fff',750,isFourPanel()?235:1090);
     }
     if(state.ticker){
       ctx.fillStyle='#102a25dd';ctx.fillRect(0,683,1280,37);
