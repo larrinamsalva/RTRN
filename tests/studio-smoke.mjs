@@ -93,7 +93,8 @@ try {
   assert.equal(await page.locator('#sceneFold').evaluate(el=>el.open),true,'Tapping the scene arrow opens the section');
   assert.equal(await page.locator('#sceneList .scene-category[open]').count(),0,'Scene categories start closed on phones');
   await page.locator('#rtrnSceneSearch').fill('rain');
-  assert.equal(await page.locator('#sceneList .scene-category[open]').count(),1,'Searching opens matching weather scenes');
+  assert.equal(await page.locator('#sceneList .scene-category[open]').count(),2,'Rain opens the matching Cozy and Weather groups');
+  assert(await page.locator('[data-scene="rainy-record-loft"]').isVisible(),'Rain also finds Rainy Record Loft');
   assert(await page.locator('[data-scene="window-weather"]').isVisible());
   await page.locator('#rtrnSceneSearch').fill('');
   assert.equal(await page.locator('#sceneList .scene-category[open]').count(),0,'Clearing search closes categories opened only by the search');
