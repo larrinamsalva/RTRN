@@ -670,7 +670,9 @@ try {
   assert(await desktop.locator('#rtrnRecordQuick').isVisible());
   await desktop.locator('#sceneFold > summary').click();
   assert.equal(await desktop.locator('#sceneList .scene-category[open]').count(),0,'All scene categories start closed on desktop');
-  assert.equal(await desktop.locator('#sceneList .scene-category').count(),6,'All built-in scene groups are listed');
+  assert.deepEqual(await desktop.locator('#sceneList .scene-category').evaluateAll(nodes=>nodes.map(node=>node.dataset.category)),
+    ['Original Studios','Cozy Studios','Outdoor Studios','Car Scenes','Specialty Studios','Weather Studios','Comedy & Animated Scenes'],
+    'All built-in scene groups are listed in order');
   await desktop.locator('#rtrnSceneSearch').fill('pigeon');
   assert.deepEqual(await desktop.locator('#sceneList [data-scene]').evaluateAll(nodes=>nodes.map(n=>n.dataset.scene)),['comedy','window-grandma','window-robber']);
   assert.equal(await desktop.locator('#sceneList .scene-category[open]').count(),1,'Search expands the result group');
@@ -696,7 +698,7 @@ try {
       return document.querySelector(`[data-scene="${id}"]`)?.classList.contains('active')&&image?.complete&&image.naturalWidth>0&&document.getElementById('stageBackgroundError').hidden;
     },id,{timeout:10000});
   }
-  console.log('All 35 built-in scenes loaded in Chromium.');
+  console.log('All '+ids.length+' built-in scenes loaded in Chromium.');
   for(const id of ['podcast','guest','music','comedy']){
     await chooseScene(desktop,id);
     await desktop.waitForFunction(id=>{const image=document.getElementById('stageBackgroundImage');return document.querySelector('[data-scene="'+id+'"]').classList.contains('active')&&image?.complete&&image.naturalWidth>0},id);
