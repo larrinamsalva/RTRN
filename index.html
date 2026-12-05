@@ -2596,7 +2596,7 @@ frameLayout.castle=[
 // Built-in four-person sets use separate persistent photo IDs.
 for(const [art,id,names,boxes] of [
  ['secretLibrary','secret-library','Library',[[11.25,27.78,13.25,14.44],[32.25,27.78,13.25,14.44],[54.5,27.78,13.25,14.44],[75.5,27.78,13.25,14.44]]],
- ['comedyPanel','recognition-comedy-stage','Comedy wall',[[17.9,15.55,7.5,8.45],[36.9,15.55,7.5,8.45],[55.9,15.55,7.5,8.45],[74.8,15.55,7.5,8.45]]],
+ ['comedyPanel','recognition-comedy-stage','Comedy wall',[[15.6,14,12.45,12.65],[34.0,14,12.35,12.65],[54.1,14,12.35,12.65],[72.6,14,12.45,12.65]]],
  ['roseCourtyard','rose-courtyard','Courtyard',[[19.2,25.4,9.69,18.17],[36.18,25.4,9.69,18.17],[54.43,25.4,9.69,18.17],[71.59,25.4,9.69,18.17]]]
 ])frameLayout[art]=boxes.map((box,i)=>({id:id+'-frame-'+(i+1),name:names+' photo '+(i+1),box,percent:true,shape:'inset(0 round 1px)'}));
 // These sets reuse the news desk artwork outside the window. Give their wall
@@ -3134,7 +3134,7 @@ refresh();
   // with the extra-guest renderer so the row stays aligned at every width.
   const panelSeatPresets={
     'secret-library':[{x:8.85,y:43.7,size:14.8},{x:31.1,y:43.7,size:14.8},{x:53.725,y:43.7,size:14.8},{x:76.35,y:43.7,size:14.8}],
-    'recognition-comedy-stage':[{x:8,y:26,size:19},{x:29.125,y:26,size:19},{x:51.875,y:26,size:19},{x:72.75,y:26,size:19}],
+    'recognition-comedy-stage':[{x:8,y:29.1,size:19},{x:29.125,y:29.1,size:19},{x:51.875,y:29.1,size:19},{x:72.75,y:29.1,size:19}],
     'rose-courtyard':[{x:5.7,y:47.7,size:16.6},{x:29.2,y:47.7,size:16.6},{x:54.5,y:47.7,size:16.6},{x:78.2,y:47.7,size:16.6}]
   };
   const isFourPanel=()=>Object.hasOwn(panelSeatPresets,state.scene);
