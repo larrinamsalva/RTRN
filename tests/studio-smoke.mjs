@@ -16,8 +16,14 @@ const brandedGazeboAssetName='a_highly_detailed_photorealistic_richly_lit_gard.p
 const brandedGazeboAsset=await readFile(new URL('../'+brandedGazeboAssetName,import.meta.url));
 const newAssets = new Map();
 for(const filename of ['sunset_cannabis_field_lounge.png','midnight_lounge_cannabis_studio.png','moonlit_purple_gold_garden_lounge.png'])newAssets.set('/'+filename,await readFile(new URL('../'+filename,import.meta.url)));
+const danceAssets = [
+  ['dance-purple','dance_purple_club.png'],
+  ['dance-retro','dance_retro_disco.png'],
+  ['dance-rooftop','dance-rooftop-roller-disco.jpg'],
+  ['dance-barn','dance-country-line-dance-barn.jpg']
+];
 const vintageAssets=new Map();
-for(const filename of ['vintage_tea_room.jpg','vintage_good_old_days.jpg','creekside-conversation.jpg','mothership-sidewalk.jpg','spaceship-cockpit.jpg','castle-after-dark.jpg','secret-library.jpg','rose-courtyard.jpg','recognition-comedy-stage.jpg','green-room-lounge.jpg','gothic-fireside.jpg','midnight-crystal-lounge.jpg','rainy-record-loft.jpg','snowy-cabin-porch.jpg','summer-fishing-lake.jpg','offroad-ridge-jump.jpg','limo-after-dark.jpg','white-horses-buggy.jpg','super-beetle-parade.jpg','clown-car-fire-ring.jpg','rubber-duck-car-wash.jpg','sidecar-sunday.jpg','helicopter-lake-tour.jpg','submarine-reef-dive.jpg','abandoned-house.jpg','grocery-checkout.jpg','hot-dog-limo.jpg','pizza-arcade-ball-pit.jpg','retro-burger-counter.jpg','high-noon-saloon.jpg','dance_purple_club.png','dance_retro_disco.png'])vintageAssets.set('/'+filename,await readFile(new URL('../'+filename,import.meta.url)));
+for(const filename of ['vintage_tea_room.jpg','vintage_good_old_days.jpg','creekside-conversation.jpg','mothership-sidewalk.jpg','spaceship-cockpit.jpg','castle-after-dark.jpg','secret-library.jpg','rose-courtyard.jpg','recognition-comedy-stage.jpg','green-room-lounge.jpg','gothic-fireside.jpg','midnight-crystal-lounge.jpg','rainy-record-loft.jpg','snowy-cabin-porch.jpg','summer-fishing-lake.jpg','offroad-ridge-jump.jpg','limo-after-dark.jpg','white-horses-buggy.jpg','super-beetle-parade.jpg','clown-car-fire-ring.jpg','rubber-duck-car-wash.jpg','sidecar-sunday.jpg','helicopter-lake-tour.jpg','submarine-reef-dive.jpg','abandoned-house.jpg','grocery-checkout.jpg','hot-dog-limo.jpg','pizza-arcade-ball-pit.jpg','retro-burger-counter.jpg','high-noon-saloon.jpg',...danceAssets.map(([,filename])=>filename)])vintageAssets.set('/'+filename,await readFile(new URL('../'+filename,import.meta.url)));
 const server = createServer((req,res) => {
   if(vintageAssets.has(req.url)){res.writeHead(200,{'Content-Type':req.url.endsWith('.png')?'image/png':'image/jpeg'});res.end(vintageAssets.get(req.url));return}
   if(newAssets.has(req.url)){res.writeHead(200,{'Content-Type':'image/png'});res.end(newAssets.get(req.url));return}
@@ -448,7 +454,10 @@ try {
     await dock.locator('[data-mobile-target="scenes"]').tap();
   }
   async function checkDance(p){
-    for(const [id,filename] of [['dance-purple','dance_purple_club.png'],['dance-retro','dance_retro_disco.png']]){
+    const danceGroup=p.locator('#sceneList .scene-category[data-category="Dance Floors"]');
+    assert.deepEqual(await danceGroup.locator('button[data-scene]').evaluateAll(nodes=>nodes.map(n=>n.dataset.scene)),danceAssets.map(([id])=>id));
+    assert.equal(await p.locator('#sceneList .scene-category[data-category="Specialty Studios"] [data-scene^="dance-"]').count(),0);
+    for(const [id,filename] of danceAssets){
       await chooseScene(p,id,p===page);
       await p.waitForFunction(filename=>{const img=document.getElementById('stageBackgroundImage');return img?.src.endsWith(filename)&&img.complete&&img.naturalWidth>=1200},filename);
       await p.waitForFunction(()=>{const stage=document.getElementById('stage'),host=document.getElementById('cameraBox'),banner=document.getElementById('lowerThird');const s=stage.getBoundingClientRect(),h=host.getBoundingClientRect();return stage.classList.contains('rtrn-dance')&&h.height>=s.height*.48&&h.height>h.width&&h.bottom<=banner.getBoundingClientRect().top+1});
@@ -691,7 +700,7 @@ try {
   await desktop.locator('#sceneFold > summary').click();
   assert.equal(await desktop.locator('#sceneList .scene-category[open]').count(),0,'All scene categories start closed on desktop');
   assert.deepEqual(await desktop.locator('#sceneList .scene-category').evaluateAll(nodes=>nodes.map(node=>node.dataset.category)),
-    ['Original Studios','Cozy Studios','Outdoor Studios','Car Scenes','Fast Food','Specialty Studios','Weather Studios','Comedy & Animated Scenes'],
+    ['Original Studios','Cozy Studios','Outdoor Studios','Car Scenes','Fast Food','Dance Floors','Specialty Studios','Weather Studios','Comedy & Animated Scenes'],
     'All built-in scene groups are listed in order');
   assert.deepEqual(await desktop.locator('#sceneList .scene-category[data-category="Fast Food"] button[data-scene]').evaluateAll(nodes=>nodes.map(n=>n.dataset.scene)),['grocery-checkout','pizza-arcade-ball-pit','retro-burger-counter']);
   await desktop.locator('#rtrnSceneSearch').fill('burger counter');
@@ -713,7 +722,7 @@ try {
   await checkDance(desktop);
   const ids=await desktop.locator('#sceneList [data-scene]').evaluateAll(nodes=>nodes.map(n=>n.dataset.scene));
   assert.equal(ids.filter(id=>id.startsWith('holiday-')).length,0);
-  for(const id of ['original-podcast','original-live','news','podcast','guest','music','comedy','cozy-1','cozy-2','cozy-3','cozy-4','window-washers','window-grandma','window-robber','window-sunset','window-weather','window-rain','window-snow','sunset-tribute','window-grandma-robber','window-cart-skateboard','beach','mountain','creek','mothership-sidewalk','spaceship-cockpit','castle-after-dark','secret-library','rose-courtyard','recognition-comedy-stage','green-room-lounge','gothic-fireside','midnight-crystal-lounge','rainy-record-loft','snowy-cabin-porch','summer-fishing-lake','offroad-ridge-jump','limo-after-dark','white-horses-buggy','super-beetle-parade','clown-car-fire-ring','rubber-duck-car-wash','sidecar-sunday','hot-dog-limo','grocery-checkout','pizza-arcade-ball-pit','retro-burger-counter','high-noon-saloon','abandoned-house','submarine-reef-dive','helicopter-lake-tour','porch','gazebo','gazebo-branded','purple-haze','midnight','stars','vintage-tea','vintage-man','dance-purple','dance-retro'])assert(ids.includes(id),'Missing '+id);
+  for(const id of ['original-podcast','original-live','news','podcast','guest','music','comedy','cozy-1','cozy-2','cozy-3','cozy-4','window-washers','window-grandma','window-robber','window-sunset','window-weather','window-rain','window-snow','sunset-tribute','window-grandma-robber','window-cart-skateboard','beach','mountain','creek','mothership-sidewalk','spaceship-cockpit','castle-after-dark','secret-library','rose-courtyard','recognition-comedy-stage','green-room-lounge','gothic-fireside','midnight-crystal-lounge','rainy-record-loft','snowy-cabin-porch','summer-fishing-lake','offroad-ridge-jump','limo-after-dark','white-horses-buggy','super-beetle-parade','clown-car-fire-ring','rubber-duck-car-wash','sidecar-sunday','hot-dog-limo','grocery-checkout','pizza-arcade-ball-pit','retro-burger-counter','high-noon-saloon','abandoned-house','submarine-reef-dive','helicopter-lake-tour','porch','gazebo','gazebo-branded','purple-haze','midnight','stars','vintage-tea','vintage-man',...danceAssets.map(([id])=>id)])assert(ids.includes(id),'Missing '+id);
   for(const id of ids){
     await chooseScene(desktop,id);
     await desktop.waitForFunction(id=>{
