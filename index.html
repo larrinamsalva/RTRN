@@ -622,8 +622,8 @@ body:not(.output-mode){touch-action:pan-y pinch-zoom}
 .stage.rtrn-four-panel .stage-foot .lowerthird{max-width:22.5%}
 .stage.rtrn-four-panel .lowerthird :is(.eyebrow,.headline){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .stage.rtrn-green-room .stage-foot .lowerthird{max-width:14.5%}
-.stage.rtrn-beetle-parade .camera-box:not(.cutout){border-color:#9de8dd!important;border-width:clamp(1px,.3vw,3px)!important;border-radius:clamp(4px,.9vw,11px)!important}
-@media(max-width:600px){.stage.rtrn-beetle-parade .rtrn-seat-standby small{display:none}}
+.stage:is(.rtrn-beetle-parade,.rtrn-funny-car) .camera-box:not(.cutout){border-color:#9de8dd!important;border-width:clamp(1px,.3vw,3px)!important;border-radius:clamp(4px,.9vw,11px)!important}
+@media(max-width:600px){.stage:is(.rtrn-beetle-parade,.rtrn-funny-car) .rtrn-seat-standby small{display:none}}
 .stage.rtrn-offroad-jump .camera-box:not(.cutout){border-color:#a3baa5!important;border-width:clamp(1px,.3vw,3px)!important;border-radius:clamp(4px,.9vw,11px)!important}
 @media(max-width:600px){.stage.rtrn-offroad-jump .rtrn-seat-standby small{display:none}}
 .stage.rtrn-record-loft .network-mark{padding:3px 5px;max-width:8%}
@@ -1106,6 +1106,8 @@ prepareLiveWeatherArt(null);
 const outdoorChair=(x,beach)=>'<g transform="translate('+x+' 0)"><ellipse cx="160" cy="585" rx="154" ry="22" fill="#182b33" opacity=".28"/><path d="M46 464L13 595M274 464L306 595M56 540L43 590M266 540L281 590" stroke="#45332c" stroke-width="18" stroke-linecap="round"/><rect x="24" y="225" width="270" height="295" rx="42" fill="#5f3a2b" stroke="#cda978" stroke-width="12"/><rect x="40" y="241" width="238" height="260" rx="28" fill="'+(beach?'url(#stripe)':'url(#cushion)')+'"/><path d="M20 480Q160 452 300 480L280 553Q160 578 40 553Z" fill="'+(beach?'#e2c28a':'#655276')+'" stroke="#9d7755" stroke-width="8"/><path d="M15 445H80M240 445H305" stroke="#cda978" stroke-width="19" stroke-linecap="round"/></g>';
 const outdoorArt=beach=>scenicSVG('<defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="'+(beach?'#389ac6':'#496f94')+'"/><stop offset="1" stop-color="'+(beach?'#f6dca5':'#dce6df')+'"/></linearGradient><linearGradient id="ground" x2="0" y2="1"><stop stop-color="'+(beach?'#e8c994':'#58725c')+'"/><stop offset="1" stop-color="'+(beach?'#b68a59':'#263e37')+'"/></linearGradient><linearGradient id="cushion" x2="1" y2="1"><stop stop-color="#b09ac5"/><stop offset="1" stop-color="#53435f"/></linearGradient><pattern id="stripe" width="38" height="38" patternUnits="userSpaceOnUse"><rect width="38" height="38" fill="#f1ebd4"/><rect width="19" height="38" fill="#426f84"/></pattern></defs><rect width="1280" height="720" fill="url(#sky)"/><circle cx="1050" cy="112" r="55" fill="#fff0bb"/>'+(beach?'<path d="M0 280Q640 240 1280 280V500H0Z" fill="#278f9c"/><path d="M0 365Q320 385 640 360T1280 365M0 410Q320 430 640 405T1280 410" fill="none" stroke="#c7eae2" stroke-width="7"/><path d="M0 446Q380 414 640 466T1280 440V720H0Z" fill="url(#ground)"/><path d="M80 438Q124 230 94 75" stroke="#795443" stroke-width="20" fill="none"/><g fill="#366d58"><path d="M94 75Q25 15 0 101Q48 77 94 75M94 75Q167 4 225 88Q150 62 94 75M94 75Q166 85 193 165Q136 116 94 75M94 75Q20 110 12 175Q57 112 94 75"/></g>':'<path d="M0 362L215 76 345 242 495 40 680 250 850 96 1100 360 1280 200V550H0Z" fill="#788d99"/><path d="M125 195L215 76 293 176 241 154 216 183 195 144Z M399 159L495 40 592 150 520 117 496 144 471 111Z M780 178L850 96 931 190 873 163 851 183 832 149Z" fill="#f2f5ef"/><path d="M0 391Q250 340 540 403T1280 390V720H0Z" fill="url(#ground)"/>'+Array.from({length:15},(_,i)=>{let x=i*91-32,h=85+(i*57)%130;return '<path d="M'+x+' 435l40 -'+h+' 40 '+h+'Z" fill="'+(i%2?'#355b49':'#294d46')+'"/>'}).join(''))+'<rect x="600" y="495" width="80" height="84" rx="7" fill="#6d4c35"/><ellipse cx="640" cy="496" rx="90" ry="25" fill="#d0a77b"/>'+outdoorChair(160,beach)+outdoorChair(800,beach));
 ART.secretLibrary=new URL('secret-library.jpg',location.href).href;
+ART.clownCar=new URL('clown-car-fire-ring.jpg',location.href).href;
+ART.duckCar=new URL('rubber-duck-car-wash.jpg',location.href).href;
 ART.beetleParade=new URL('super-beetle-parade.jpg',location.href).href;
 ART.whiteBuggy=new URL('white-horses-buggy.jpg',location.href).href;
 ART.limoAfterDark=new URL('limo-after-dark.jpg',location.href).href;
@@ -1161,6 +1163,8 @@ const SCENES=[
 {"id":"mountain","name":"Mountain Nature Retreat","desc":"Two nature chairs · host and guest","img":"mountain","label":"ROADS TO RECOGNITION","headline":"Stories worth sharing.","group":"🏞️ Outdoor Studios","fictional":false},
 {id:'creek',name:'Creekside Conversation',desc:'Clear water and colorful river stones · two boulder seats · two signs for your photos',img:'creek',label:'ROADS TO RECOGNITION • CREEKSIDE',headline:'Good stories flow here.',group:'🏞️ Outdoor Studios',fictional:false},
 {id:'secret-library',name:'The Secret Library',desc:'Hidden passage · four velvet seats · four editable photo frames',img:'secretLibrary',label:'RTRN • THE SECRET LIBRARY',headline:'Stories by firelight.',group:'Specialty Studios',fictional:false},
+{id:'clown-car-fire-ring',name:'Clown Car Fire Ring',desc:'A polka-dot clown car jumping through a circus fire hoop · two windshield cameras',img:'clownCar',label:'RTRN • CLOWN CAR FIRE RING',headline:'Big top. Tiny car.',group:'Car Scenes',fictional:false},
+{id:'rubber-duck-car-wash',name:'Rubber Duck Car Wash',desc:'A rubber-duck car in a sudsy, rainbow-lit car wash · two windshield cameras',img:'duckCar',label:'RTRN • RUBBER DUCK CAR WASH',headline:'Quack and rinse.',group:'Car Scenes',fictional:false},
 {id:'super-beetle-parade',name:'Super Beetle Parade',desc:'Three colorful classic Super Beetles on the coast · two front-seat cameras',img:'beetleParade',label:'RTRN • SUPER BEETLE PARADE',headline:'Cruise in color.',group:'Car Scenes',fictional:false},
 {id:'white-horses-buggy',name:'White Horses & Buggy',desc:'Two tall white horses · lantern-lit antique buggy · two camera seats on a golden country lane',img:'whiteBuggy',label:'RTRN • WHITE HORSES & BUGGY',headline:'Take the scenic route.',group:'Car Scenes',fictional:false},
 {id:'limo-after-dark',name:'Limo After Dark',desc:'Purple-lit stretch limo · open sunroof and city skyline · two rear-seat cameras',img:'limoAfterDark',label:'RTRN • LIMO AFTER DARK',headline:'Party on wheels.',group:'Car Scenes',fictional:false},
@@ -1204,7 +1208,7 @@ const SCENE_CATEGORY_IDS={
  'Original Studios':['original-podcast','original-live','news','podcast','guest'],
  'Cozy Studios':['rainy-record-loft','gothic-fireside','midnight-crystal-lounge','cozy-1','cozy-2','cozy-3','cozy-4'],
  'Outdoor Studios':['rose-courtyard','beach','mountain','creek','porch','gazebo','gazebo-branded','purple-haze','stars'],
- 'Car Scenes':['limo-after-dark','offroad-ridge-jump','white-horses-buggy','super-beetle-parade'],
+ 'Car Scenes':['limo-after-dark','offroad-ridge-jump','white-horses-buggy','super-beetle-parade','clown-car-fire-ring','rubber-duck-car-wash'],
  'Specialty Studios':['green-room-lounge','music','secret-library','castle-after-dark','spaceship-cockpit','mothership-sidewalk','midnight','vintage-tea','vintage-man','dance-purple','dance-retro','sunset-tribute'],
  'Weather Studios':['summer-fishing-lake','snowy-cabin-porch','window-sunset','window-weather','window-rain','window-snow'],
  'Comedy & Animated Scenes':['recognition-comedy-stage','comedy','window-washers','window-grandma','window-robber','window-grandma-robber','window-cart-skateboard']
@@ -1515,7 +1519,7 @@ let cueSeq=0;const receivedCues=new Set();
 function uniqueCue(m){if(!m||m.cueId===undefined)return true;if(receivedCues.has(m.cueId))return false;receivedCues.add(m.cueId);if(receivedCues.size>100)receivedCues.clear();return true;}
 function renderExtras(){
  const win=el('cityWindow');win.dataset.scene=state.scene;
- win.hidden=!(state.ambient&&!state.quietWindow)||state.scene.startsWith('custom-scene-')||state.scene.startsWith('window-')||state.scene.startsWith('dance-')||['vintage-tea','vintage-man','beach','mountain','creek','mothership-sidewalk','spaceship-cockpit','castle-after-dark','secret-library','rose-courtyard','recognition-comedy-stage','green-room-lounge','gothic-fireside','midnight-crystal-lounge','rainy-record-loft','snowy-cabin-porch','summer-fishing-lake','offroad-ridge-jump','limo-after-dark','white-horses-buggy','super-beetle-parade','porch','gazebo','gazebo-branded','purple-haze','midnight','stars'].includes(state.scene);
+ win.hidden=!(state.ambient&&!state.quietWindow)||state.scene.startsWith('custom-scene-')||state.scene.startsWith('window-')||state.scene.startsWith('dance-')||['vintage-tea','vintage-man','beach','mountain','creek','mothership-sidewalk','spaceship-cockpit','castle-after-dark','secret-library','rose-courtyard','recognition-comedy-stage','green-room-lounge','gothic-fireside','midnight-crystal-lounge','rainy-record-loft','snowy-cabin-porch','summer-fishing-lake','offroad-ridge-jump','limo-after-dark','white-horses-buggy','clown-car-fire-ring','rubber-duck-car-wash','super-beetle-parade','porch','gazebo','gazebo-branded','purple-haze','midnight','stars'].includes(state.scene);
  el('birds').style.display=birdActive?'block':'none';
  el('ambientToggle').checked=!!state.ambient;
  el('quietToggle').checked=!!state.quietWindow;
@@ -3184,7 +3188,7 @@ refresh();
   };
   const isFourPanel=()=>Object.hasOwn(panelSeatPresets,state.scene);
   window.RTRNPanelSeatHeight=size=>isFourPanel()?Math.min(30,size*(state.scene==='recognition-comedy-stage'?1.10:1.4)):null;
-  const isOutdoor = () => ['beach','mountain','creek','mothership-sidewalk','spaceship-cockpit','castle-after-dark','secret-library','rose-courtyard','recognition-comedy-stage','green-room-lounge','gothic-fireside','midnight-crystal-lounge','rainy-record-loft','snowy-cabin-porch','summer-fishing-lake','offroad-ridge-jump','limo-after-dark','white-horses-buggy','super-beetle-parade','porch','gazebo','gazebo-branded','purple-haze','midnight','stars'].includes(state.scene);
+  const isOutdoor = () => ['beach','mountain','creek','mothership-sidewalk','spaceship-cockpit','castle-after-dark','secret-library','rose-courtyard','recognition-comedy-stage','green-room-lounge','gothic-fireside','midnight-crystal-lounge','rainy-record-loft','snowy-cabin-porch','summer-fishing-lake','offroad-ridge-jump','limo-after-dark','white-horses-buggy','clown-car-fire-ring','rubber-duck-car-wash','super-beetle-parade','porch','gazebo','gazebo-branded','purple-haze','midnight','stars'].includes(state.scene);
   const isVintage=()=>['vintage-tea','vintage-man'].includes(state.scene);
   const isDance=()=>['dance-purple','dance-retro'].includes(state.scene);
   const isCozy = () => /^cozy-[1-4]$/.test(state.scene)||isOutdoor()||isVintage();
@@ -3213,6 +3217,8 @@ refresh();
     beach:{oneX:9.5,oneY:30,oneSize:23,twoX:67.5,twoY:30,twoSize:23},
     mountain:{oneX:14.5,oneY:33,oneSize:19,twoX:70.5,twoY:33,twoSize:19},
     creek:{oneX:13.1,oneY:34.5,oneSize:21,twoX:64.8,twoY:34.5,twoSize:21},
+    'clown-car-fire-ring':{oneX:36.4,oneY:25.35,oneSize:13.5,twoX:50.4,twoY:25.35,twoSize:13.5},
+    'rubber-duck-car-wash':{oneX:29.7,oneY:25.6,oneSize:19,twoX:51.5,twoY:25.6,twoSize:19},
     'super-beetle-parade':{oneX:32.55,oneY:13.3,oneSize:15,twoX:51.55,twoY:13.3,twoSize:15},
     'white-horses-buggy':{oneX:59.75,oneY:18.75,oneSize:15,twoX:78.2,twoY:18.75,twoSize:15},
     'limo-after-dark':{oneX:18.8,oneY:40.1,oneSize:19,twoX:62.2,twoY:40.1,twoSize:19},
@@ -3290,9 +3296,9 @@ refresh();
   }
   window.RTRNClearSeatOverlays=clearSeatOverlays;
   function setBox(box,x,y,size,cutout) {
-    const width = inRange(size,(isCustom()||isFourPanel()||['porch','midnight','stars','offroad-ridge-jump','white-horses-buggy','super-beetle-parade'].includes(state.scene))?11.5:/^cozy-[1-4]$/.test(state.scene)?11.5:18,75), left = inRange(x,0,100-width), top = inRange(y,4,58);
+    const width = inRange(size,(isCustom()||isFourPanel()||['porch','midnight','stars','offroad-ridge-jump','white-horses-buggy','clown-car-fire-ring','rubber-duck-car-wash','super-beetle-parade'].includes(state.scene))?11.5:/^cozy-[1-4]$/.test(state.scene)?11.5:18,75), left = inRange(x,0,100-width), top = inRange(y,4,58);
     box.style.left=left+'%';box.style.top=top+'%';box.style.width=width+'%';
-    box.style.height=(isFourPanel()?window.RTRNPanelSeatHeight(width):isDance()?Math.min(78,width*2.8,81-top):isVintage()?Math.min(29,width*1.5):state.scene==='super-beetle-parade'?Math.min(22,width*1.2):state.scene==='offroad-ridge-jump'?Math.min(23,width*1.24):state.scene==='purple-haze'?27:['midnight','stars'].includes(state.scene)?Math.min(24,width*1.4):['gazebo','gazebo-branded'].includes(state.scene)?Math.min(25,width*25/18):state.scene==='porch'?Math.min(29,width*1.6):state.scene==='mountain'?29:['creek','mothership-sidewalk','spaceship-cockpit','castle-after-dark','secret-library','rose-courtyard','gothic-fireside','snowy-cabin-porch','summer-fishing-lake','limo-after-dark','white-horses-buggy'].includes(state.scene)?Math.min(32,width*1.52):state.scene==='beach'?32:isOriginalDesk()?Math.min(width*1.55,(state.scene==='original-live'?65:70)-top):isCustom()&&seatCount()>=3?Math.min(32,91-top):/^cozy-[1-4]$/.test(state.scene)?Math.min(36,width*1.65,91-top):(cutout?Math.min(73,93-top):Math.min(51,91-top)))+'%';
+    box.style.height=(isFourPanel()?window.RTRNPanelSeatHeight(width):isDance()?Math.min(78,width*2.8,81-top):isVintage()?Math.min(29,width*1.5):state.scene==='clown-car-fire-ring'?Math.min(25,width*1.24):state.scene==='rubber-duck-car-wash'?Math.min(25,width*1.18):state.scene==='super-beetle-parade'?Math.min(22,width*1.2):state.scene==='offroad-ridge-jump'?Math.min(23,width*1.24):state.scene==='purple-haze'?27:['midnight','stars'].includes(state.scene)?Math.min(24,width*1.4):['gazebo','gazebo-branded'].includes(state.scene)?Math.min(25,width*25/18):state.scene==='porch'?Math.min(29,width*1.6):state.scene==='mountain'?29:['creek','mothership-sidewalk','spaceship-cockpit','castle-after-dark','secret-library','rose-courtyard','gothic-fireside','snowy-cabin-porch','summer-fishing-lake','limo-after-dark','white-horses-buggy'].includes(state.scene)?Math.min(32,width*1.52):state.scene==='beach'?32:isOriginalDesk()?Math.min(width*1.55,(state.scene==='original-live'?65:70)-top):isCustom()&&seatCount()>=3?Math.min(32,91-top):/^cozy-[1-4]$/.test(state.scene)?Math.min(36,width*1.65,91-top):(cutout?Math.min(73,93-top):Math.min(51,91-top)))+'%';
     clearSeatOverlays(box,top);
     box.classList.toggle('cutout',cutout);
     box.style.borderRadius=cutout?'0':'16px';
@@ -3310,6 +3316,7 @@ refresh();
     stage.classList.toggle('rtrn-four-panel',isFourPanel());
     stage.classList.toggle('rtrn-record-loft',state.scene==='rainy-record-loft');
     stage.classList.toggle('rtrn-green-room',state.scene==='green-room-lounge');
+    stage.classList.toggle('rtrn-funny-car',['clown-car-fire-ring','rubber-duck-car-wash'].includes(state.scene));
     stage.classList.toggle('rtrn-beetle-parade',state.scene==='super-beetle-parade');
     stage.classList.toggle('rtrn-white-buggy',state.scene==='white-horses-buggy');
     stage.classList.toggle('rtrn-limo-after-dark',state.scene==='limo-after-dark');
@@ -3406,7 +3413,7 @@ refresh();
     if(layout==='duo')Object.assign(conf,{oneX:23,oneY:22,oneSize:36,twoX:50,twoY:22,twoSize:34});
     save();syncControls();paintHostLayers();
   }
-  window.RTRNChooseSceneSeats=id=>{if(id.startsWith('custom-scene-')){chooseLayout(seatCount()>1?'duo':'solo');return}if(['vintage-tea','vintage-man','cozy-2','cozy-3','cozy-4','beach','mountain','creek','mothership-sidewalk','spaceship-cockpit','castle-after-dark','secret-library','rose-courtyard','recognition-comedy-stage','green-room-lounge','gothic-fireside','midnight-crystal-lounge','rainy-record-loft','snowy-cabin-porch','summer-fishing-lake','offroad-ridge-jump','limo-after-dark','white-horses-buggy','super-beetle-parade','porch','gazebo','gazebo-branded','purple-haze','midnight','stars','news','guest','window-washers','window-grandma','window-robber','window-sunset','window-weather','window-rain','window-snow','sunset-tribute','window-grandma-robber','window-cart-skateboard'].includes(id))chooseLayout('duo');else if(['cozy-1','original-podcast','original-live','dance-purple','dance-retro'].includes(id))chooseLayout('solo');};
+  window.RTRNChooseSceneSeats=id=>{if(id.startsWith('custom-scene-')){chooseLayout(seatCount()>1?'duo':'solo');return}if(['vintage-tea','vintage-man','cozy-2','cozy-3','cozy-4','beach','mountain','creek','mothership-sidewalk','spaceship-cockpit','castle-after-dark','secret-library','rose-courtyard','recognition-comedy-stage','green-room-lounge','gothic-fireside','midnight-crystal-lounge','rainy-record-loft','snowy-cabin-porch','summer-fishing-lake','offroad-ridge-jump','limo-after-dark','white-horses-buggy','clown-car-fire-ring','rubber-duck-car-wash','super-beetle-parade','porch','gazebo','gazebo-branded','purple-haze','midnight','stars','news','guest','window-washers','window-grandma','window-robber','window-sunset','window-weather','window-rain','window-snow','sunset-tribute','window-grandma-robber','window-cart-skateboard'].includes(id))chooseLayout('duo');else if(['cozy-1','original-podcast','original-live','dance-purple','dance-retro'].includes(id))chooseLayout('solo');};
   $('rtrnLayout').addEventListener('change',e=>chooseLayout(e.target.value));
   $('rtrnCustomSeatCount').addEventListener('change',e=>{if(!isCustom())return;const count=Number(e.target.value);cozySaved[state.scene]={count};saveCozy();chooseLayout(count>1?'duo':'solo');window.RTRNDrawExtraSeats?.()});
   $('rtrnSoloQuick').addEventListener('click',()=>chooseLayout('solo'));
