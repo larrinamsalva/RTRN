@@ -1161,7 +1161,7 @@ ART.vintageTea=new URL('vintage_tea_room.jpg',location.href).href;ART.vintageMan
 ART.dancePurple=new URL('dance_purple_club.png',location.href).href;ART.danceRetro=new URL('dance_retro_disco.png',location.href).href;
 ART.danceRooftop=new URL('dance-rooftop-roller-disco.jpg',location.href).href;
 ART.danceBarn=new URL('dance-country-line-dance-barn.jpg',location.href).href;
-ART.danceBeach=new URL('dance-moonlit-beach-party.jpg',location.href).href;
+ART.danceBeach=new URL('dance-moonlit-beach-party-guests.jpg',location.href).href;
 ART.danceSockHop=new URL('dance-fifties-sock-hop.jpg',location.href).href;
 ART.danceHipHop=new URL('dance-underground-hip-hop.jpg',location.href).href;
 ART.danceBreaking=new URL('dance-street-breaking.jpg',location.href).href;
@@ -1169,6 +1169,7 @@ ART.danceBallroom=new URL('dance-castle-ballroom.jpg',location.href).href;
 ART.danceVelvet=new URL('dance-velvet-masquerade.jpg',location.href).href;
 ART.danceMidnightMask=new URL('dance-midnight-mask-ball.jpg',location.href).href;
 ART.danceSpinCycle=new URL('dance-spin-cycle-disco.jpg',location.href).href;
+ART.danceSunnyBeach=new URL('dance-sunny-beach-party.jpg',location.href).href;
 
 const SCENES=[
 {id:'original-podcast',name:'Original Podcast Studio',desc:'Purple-and-green desk, chairs and picture frames',img:'originalPodcast',label:'ROADS TO RECOGNITION • CONVERSATION',headline:'Stories worth sharing.',group:'💜 Original Purple & Green Studios'},
@@ -1242,7 +1243,8 @@ const SCENES=[
 {"id":"dance-castle-ballroom","name":"Dance Floor 9 · Candlelit Castle Ballroom","desc":"Chandeliers and parquet for a castle waltz · solo or two full-body dancers · green screen supported","img":"danceBallroom","label":"RTRN • CANDLELIT CASTLE BALLROOM","headline":"Shall we dance?","group":"💃 Dance Floor Studios","fictional":false},
 {"id":"dance-velvet-masquerade","name":"Dance Floor 10 · Velvet Masquerade","desc":"Crimson velvet, gold masks, and candlelight · solo or two full-body dancers · green screen supported","img":"danceVelvet","label":"RTRN • VELVET MASQUERADE","headline":"Behind the mask.","group":"💃 Dance Floor Studios","fictional":false},
 {"id":"dance-midnight-mask-ball","name":"Dance Floor 11 · Midnight Mask Ball","desc":"Haunted manor, porcelain masks, and moonlit fog · solo or two full-body dancers · green screen supported","img":"danceMidnightMask","label":"RTRN • MIDNIGHT MASK BALL","headline":"The party never ended.","group":"💃 Dance Floor Studios","fictional":false},
-{id:"dance-spin-cycle-disco",name:"Dance Floor 12 · Spin Cycle Disco",desc:"Neon laundromat with a rubber duck DJ · solo or two full-body dancers · green screen supported",img:"danceSpinCycle",label:"RTRN • SPIN CYCLE DISCO",headline:"Drop the beat, not your socks.",group:"💃 Dance Floor Studios",fictional:false}
+{id:"dance-spin-cycle-disco",name:"Dance Floor 12 · Spin Cycle Disco",desc:"Neon laundromat with a rubber duck DJ · solo or two full-body dancers · green screen supported",img:"danceSpinCycle",label:"RTRN • SPIN CYCLE DISCO",headline:"Drop the beat, not your socks.",group:"💃 Dance Floor Studios",fictional:false},
+{id:"dance-sunny-beach-party",name:"Dance Floor 13 · Sunny Beach Party",desc:"Beachfront dance deck, colorful umbrellas and a DJ booth · solo or two full-body dancers · green screen supported",img:"danceSunnyBeach",label:"RTRN • SUNNY BEACH PARTY",headline:"Sun’s out, music up!",group:"💃 Dance Floor Studios",fictional:false}
 ];
 const defaults={catchphrase:'Kindness gets the spotlight. Laughter sneaks through the window!',scene:'original-podcast',headline:'Stories worth sharing.',host:'Larrina',banner:true,ticker:true,live:false,mark:true,cameraMode:'frame',cameraSize:28,keyThreshold:46,script:'',cameraEnabled:false,ambient:true,quietWindow:false,autoGags:false,soundEnabled:true,effectVolume:55,newsText:'PIGEON PATROL DEMANDS OVERTIME IN BREADCRUMBS!',guestName:'Guest',guestPhotoId:''};
 const el=id=>document.getElementById(id);
@@ -1263,7 +1265,7 @@ const SCENE_CATEGORY_IDS={
  'Outdoor Studios':['rose-courtyard','beach','mountain','creek','porch','gazebo','gazebo-branded','purple-haze','stars'],
  'Car Scenes':['limo-after-dark','offroad-ridge-jump','white-horses-buggy','super-beetle-parade','clown-car-fire-ring','rubber-duck-car-wash','sidecar-sunday','helicopter-lake-tour','hot-dog-limo','submarine-reef-dive'],
  'Fast Food':['retro-burger-counter','pizza-arcade-ball-pit','grocery-checkout'],
- 'Dance Floors':['dance-purple','dance-retro','dance-rooftop','dance-barn','dance-moonlit-beach','dance-sock-hop','dance-underground-hip-hop','dance-street-breaking','dance-castle-ballroom','dance-velvet-masquerade','dance-midnight-mask-ball','dance-spin-cycle-disco'],
+ 'Dance Floors':['dance-purple','dance-retro','dance-rooftop','dance-barn','dance-moonlit-beach','dance-sock-hop','dance-underground-hip-hop','dance-street-breaking','dance-castle-ballroom','dance-velvet-masquerade','dance-midnight-mask-ball','dance-spin-cycle-disco','dance-sunny-beach-party'],
  'Specialty Studios':['high-noon-saloon','abandoned-house','green-room-lounge','music','secret-library','castle-after-dark','spaceship-cockpit','mothership-sidewalk','midnight','vintage-tea','vintage-man','sunset-tribute'],
  'Weather Studios':['summer-fishing-lake','snowy-cabin-porch','window-sunset','window-weather','window-rain','window-snow'],
  'Comedy & Animated Scenes':['recognition-comedy-stage','comedy','window-washers','window-grandma','window-robber','window-grandma-robber','window-cart-skateboard']
