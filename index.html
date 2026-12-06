@@ -3323,9 +3323,8 @@ refresh();
   try{if(localStorage.getItem('rtrn-realistic-vintage-seat-layout-v1')!=='1'){for(const id of ['vintage-tea','vintage-man']){const saved=cozySaved[id];if(!saved)continue;for(const [key,value] of Object.entries({oneX:15.5,oneY:37,oneSize:19,twoX:65.5,twoY:37,twoSize:19})){if(saved[key]===value)delete saved[key];}}localStorage.setItem('rtrn-cozy-seats-v6',JSON.stringify(cozySaved));localStorage.setItem('rtrn-realistic-vintage-seat-layout-v1','1');}}catch(_){}
   // Lift the previous vintage default camera positions above the lower-third banner.
   try{if(localStorage.getItem('rtrn-vintage-banner-clearance-v1')!=='1'){for(const [id,oldY] of [['vintage-tea',46],['vintage-man',55]]){const saved=cozySaved[id];if(!saved)continue;for(const key of ['oneY','twoY'])if(saved[key]===oldY)delete saved[key];}localStorage.setItem('rtrn-cozy-seats-v6',JSON.stringify(cozySaved));localStorage.setItem('rtrn-vintage-banner-clearance-v1','1');}}catch(_){}
-  const slimDanceScenes=['dance-underground-hip-hop','dance-street-breaking','dance-castle-ballroom'];
   const danceSeatConf=()=>{
-    const width=slimDanceScenes.includes(state.scene)?22:30;
+    const width=22; // Match the selected full-body framing on every dance floor.
     const hostCenter=conf.layout==='duo'?31:50;
     return {...conf,oneX:hostCenter-width/2,oneY:5,oneSize:width,twoX:69-width/2,twoY:5,twoSize:width};
   };
