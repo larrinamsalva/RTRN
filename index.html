@@ -1161,6 +1161,8 @@ ART.vintageTea=new URL('vintage_tea_room.jpg',location.href).href;ART.vintageMan
 ART.dancePurple=new URL('dance_purple_club.png',location.href).href;ART.danceRetro=new URL('dance_retro_disco.png',location.href).href;
 ART.danceRooftop=new URL('dance-rooftop-roller-disco.jpg',location.href).href;
 ART.danceBarn=new URL('dance-country-line-dance-barn.jpg',location.href).href;
+ART.danceBeach=new URL('dance-moonlit-beach-party.jpg',location.href).href;
+ART.danceSockHop=new URL('dance-fifties-sock-hop.jpg',location.href).href;
 
 const SCENES=[
 {id:'original-podcast',name:'Original Podcast Studio',desc:'Purple-and-green desk, chairs and picture frames',img:'originalPodcast',label:'ROADS TO RECOGNITION • CONVERSATION',headline:'Stories worth sharing.',group:'💜 Original Purple & Green Studios'},
@@ -1226,7 +1228,9 @@ const SCENES=[
 {id:"dance-purple",name:"Dance Floor 1 · Purple Nightclub",desc:"Solo or two full-body dancers · purple club · green screen supported",img:"dancePurple",label:"RTRN • DANCE PARTY",headline:"Everybody dance!",group:"💃 Dance Floor Studios",fictional:false},
 {id:"dance-retro",name:"Dance Floor 2 · Retro Disco",desc:"Solo or two full-body dancers · glowing disco tiles · green screen supported",img:"danceRetro",label:"RTRN • DANCE PARTY",headline:"Time to dance!",group:"💃 Dance Floor Studios",fictional:false},
 {id:"dance-rooftop",name:"Dance Floor 3 · Sunset Rooftop Roller Disco",desc:"Solo or two full-body dancers · open-air roller disco with a mirror ball · green screen supported",img:"danceRooftop",label:"RTRN • ROOFTOP ROLLER DISCO",headline:"Dance into the sunset!",group:"💃 Dance Floor Studios",fictional:false},
-{id:"dance-barn",name:"Dance Floor 4 · Country Line Dance Barn",desc:"Solo or two full-body dancers · wooden barn floor and warm string lights · green screen supported",img:"danceBarn",label:"RTRN • COUNTRY LINE DANCE",headline:"Meet me on the dance floor!",group:"💃 Dance Floor Studios",fictional:false}
+{id:"dance-barn",name:"Dance Floor 4 · Country Line Dance Barn",desc:"Solo or two full-body dancers · wooden barn floor and warm string lights · green screen supported",img:"danceBarn",label:"RTRN • COUNTRY LINE DANCE",headline:"Meet me on the dance floor!",group:"💃 Dance Floor Studios",fictional:false},
+{id:"dance-moonlit-beach",name:"Dance Floor 5 · Moonlit Beach Party",desc:"Solo or two full-body dancers · oceanfront boardwalk under the moon · green screen supported",img:"danceBeach",label:"RTRN • MOONLIT BEACH PARTY",headline:"Dance under the moon!",group:"💃 Dance Floor Studios",fictional:false},
+{id:"dance-sock-hop",name:"Dance Floor 6 · ’50s Sock Hop",desc:"Solo or two full-body dancers · jukebox and checkerboard floor · green screen supported",img:"danceSockHop",label:"RTRN • ’50s SOCK HOP",headline:"Meet me by the jukebox!",group:"💃 Dance Floor Studios",fictional:false}
 ];
 const defaults={catchphrase:'Kindness gets the spotlight. Laughter sneaks through the window!',scene:'original-podcast',headline:'Stories worth sharing.',host:'Larrina',banner:true,ticker:true,live:false,mark:true,cameraMode:'frame',cameraSize:28,keyThreshold:46,script:'',cameraEnabled:false,ambient:true,quietWindow:false,autoGags:false,soundEnabled:true,effectVolume:55,newsText:'PIGEON PATROL DEMANDS OVERTIME IN BREADCRUMBS!',guestName:'Guest',guestPhotoId:''};
 const el=id=>document.getElementById(id);
@@ -1247,7 +1251,7 @@ const SCENE_CATEGORY_IDS={
  'Outdoor Studios':['rose-courtyard','beach','mountain','creek','porch','gazebo','gazebo-branded','purple-haze','stars'],
  'Car Scenes':['limo-after-dark','offroad-ridge-jump','white-horses-buggy','super-beetle-parade','clown-car-fire-ring','rubber-duck-car-wash','sidecar-sunday','helicopter-lake-tour','hot-dog-limo','submarine-reef-dive'],
  'Fast Food':['retro-burger-counter','pizza-arcade-ball-pit','grocery-checkout'],
- 'Dance Floors':['dance-purple','dance-retro','dance-rooftop','dance-barn'],
+ 'Dance Floors':['dance-purple','dance-retro','dance-rooftop','dance-barn','dance-moonlit-beach','dance-sock-hop'],
  'Specialty Studios':['high-noon-saloon','abandoned-house','green-room-lounge','music','secret-library','castle-after-dark','spaceship-cockpit','mothership-sidewalk','midnight','vintage-tea','vintage-man','sunset-tribute'],
  'Weather Studios':['summer-fishing-lake','snowy-cabin-porch','window-sunset','window-weather','window-rain','window-snow'],
  'Comedy & Animated Scenes':['recognition-comedy-stage','comedy','window-washers','window-grandma','window-robber','window-grandma-robber','window-cart-skateboard']
