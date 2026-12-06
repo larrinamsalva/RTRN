@@ -25,7 +25,9 @@ const danceAssets = [
   ['dance-sock-hop','dance-fifties-sock-hop.jpg'],
   ['dance-underground-hip-hop','dance-underground-hip-hop.jpg'],
   ['dance-street-breaking','dance-street-breaking.jpg'],
-  ['dance-castle-ballroom','dance-castle-ballroom.jpg']
+  ['dance-castle-ballroom','dance-castle-ballroom.jpg'],
+  ['dance-velvet-masquerade','dance-velvet-masquerade.jpg'],
+  ['dance-midnight-mask-ball','dance-midnight-mask-ball.jpg']
 ];
 const vintageAssets=new Map();
 for(const filename of ['vintage_tea_room.jpg','vintage_good_old_days.jpg','creekside-conversation.jpg','mothership-sidewalk.jpg','spaceship-cockpit.jpg','castle-after-dark.jpg','secret-library.jpg','rose-courtyard.jpg','recognition-comedy-stage.jpg','green-room-lounge.jpg','gothic-fireside.jpg','midnight-crystal-lounge.jpg','rainy-record-loft.jpg','snowy-cabin-porch.jpg','summer-fishing-lake.jpg','offroad-ridge-jump.jpg','limo-after-dark.jpg','white-horses-buggy.jpg','super-beetle-parade.jpg','clown-car-fire-ring.jpg','rubber-duck-car-wash.jpg','sidecar-sunday.jpg','helicopter-lake-tour.jpg','submarine-reef-dive.jpg','abandoned-house.jpg','grocery-checkout.jpg','hot-dog-limo.jpg','pizza-arcade-ball-pit.jpg','retro-burger-counter.jpg','high-noon-saloon.jpg',...danceAssets.map(([,filename])=>filename)])vintageAssets.set('/'+filename,await readFile(new URL('../'+filename,import.meta.url)));
