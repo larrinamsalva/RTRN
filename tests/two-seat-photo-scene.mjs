@@ -4,6 +4,8 @@ import { readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 export async function checkTwoSeatScene(spec) {
   const signSelector='#framePortraits [data-frame-id^="'+spec.signPrefix+'"]';
+  const bottomAt=i=>Array.isArray(spec.bottom[0])?spec.bottom[i]:spec.bottom;
+  const topAt=i=>Array.isArray(spec.top)?spec.top[i]:spec.top;
   const seatIds=spec.seatIds??["cameraBox","rtrnSecondBox"];
   const uploads=spec.uploads??[
     {label:'Left '+spec.signName,color:'#f015d0',rgb:[240,21,208]},
@@ -67,9 +69,10 @@ export async function checkTwoSeatScene(spec) {
       const separate=seats=>seats.every((seat,i)=>i===0||seats[i-1].right<seat.left);
       assert(separate(initial.seats));
       if(spec.minSeatWidth)assert(initial.seats.every(seat=>seat.right-seat.left>=spec.minSeatWidth));
-      for(const seat of initial.seats){
-        assert(Math.abs(seat.top-spec.top)<.75,'Video box top differed from the authored placement: '+JSON.stringify(seat));
-        assert(seat.bottom>spec.bottom[0]&&seat.bottom<spec.bottom[1],'The video box bottom should reach its seat: '+JSON.stringify(seat));
+      for(const [i,seat] of initial.seats.entries()){
+        const [min,max]=bottomAt(i);
+        assert(Math.abs(seat.top-topAt(i))<.75,'Video box top differed from the authored placement: '+JSON.stringify(seat));
+        assert(seat.bottom>min&&seat.bottom<max,'The video box bottom should reach its seat: '+JSON.stringify(seat));
       }
       assert(initial.seats.every((seat,i)=>Math.abs((seat.left+seat.right)/2-spec.centers[i])<1),
         'Camera boxes should sit over separate seats');
@@ -104,14 +107,15 @@ export async function checkTwoSeatScene(spec) {
       if(mobile){
         for(const [width,height] of spec.checkSeatAcrossSizes ? [[320,640],[390,844],[412,915],[844,390]] : [[844,390]]){
           await page.setViewportSize({width,height});
-          if(spec.checkSeatAcrossSizes)await page.waitForFunction(({min,max,seatIds})=>{
+          if(spec.checkSeatAcrossSizes)await page.waitForFunction(({ranges,seatIds})=>{
             const stage=document.getElementById('stage').getBoundingClientRect();
-            return seatIds.every(id=>{
+            return seatIds.every((id,i)=>{
+              const [min,max]=ranges[i];
               const box=document.getElementById(id).getBoundingClientRect();
               const bottom=(box.bottom-stage.top)/stage.height*100;
               return bottom>min&&bottom<max;
             });
-          },{min:spec.bottom[0],max:spec.bottom[1],seatIds},{timeout:5000});
+          },{ranges:seatIds.map((_,i)=>bottomAt(i)),seatIds},{timeout:5000});
           const layout=await placement(page);
           assert(!layout.overflow&&separate(layout.seats));
           if(spec.tableClearance)assert(layout.banner.right<spec.tableClearance);
