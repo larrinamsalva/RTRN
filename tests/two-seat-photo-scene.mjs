@@ -147,6 +147,16 @@ export async function checkTwoSeatScene(spec) {
             uploads[i].label+' missing from recording: '+pixel);
         }
       }
+      if(spec.restoreOriginal){
+        await page.locator('#rtrnPhotoTab').click();
+        await opened(page.locator('#wallFramesFold'));
+        for(let i=0;i<uploads.length;i++){
+          const id=spec.signPrefix+(i+1);
+          await page.locator('.frame-edit-card[data-frame-id="'+id+'"]').getByRole('button',{name:/Restore original/}).click();
+          await page.waitForFunction(id=>!document.querySelector('#framePortraits [data-frame-id="'+id+'"]'),id);
+        }
+        assert.equal(await page.locator(signSelector).count(),0);
+      }
       await choose(page,'original-podcast',mobile);
       assert.equal(await page.locator(signSelector).count(),0);
       assert.deepEqual(errors,[]);
