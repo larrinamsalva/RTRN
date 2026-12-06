@@ -463,7 +463,7 @@ try {
     assert.deepEqual(await danceGroup.locator('button[data-scene]').evaluateAll(nodes=>nodes.map(n=>n.dataset.scene)),danceAssets.map(([id])=>id));
     assert.equal(await p.locator('#sceneList .scene-category[data-category="Specialty Studios"] [data-scene^="dance-"]').count(),0);
     for(const [id,filename] of danceAssets){
-      const width=['dance-underground-hip-hop','dance-street-breaking','dance-castle-ballroom'].includes(id)?27:30;
+      const width=['dance-underground-hip-hop','dance-street-breaking','dance-castle-ballroom'].includes(id)?22:30;
       const geometry=async boxes=>p.evaluate(boxes=>Object.fromEntries(boxes.map(key=>{
         const box=document.getElementById(key);
         return [key,{left:parseFloat(box.style.left),width:parseFloat(box.style.width),height:parseFloat(box.style.height)}];

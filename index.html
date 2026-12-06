@@ -3325,7 +3325,7 @@ refresh();
   try{if(localStorage.getItem('rtrn-vintage-banner-clearance-v1')!=='1'){for(const [id,oldY] of [['vintage-tea',46],['vintage-man',55]]){const saved=cozySaved[id];if(!saved)continue;for(const key of ['oneY','twoY'])if(saved[key]===oldY)delete saved[key];}localStorage.setItem('rtrn-cozy-seats-v6',JSON.stringify(cozySaved));localStorage.setItem('rtrn-vintage-banner-clearance-v1','1');}}catch(_){}
   const slimDanceScenes=['dance-underground-hip-hop','dance-street-breaking','dance-castle-ballroom'];
   const danceSeatConf=()=>{
-    const width=slimDanceScenes.includes(state.scene)?27:30;
+    const width=slimDanceScenes.includes(state.scene)?22:30;
     const hostCenter=conf.layout==='duo'?31:50;
     return {...conf,oneX:hostCenter-width/2,oneY:5,oneSize:width,twoX:69-width/2,twoY:5,twoSize:width};
   };
