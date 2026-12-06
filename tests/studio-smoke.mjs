@@ -463,10 +463,18 @@ try {
     assert.deepEqual(await danceGroup.locator('button[data-scene]').evaluateAll(nodes=>nodes.map(n=>n.dataset.scene)),danceAssets.map(([id])=>id));
     assert.equal(await p.locator('#sceneList .scene-category[data-category="Specialty Studios"] [data-scene^="dance-"]').count(),0);
     for(const [id,filename] of danceAssets){
+      const width=['dance-underground-hip-hop','dance-street-breaking','dance-castle-ballroom'].includes(id)?27:30;
+      const geometry=async boxes=>p.evaluate(boxes=>Object.fromEntries(boxes.map(key=>{
+        const box=document.getElementById(key);
+        return [key,{left:parseFloat(box.style.left),width:parseFloat(box.style.width),height:parseFloat(box.style.height)}];
+      })),boxes);
       await chooseScene(p,id,p===page);
       await p.waitForFunction(filename=>{const img=document.getElementById('stageBackgroundImage');return img?.src.endsWith(filename)&&img.complete&&img.naturalWidth>=1200},filename);
       await p.waitForFunction(()=>{const stage=document.getElementById('stage'),host=document.getElementById('cameraBox'),banner=document.getElementById('lowerThird');const s=stage.getBoundingClientRect(),h=host.getBoundingClientRect();return stage.classList.contains('rtrn-dance')&&h.height>=s.height*.48&&h.height>h.width&&h.bottom<=banner.getBoundingClientRect().top+1});
       assert(await p.locator('#rtrnSecondBox').isHidden());
+      const solo=(await geometry(['cameraBox'])).cameraBox;
+      assert.equal(solo.width,width,'Solo dance width for '+id);
+      assert.equal(solo.left+solo.width/2,50,'Solo framing remains centered');
       assert(await p.locator('#rtrnDuoQuick').isEnabled());
       await p.locator('#rtrnDuoQuick').click();
       await p.waitForFunction(()=>{
@@ -476,6 +484,12 @@ try {
         const banner=document.getElementById('lowerThird').getBoundingClientRect();
         return guest.width>0&&guest.height>guest.width&&host.height>host.width&&Math.abs(host.width-guest.width)<2&&Math.abs(host.height-guest.height)<2&&host.right+stage.width*.05<=guest.left&&guest.right<=stage.right&&Math.max(host.bottom,guest.bottom)<=banner.top+1;
       });
+      const duo=await geometry(['cameraBox','rtrnSecondBox']);
+      for(const [box,center] of [[duo.cameraBox,31],[duo.rtrnSecondBox,69]]){
+        assert.equal(box.width,width,'Duo dance width for '+id);
+        assert.equal(box.left+box.width/2,center,'Duo framing keeps the established centers');
+        assert(Math.abs(box.height-solo.height)<.2,'Narrower dance boxes keep the full solo framing height');
+      }
       assert.equal(await p.locator('#rtrnSecondVideo').evaluate(el=>getComputedStyle(el).objectFit),'contain');
       assert.equal(await p.locator('#cameraVideo').evaluate(el=>getComputedStyle(el).objectFit),'contain');
       await p.locator('#cameraMode').evaluate(el=>{el.value='cutout';el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}))});
