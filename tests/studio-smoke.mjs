@@ -37,6 +37,22 @@ async function chooseScene(p,id,touch=false){
   if(!await category.evaluate(node=>node.open))await category.locator(':scope > summary').click();
   if(touch)await button.tap();else await button.click();
 }
+async function checkQuickControls(p){
+  const bounds=async selector=>await p.locator(selector).boundingBox();
+  const [stage,record,camera,mixer]=await Promise.all([
+    bounds('.stage-shell'),bounds('#rtrnRecordQuick'),bounds('#rtrnCameraQuick'),bounds('.rtrn-audio-mix')
+  ]);
+  assert(record&&camera&&mixer&&stage,'Top controls and compact mixer are available');
+  assert(Math.abs(record.y-camera.y)<2,'Start recording and Start camera share the first row');
+  assert(record.y>=stage.y+stage.height-2&&record.y-stage.y-stage.height<30,'Start controls immediately below the preview');
+  assert(mixer.y>=record.y+record.height&&mixer.y>=camera.y+camera.height,'Start controls are above the mixer');
+  assert.equal(await p.locator('.rtrn-audio-mix input[type="range"]').count(),0,'No sliders in the quick mixer');
+  for(const id of ['rtrnVoiceMinus','rtrnVoicePlus','rtrnMusicMinus','rtrnMusicPlus']){
+    const b=await bounds('#'+id);
+    assert(b&&b.width>=44&&b.height>=44,'Keep a full-sized touch target: '+id);
+    assert(b.x>=mixer.x&&b.x+b.width<=mixer.x+mixer.width+1,'Volume controls fit the mixer: '+id);
+  }
+}
 try {
   const mobile = await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce',acceptDownloads:true});
   const page = await mobile.newPage();
@@ -53,6 +69,7 @@ try {
       `Phone ${width}x${height} has horizontal overflow: ${JSON.stringify(dimensions)}`);
     assert(await page.locator('#rtrnRecordQuick').isVisible(),`Recording shortcut missing at ${width}x${height}`);
     assert(await page.locator('#rtrnCameraQuick').isVisible(),`Camera shortcut missing at ${width}x${height}`);
+    await checkQuickControls(page);
   }
   await page.setViewportSize({width:390,height:844});
   console.log('Phone portrait, landscape and horizontal overflow checks passed.');
@@ -109,11 +126,15 @@ try {
   assert(await startButton.isEnabled());
   assert(await stopButton.isVisible());
   assert(await stopButton.isDisabled());
-  const stageRect=await page.locator('.stage-shell').boundingBox(), recordRect=await page.locator('.rtrn-record-top').boundingBox();
-  assert(recordRect.y>=stageRect.y+stageRect.height-2 && recordRect.y-stageRect.y-stageRect.height<30,'Record controls immediately below preview');
   const startCam=page.locator('#rtrnCameraQuick'),stopCam=page.locator('#rtrnCameraStopQuick');
-  const mixerRect=await page.locator('.rtrn-audio-mix').boundingBox(),cameraRect=await page.locator('.rtrn-camera-top').boundingBox();
-  assert(cameraRect.y>=mixerRect.y+mixerRect.height-1&&cameraRect.y-mixerRect.y-mixerRect.height<24,'Camera controls immediately below mobile volume sliders');
+  await checkQuickControls(page);
+  await page.getByRole('button',{name:'Decrease music volume'}).tap();
+  assert.equal(await page.locator('#rtrnMusicLevel').textContent(),'45%');
+  assert.equal(await page.locator('#rtrnVoiceLevel').textContent(),'100%','Music changes do not affect voice');
+  await page.reload();
+  assert.equal(await page.locator('#rtrnMusicLevel').textContent(),'45%','Mixer levels persist across reloads');
+  await page.getByRole('button',{name:'Increase music volume'}).tap();
+  assert.equal(await page.locator('#rtrnMusicLevel').textContent(),'50%');
   assert(await startCam.isEnabled());assert(await stopCam.isDisabled());
   // Simulate an Android permission refusal, then retry without refreshing.
   // Fake media is used; this does not replace physical phone permission testing.
@@ -188,16 +209,15 @@ try {
   await stopButton.waitFor({state:'visible'});
   await page.waitForFunction(()=>!document.getElementById('rtrnStopRecordQuick').disabled,{},{timeout:15000});
   assert(await startButton.isDisabled());
-  const setVoice=async value=>page.locator('#rtrnVoiceVolume').evaluate((el,v)=>{el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));},String(value));
-  await setVoice(100);
+  const stepVoice=(selector,count)=>page.locator(selector).evaluate((el,n)=>{for(let i=0;i<n;i++)el.click();},count);
   await page.waitForFunction(()=>window.RTRNRecorder.voiceLevel()>.001,null,{timeout:10000});
-  await setVoice(0);
+  await stepVoice('#rtrnVoiceMinus',21);
   await page.waitForFunction(()=>window.RTRNRecorder.voiceLevel()<.00001,null,{timeout:5000});
-  assert.equal(await page.locator('#rtrnVoiceLevel').textContent(),'0%');
-  await setVoice(100);
+  assert.equal(await page.locator('#rtrnVoiceLevel').textContent(),'0%','Voice cannot go below zero');
+  await stepVoice('#rtrnVoicePlus',21);
   await page.waitForFunction(()=>window.RTRNRecorder.voiceLevel()>.001,null,{timeout:10000});
-  assert.equal(await page.locator('#rtrnVoiceLevel').textContent(),'100%');
-  assert.equal(await page.locator('#rtrnMusicVolume').inputValue(),'50','Voice slider must not change music');
+  assert.equal(await page.locator('#rtrnVoiceLevel').textContent(),'100%','Voice cannot exceed 100%');
+  assert.equal(await page.locator('#rtrnMusicLevel').textContent(),'50%','Voice buttons must not change music');
   await page.waitForTimeout(1300);
   await stopButton.tap();
   await page.waitForFunction(()=>!document.getElementById('rtrnRecordQuick').disabled,{},{timeout:15000});
@@ -591,8 +611,7 @@ try {
   assert.equal(savedFile.suggestedFilename(),'RTRN-backup-test.webm');
   assert((await readFile(await savedFile.path())).length>0,'Download contains recorded video bytes');
   await desktop.reload();
-  const desktopMixer=await desktop.locator('.rtrn-audio-mix').boundingBox(),desktopCamera=await desktop.locator('.rtrn-camera-top').boundingBox();
-  assert(desktopCamera.y>=desktopMixer.y+desktopMixer.height-1&&desktopCamera.y-desktopMixer.y-desktopMixer.height<24,'Camera controls immediately below desktop volume sliders');
+  await checkQuickControls(desktop);
   assert(await desktop.locator('#rtrnCameraQuick').isVisible());
   assert(await desktop.locator('#rtrnCameraStopQuick').isVisible());
   assert.equal(await desktop.locator('details[open]').count(),0,'All expandable sections start closed on desktop');
