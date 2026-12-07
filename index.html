@@ -3287,7 +3287,7 @@ refresh();
     'rose-courtyard':[{x:5.7,y:47.7,size:16.6},{x:29.2,y:47.7,size:16.6},{x:54.5,y:47.7,size:16.6},{x:78.2,y:47.7,size:16.6}]
   };
   const isFourPanel=()=>Object.hasOwn(panelSeatPresets,state.scene);
-  window.RTRNPanelSeatHeight=size=>state.scene==='midnight'?Math.min(34,size*1.85):state.scene==='stars'?Math.min(32,size*1.9):!isFourPanel()?null:state.scene==='green-room-lounge'?Math.min(36,size*1.9):Math.min(30,size*(state.scene==='recognition-comedy-stage'?1.10:1.4));
+  window.RTRNPanelSeatHeight=size=>state.scene==='midnight'?Math.min(39,size*2.3):state.scene==='stars'?Math.min(32,size*1.9):!isFourPanel()?null:state.scene==='green-room-lounge'?Math.min(36,size*1.9):Math.min(30,size*(state.scene==='recognition-comedy-stage'?1.10:1.4));
   const isOutdoor = () => ['beach','mountain','creek','mothership-sidewalk','spaceship-cockpit','castle-after-dark','secret-library','rose-courtyard','recognition-comedy-stage','green-room-lounge','gothic-fireside','midnight-crystal-lounge','rainy-record-loft','thunderstorm-diner','northern-lights-campfire','snowy-cabin-porch','summer-fishing-lake','offroad-ridge-jump','limo-after-dark','white-horses-buggy','clown-car-fire-ring','rubber-duck-car-wash','sidecar-sunday','twilight-taco-stand','retro-ice-cream-parlor','sidewalk-hot-dog-stand','novas-fry-truck','midnight-drive-thru','grocery-checkout','pizza-arcade-ball-pit','retro-burger-counter','high-noon-saloon','abandoned-house','helicopter-lake-tour','petty-court','the-returns-desk','worst-job-interview','bark-speedway','turn-four-speedway','hot-dog-limo','submarine-reef-dive','super-beetle-parade','porch','gazebo','gazebo-branded','purple-haze','midnight','stars'].includes(state.scene);
   const isVintage=()=>['vintage-tea','vintage-man'].includes(state.scene);
   const isDanceScene=id=>SCENE_CATEGORY_IDS['Dance Floors'].includes(id);
@@ -3353,7 +3353,7 @@ refresh();
     gazebo:{oneX:8.5,oneY:37.5,oneSize:18,twoX:40.8,twoY:37.5,twoSize:18},
     'gazebo-branded':{oneX:8.5,oneY:36.5,oneSize:18,twoX:42, twoY:36.5,twoSize:18},
     'purple-haze':{oneX:7.5,oneY:33,oneSize:21,twoX:73.5,twoY:33,twoSize:21},
-    midnight:{oneX:6,oneY:38,oneSize:17,twoX:25.1,twoY:32,twoSize:15},
+    midnight:{oneX:7.75,oneY:34.5,oneSize:17,twoX:27.75,twoY:28,twoSize:15},
     stars:{oneX:7,oneY:35,oneSize:15,twoX:30.85,twoY:33.5,twoSize:11.8}
   };
   let cozySaved={};try{cozySaved=JSON.parse(localStorage.getItem('rtrn-cozy-seats-v6')||'{}')}catch(_){}
@@ -3391,7 +3391,7 @@ refresh();
   };
   const sceneSeatConf=()=>isDance()?danceSeatConf():hasSceneSeats()?{...conf,...(isCustom()?{oneX:customSeat(1).x,oneY:32,oneSize:customSeat(1).size,twoX:customSeat(2).x,twoY:32,twoSize:customSeat(2).size}:cozyPresets[state.scene]),...(cozySaved[state.scene]||{})}:conf;
   window.RTRNSeatCount=seatCount;
-  window.RTRNExtraSeatPosition=n=>{const base=panelSeatPresets[state.scene]?.[n-1]??(state.scene==='midnight'?(n===3?{x:58.6,y:32,size:15}:{x:76.5,y:37.5,size:16}):state.scene==='stars'?(n===3?{x:57.55,y:33.5,size:11.8}:{x:79,y:35,size:15}):isCustom()?customSeat(n):['gazebo','gazebo-branded'].includes(state.scene)?{x:73.2,y:37.5,size:18} :state.scene==='cozy-3'?{x:42.25,y:48,size:15.5}:state.scene==='cozy-4'?{x:n===3?55.5:77.5,y:37,size:16}:{x:n===3?55:77,y:32,size:17});return {...base,...(cozySaved[state.scene]?.['seat'+n]||{})}};
+  window.RTRNExtraSeatPosition=n=>{const base=panelSeatPresets[state.scene]?.[n-1]??(state.scene==='midnight'?(n===3?{x:57.25,y:28,size:15}:{x:74.75,y:34,size:16}):state.scene==='stars'?(n===3?{x:57.55,y:33.5,size:11.8}:{x:79,y:35,size:15}):isCustom()?customSeat(n):['gazebo','gazebo-branded'].includes(state.scene)?{x:73.2,y:37.5,size:18} :state.scene==='cozy-3'?{x:42.25,y:48,size:15.5}:state.scene==='cozy-4'?{x:n===3?55.5:77.5,y:37,size:16}:{x:n===3?55:77,y:32,size:17});return {...base,...(cozySaved[state.scene]?.['seat'+n]||{})}};
   window.RTRNSetExtraSeatPosition=(n,key,value)=>{const saved=cozySaved[state.scene]??={};(saved['seat'+n]??={})[key]=Number(value);saveCozy()};
   const saveCozy=()=>{try{localStorage.setItem('rtrn-cozy-seats-v6',JSON.stringify(cozySaved))}catch(_){}};
   
