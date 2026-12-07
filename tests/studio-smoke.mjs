@@ -1308,3 +1308,5 @@ await import("./comedy-sketches.mjs");
 await import("./under-the-stars.mjs");
 
 await import("./midnight-lounge.mjs");
+
+await import("./movie-theater.mjs");
