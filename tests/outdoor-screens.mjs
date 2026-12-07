@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 
-const specs=[{id:'times-square',limit:2,photo:'Times Square screen photo'},{id:'freeway-billboard',limit:4,photo:'Freeway billboard photo'}];
+const specs=[{id:'freeway-message-board',limit:1,photo:'Overpass sign photo'},{id:'times-square',limit:2,photo:'Times Square screen photo'},{id:'freeway-billboard',limit:4,photo:'Freeway billboard photo'}];
 const assets=new Map(await Promise.all(specs.map(async({id})=>['/'+id+'.jpg',await readFile(new URL('../'+id+'.jpg',import.meta.url))])));
 const html=await readFile(new URL('../index.html',import.meta.url));
 const server=createServer((req,res)=>{
@@ -61,7 +61,8 @@ try{
    for(let n=2;n<=spec.limit;n++){await layout.selectOption(String(n));await fit(page,n);}
    if(name==='desktop'&&process.env.RTRN_SCREEN_PREVIEWS)await page.locator('#stage').screenshot({path:process.env.RTRN_SCREEN_PREVIEWS+'/'+spec.id+'-group.png'});
    await page.locator('#rtrnSoloQuick').click();await fit(page,1);
-   await page.locator('#rtrnDuoQuick').click();await fit(page,spec.limit);
+   if(spec.limit>1){await page.locator('#rtrnDuoQuick').click();await fit(page,spec.limit);}
+   else assert(await page.locator('#rtrnDuoQuick').isDisabled(),'Overpass supports only one camera');
    await layout.selectOption('0');await fit(page,0);
    await page.locator('#rtrnMoviePhoto').click();
    const png=await page.evaluate(()=>{
@@ -88,5 +89,5 @@ try{
   assert.deepEqual(errors,[]);
   await ctx.close();
  }
- console.log('Times Square and Freeway Billboard screen layouts, separate photo uploads, and phone sizes passed.');
+ console.log('Overpass sign, Times Square, and Freeway Billboard screen layouts, separate photo uploads, and phone sizes passed.');
 }finally{await browser.close();await new Promise(resolve=>server.close(resolve));}
