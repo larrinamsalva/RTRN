@@ -3273,12 +3273,12 @@ refresh();
     'secret-library':[{x:8.85,y:43.7,size:14.8},{x:31.1,y:43.7,size:14.8},{x:53.725,y:43.7,size:14.8},{x:76.35,y:43.7,size:14.8}],
     'rainy-record-loft':[{x:16.875,y:43.6,size:15},{x:34.25,y:43.6,size:15},{x:51.625,y:43.6,size:15},{x:68.875,y:43.6,size:15}],
     'midnight-crystal-lounge':[{x:18.6,y:41.2,size:14.8},{x:34.725,y:41.2,size:14.8},{x:50.725,y:41.2,size:14.8},{x:66.725,y:41.2,size:14.8}],
-    'green-room-lounge':[{x:7.125,y:40.5,size:16.5},{x:29.75,y:40.5,size:16.5},{x:53.75,y:40.5,size:16.5},{x:76.25,y:40.5,size:16.5}],
+    'green-room-lounge':[{x:7.125,y:32.25,size:16.5},{x:29.75,y:32.25,size:16.5},{x:53.75,y:32.25,size:16.5},{x:76.25,y:32.25,size:16.5}],
     'recognition-comedy-stage':[{x:8,y:29.1,size:19},{x:29.125,y:29.1,size:19},{x:51.875,y:29.1,size:19},{x:72.75,y:29.1,size:19}],
     'rose-courtyard':[{x:5.7,y:47.7,size:16.6},{x:29.2,y:47.7,size:16.6},{x:54.5,y:47.7,size:16.6},{x:78.2,y:47.7,size:16.6}]
   };
   const isFourPanel=()=>Object.hasOwn(panelSeatPresets,state.scene);
-  window.RTRNPanelSeatHeight=size=>isFourPanel()?Math.min(30,size*(state.scene==='recognition-comedy-stage'?1.10:1.4)):null;
+  window.RTRNPanelSeatHeight=size=>!isFourPanel()?null:state.scene==='green-room-lounge'?Math.min(36,size*1.9):Math.min(30,size*(state.scene==='recognition-comedy-stage'?1.10:1.4));
   const isOutdoor = () => ['beach','mountain','creek','mothership-sidewalk','spaceship-cockpit','castle-after-dark','secret-library','rose-courtyard','recognition-comedy-stage','green-room-lounge','gothic-fireside','midnight-crystal-lounge','rainy-record-loft','thunderstorm-diner','northern-lights-campfire','snowy-cabin-porch','summer-fishing-lake','offroad-ridge-jump','limo-after-dark','white-horses-buggy','clown-car-fire-ring','rubber-duck-car-wash','sidecar-sunday','twilight-taco-stand','retro-ice-cream-parlor','sidewalk-hot-dog-stand','novas-fry-truck','midnight-drive-thru','grocery-checkout','pizza-arcade-ball-pit','retro-burger-counter','high-noon-saloon','abandoned-house','helicopter-lake-tour','bark-speedway','turn-four-speedway','hot-dog-limo','submarine-reef-dive','super-beetle-parade','porch','gazebo','gazebo-branded','purple-haze','midnight','stars'].includes(state.scene);
   const isVintage=()=>['vintage-tea','vintage-man'].includes(state.scene);
   const isDanceScene=id=>SCENE_CATEGORY_IDS['Dance Floors'].includes(id);
