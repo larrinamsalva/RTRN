@@ -1298,3 +1298,5 @@ await import("./turn-four-speedway.mjs");
 await import("./bark-speedway.mjs");
 
 await import("./comedy-sketches.mjs");
+
+await import("./under-the-stars.mjs");
