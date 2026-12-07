@@ -729,7 +729,7 @@ try {
     ['News Casting Studios','Cozy Studios','Outdoor Studios','Car Scenes','Fast Food','Dance Floors','Specialty Studios','Weather Studios','Comedy & Animated Scenes'],
     'All built-in scene groups are listed in order');
   assert.deepEqual(await desktop.locator('#sceneList .scene-category[data-category="Fast Food"] button[data-scene]').evaluateAll(nodes=>nodes.map(n=>n.dataset.scene)),['twilight-taco-stand','retro-ice-cream-parlor','sidewalk-hot-dog-stand','novas-fry-truck','midnight-drive-thru','grocery-checkout','pizza-arcade-ball-pit','retro-burger-counter']);
-  const newsCastingIds=['original-podcast','original-live','news','podcast','guest'];
+  const newsCastingIds=['original-podcast','original-live','news','podcast','guest','friday-night-sports-booth'];
   const newsCasting=desktop.locator('#sceneList .scene-category[data-category="News Casting Studios"]');
   assert.match(await newsCasting.locator('summary').textContent(),/^News Casting Studios/);
   assert.deepEqual(await newsCasting.locator('button[data-scene]').evaluateAll(nodes=>nodes.map(n=>n.dataset.scene)),newsCastingIds);
