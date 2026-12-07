@@ -35,7 +35,7 @@ const danceAssets = [
   ['dance-zero-gravity-party','dance-zero-gravity-party.jpg']
 ];
 const vintageAssets=new Map();
-for(const filename of ['drive-in-movie.jpg','times-square.jpg','freeway-billboard.jpg', 'freeway-message-board.jpg','movie-theater.jpg','vintage_tea_room.jpg','vintage_good_old_days.jpg','creekside-conversation.jpg','mothership-sidewalk.jpg','spaceship-cockpit.jpg','castle-after-dark.jpg','secret-library.jpg','rose-courtyard.jpg','recognition-comedy-stage.jpg','green-room-lounge.jpg','gothic-fireside.jpg','mount-shasta-lemurian-cave.jpg','lemurian-crystal-city.jpg','midnight-crystal-lounge.jpg','rainy-record-loft.jpg','snowy-cabin-porch.jpg','thunderstorm-diner.jpg','northern-lights-campfire.jpg','summer-fishing-lake.jpg','offroad-ridge-jump.jpg','limo-after-dark.jpg','white-horses-buggy.jpg','super-beetle-parade.jpg','clown-car-fire-ring.jpg','rubber-duck-car-wash.jpg','sidecar-sunday.jpg','helicopter-lake-tour.jpg','submarine-reef-dive.jpg','abandoned-house.jpg','grocery-checkout.jpg','turn-four-speedway.jpg','bark-speedway.jpg','petty-court.jpg','the-returns-desk.jpg','worst-job-interview.jpg','hot-dog-limo.jpg','pizza-arcade-ball-pit.jpg','retro-burger-counter.jpg','midnight-drive-thru.jpg','novas-fry-truck.jpg','twilight-taco-stand.jpg','retro-ice-cream-parlor.jpg','sidewalk-hot-dog-stand.jpg','high-noon-saloon.jpg',...danceAssets.map(([,filename])=>filename)])vintageAssets.set('/'+filename,await readFile(new URL('../'+filename,import.meta.url)));
+for(const filename of ['drive-in-movie.jpg','times-square.jpg','freeway-billboard.jpg', 'freeway-message-board.jpg','movie-theater.jpg','vintage_tea_room.jpg','vintage_good_old_days.jpg','creekside-conversation.jpg','mothership-sidewalk.jpg','spaceship-cockpit.jpg','castle-after-dark.jpg','secret-library.jpg','rose-courtyard.jpg','recognition-comedy-stage.jpg','green-room-lounge.jpg','gothic-fireside.jpg','mount-shasta-lemurian-cave.jpg','lemurian-crystal-city.jpg','friday-night-sports-booth.jpg','midnight-crystal-lounge.jpg','rainy-record-loft.jpg','snowy-cabin-porch.jpg','thunderstorm-diner.jpg','northern-lights-campfire.jpg','summer-fishing-lake.jpg','offroad-ridge-jump.jpg','limo-after-dark.jpg','white-horses-buggy.jpg','super-beetle-parade.jpg','clown-car-fire-ring.jpg','rubber-duck-car-wash.jpg','sidecar-sunday.jpg','helicopter-lake-tour.jpg','submarine-reef-dive.jpg','abandoned-house.jpg','grocery-checkout.jpg','turn-four-speedway.jpg','bark-speedway.jpg','petty-court.jpg','the-returns-desk.jpg','worst-job-interview.jpg','hot-dog-limo.jpg','pizza-arcade-ball-pit.jpg','retro-burger-counter.jpg','midnight-drive-thru.jpg','novas-fry-truck.jpg','twilight-taco-stand.jpg','retro-ice-cream-parlor.jpg','sidewalk-hot-dog-stand.jpg','high-noon-saloon.jpg',...danceAssets.map(([,filename])=>filename)])vintageAssets.set('/'+filename,await readFile(new URL('../'+filename,import.meta.url)));
 const server = createServer((req,res) => {
   if(vintageAssets.has(req.url)){res.writeHead(200,{'Content-Type':req.url.endsWith('.png')?'image/png':'image/jpeg'});res.end(vintageAssets.get(req.url));return}
   if(newAssets.has(req.url)){res.writeHead(200,{'Content-Type':'image/png'});res.end(newAssets.get(req.url));return}
@@ -729,7 +729,7 @@ try {
     ['News Casting Studios','Cozy Studios','Outdoor Studios','Car Scenes','Fast Food','Dance Floors','Specialty Studios','Weather Studios','Comedy & Animated Scenes'],
     'All built-in scene groups are listed in order');
   assert.deepEqual(await desktop.locator('#sceneList .scene-category[data-category="Fast Food"] button[data-scene]').evaluateAll(nodes=>nodes.map(n=>n.dataset.scene)),['twilight-taco-stand','retro-ice-cream-parlor','sidewalk-hot-dog-stand','novas-fry-truck','midnight-drive-thru','grocery-checkout','pizza-arcade-ball-pit','retro-burger-counter']);
-  const newsCastingIds=['original-podcast','original-live','news','podcast','guest'];
+  const newsCastingIds=['original-podcast','original-live','news','podcast','guest','friday-night-sports-booth'];
   const newsCasting=desktop.locator('#sceneList .scene-category[data-category="News Casting Studios"]');
   assert.match(await newsCasting.locator('summary').textContent(),/^News Casting Studios/);
   assert.deepEqual(await newsCasting.locator('button[data-scene]').evaluateAll(nodes=>nodes.map(n=>n.dataset.scene)),newsCastingIds);
@@ -1266,6 +1266,7 @@ await import("./four-panel-scenes.mjs");
 await import("./gothic-fireside.mjs");
 await import("./mount-shasta-lemurian-cave.mjs");
 await import("./lemurian-crystal-city.mjs");
+await import("./friday-night-sports-booth.mjs");
 
 await import("./snowy-cabin-porch.mjs");
 await import("./summer-fishing-lake.mjs");
