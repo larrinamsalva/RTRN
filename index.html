@@ -1156,6 +1156,7 @@ ART.secretLibrary=new URL('secret-library.jpg',location.href).href;
 ART.turnFourSpeedway=new URL('turn-four-speedway.jpg',location.href).href;
 ART.barkSpeedway=new URL('bark-speedway.jpg',location.href).href;
 ART.timesSquare=new URL('times-square.jpg',location.href).href;
+ART.freewayMessageBoard=new URL('freeway-message-board.jpg',location.href).href;
 ART.driveInMovie=new URL('drive-in-movie.jpg',location.href).href;
 ART.freewayBillboard=new URL('freeway-billboard.jpg',location.href).href;
 ART.movieTheater=new URL('movie-theater.jpg',location.href).href;
@@ -1253,6 +1254,15 @@ const PROJECTION_SCREENS={
     "group": "timesSquareGroupSize",
     "matte": "#171d27"
   },
+  "freeway-message-board": {
+    "art": "freewayMessageBoard",
+    "name": "Overpass sign photo",
+    "frameId": "freeway-message-board-screen",
+    "box": [15.85,13.15,68.55,41.35],
+    "limit": 1,
+    "layout": "freewayMessageBoardLayout",
+    "matte": "#20180e"
+  },
   "drive-in-movie": {
     "art": "driveInMovie",
     "name": "Drive-in screen photo",
@@ -1310,6 +1320,7 @@ const SCENES=[
 {id:'turn-four-speedway',name:'Turn Four Speedway',desc:'NASCAR-style stock car · driver and passenger windshield cameras · editable track sign',img:'turnFourSpeedway',label:'RTRN • TURN FOUR SPEEDWAY',headline:'Coming out of turn four.',group:'Car Scenes',fictional:false},
 {id:'bark-speedway',name:'Bark Speedway',desc:'Head-on dog-shaped stock car · two windshield video boxes · replaceable trackside sign',img:'barkSpeedway',label:'RTRN • BARK SPEEDWAY',headline:'Who let the dogs race?',group:'Car Scenes',fictional:false},
 {id:'times-square',name:'Times Square',desc:'A packed city plaza and a giant editable TV screen for one or two cameras',img:'timesSquare',label:'RTRN • TIMES SQUARE',headline:'Live from Times Square',group:'Specialty Studios',fictional:false},
+{id:'freeway-message-board',name:'Freeway Message Board',desc:'An amber-lit overpass sign that fills with one camera or photo',img:'freewayMessageBoard',label:'RTRN • FREEWAY MESSAGE BOARD',headline:'On the road with RTRN',group:'Specialty Studios',fictional:false},
 {id:'drive-in-movie',name:'’70s Drive-In Movie',desc:'A packed retro drive-in with window speakers and a customizable screen for one to four cameras',img:'driveInMovie',label:'RTRN • DRIVE-IN MOVIE',headline:'Drive-in movie night',group:'Specialty Studios',fictional:false},
 {id:'freeway-billboard',name:'Freeway Billboard',desc:'A roadside billboard with a photo opening and up to four cameras',img:'freewayBillboard',label:'RTRN • FREEWAY BILLBOARD',headline:'Tonight on the big billboard',group:'Specialty Studios',fictional:false},
 {id:'movie-theater',name:'Movie Theater',desc:'A full audience, an editable movie screen and up to four cameras',img:'movieTheater',label:'RTRN • MOVIE THEATER',headline:'Tonight on the big screen',group:'Specialty Studios',fictional:false},
@@ -1394,7 +1405,7 @@ const SCENE_CATEGORY_IDS={
  'Car Scenes':['limo-after-dark','offroad-ridge-jump','white-horses-buggy','super-beetle-parade','clown-car-fire-ring','rubber-duck-car-wash','sidecar-sunday','helicopter-lake-tour','bark-speedway','turn-four-speedway','hot-dog-limo','submarine-reef-dive'],
  'Fast Food':['twilight-taco-stand','retro-ice-cream-parlor','sidewalk-hot-dog-stand','novas-fry-truck','midnight-drive-thru','retro-burger-counter','pizza-arcade-ball-pit','grocery-checkout'],
  'Dance Floors':['dance-purple','dance-retro','dance-rooftop','dance-barn','dance-moonlit-beach','dance-sock-hop','dance-underground-hip-hop','dance-street-breaking','dance-castle-ballroom','dance-velvet-masquerade','dance-midnight-mask-ball','dance-spin-cycle-disco','dance-sunny-beach-party','dance-salsa-on-the-block','dance-midnight-swing-club','dance-zero-gravity-party'],
- 'Specialty Studios':['movie-theater','drive-in-movie','times-square','freeway-billboard','high-noon-saloon','abandoned-house','green-room-lounge','music','secret-library','castle-after-dark','spaceship-cockpit','mothership-sidewalk','midnight','vintage-tea','vintage-man','sunset-tribute'],
+ 'Specialty Studios':['movie-theater','drive-in-movie','times-square','freeway-billboard','freeway-message-board','high-noon-saloon','abandoned-house','green-room-lounge','music','secret-library','castle-after-dark','spaceship-cockpit','mothership-sidewalk','midnight','vintage-tea','vintage-man','sunset-tribute'],
  'Weather Studios':['thunderstorm-diner','northern-lights-campfire','summer-fishing-lake','snowy-cabin-porch','window-sunset','window-weather','window-rain','window-snow'],
  'Comedy & Animated Scenes':['petty-court','the-returns-desk','worst-job-interview','recognition-comedy-stage','comedy','window-washers','window-grandma','window-robber','window-grandma-robber','window-cart-skateboard']
 };
@@ -3496,7 +3507,7 @@ refresh();
     const count=Math.max(1,movieLayout());
     if(state.scene==='movie-theater')return moviePositions[count][n-1];
     if(n>count)return;
-    const [x,y,w,h]=projectionScreen().box,inset=1.15,gap=1.8;
+    const [x,y,w,h]=projectionScreen().box,inset=state.scene==='freeway-message-board'?0.2:1.15,gap=1.8;
     if(count===1)return [x+inset,y+inset,w-2*inset,h-2*inset];
     if(state.scene==='freeway-billboard'||state.scene==='drive-in-movie'){
       const width=(w-2*inset-gap*(count-1))/count;
@@ -3616,8 +3627,8 @@ refresh();
       const select=$('rtrnMovieLayout'),screen=projectionScreen();
       for(const option of select.options)option.hidden=option.disabled=Number(option.value)>screen.limit;
       select.value=String(movieLayout());
-      select.labels[0].textContent=['movie-theater','drive-in-movie'].includes(state.scene)?'Movie screen layout':state.scene==='freeway-billboard'?'Billboard layout':'TV screen layout';
-      $('rtrnMoviePhoto').textContent=state.scene==='freeway-billboard'?'🖼️ Change billboard photo':'🖼️ Change screen photo';
+      select.labels[0].textContent=['movie-theater','drive-in-movie'].includes(state.scene)?'Movie screen layout':state.scene==='freeway-billboard'?'Billboard layout':state.scene==='freeway-message-board'?'Overpass sign layout':'TV screen layout';
+      $('rtrnMoviePhoto').textContent=state.scene==='freeway-billboard'?'🖼️ Change billboard photo':state.scene==='freeway-message-board'?'🖼️ Change sign photo':'🖼️ Change screen photo';
     }
     $('rtrnDuoQuick').textContent=({3:'Three people',4:'Four people',5:'Five people'})[count]||'Two people';
     $('rtrnCustomSeatTools').hidden=!isCustom();$('rtrnCustomSeatCount').value=String(count);
