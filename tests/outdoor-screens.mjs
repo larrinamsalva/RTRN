@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 
-const specs=[{id:'freeway-message-board',limit:1,photo:'Overpass sign photo'},{id:'times-square',limit:2,photo:'Times Square screen photo'},{id:'freeway-billboard',limit:4,photo:'Freeway billboard photo'}];
+const specs=[{id:'freeway-message-board',limit:1,photo:'Overpass sign photo'},{id:'times-square',limit:2,photo:'Times Square screen photo'},{id:'freeway-billboard',limit:4,photo:'Freeway billboard photo'},{id:'drive-in-movie',limit:4,photo:'Drive-in screen photo'}];
 const assets=new Map(await Promise.all(specs.map(async({id})=>['/'+id+'.jpg',await readFile(new URL('../'+id+'.jpg',import.meta.url))])));
 const html=await readFile(new URL('../index.html',import.meta.url));
 const server=createServer((req,res)=>{
@@ -89,5 +89,5 @@ try{
   assert.deepEqual(errors,[]);
   await ctx.close();
  }
- console.log('Overpass sign, Times Square, and Freeway Billboard screen layouts, separate photo uploads, and phone sizes passed.');
+ console.log('Overpass sign, Times Square, Freeway Billboard, and Drive-In Movie screen layouts, separate photo uploads, and phone sizes passed.');
 }finally{await browser.close();await new Promise(resolve=>server.close(resolve));}
