@@ -726,9 +726,15 @@ try {
   await desktop.locator('#sceneFold > summary').click();
   assert.equal(await desktop.locator('#sceneList .scene-category[open]').count(),0,'All scene categories start closed on desktop');
   assert.deepEqual(await desktop.locator('#sceneList .scene-category').evaluateAll(nodes=>nodes.map(node=>node.dataset.category)),
-    ['Original Studios','Cozy Studios','Outdoor Studios','Car Scenes','Fast Food','Dance Floors','Specialty Studios','Weather Studios','Comedy & Animated Scenes'],
+    ['News Casting Studios','Cozy Studios','Outdoor Studios','Car Scenes','Fast Food','Dance Floors','Specialty Studios','Weather Studios','Comedy & Animated Scenes'],
     'All built-in scene groups are listed in order');
   assert.deepEqual(await desktop.locator('#sceneList .scene-category[data-category="Fast Food"] button[data-scene]').evaluateAll(nodes=>nodes.map(n=>n.dataset.scene)),['twilight-taco-stand','retro-ice-cream-parlor','sidewalk-hot-dog-stand','novas-fry-truck','midnight-drive-thru','grocery-checkout','pizza-arcade-ball-pit','retro-burger-counter']);
+  const newsCastingIds=['original-podcast','original-live','news','podcast','guest'];
+  const newsCasting=desktop.locator('#sceneList .scene-category[data-category="News Casting Studios"]');
+  assert.match(await newsCasting.locator('summary').textContent(),/^News Casting Studios/);
+  assert.deepEqual(await newsCasting.locator('button[data-scene]').evaluateAll(nodes=>nodes.map(n=>n.dataset.scene)),newsCastingIds);
+  await desktop.locator('#rtrnSceneSearch').fill('News Casting Studios');
+  assert.deepEqual(await desktop.locator('#sceneList [data-scene]').evaluateAll(nodes=>nodes.map(n=>n.dataset.scene)),newsCastingIds);
   await desktop.locator('#rtrnSceneSearch').fill('burger counter');
   assert.deepEqual(await desktop.locator('#sceneList [data-scene]').evaluateAll(nodes=>nodes.map(n=>n.dataset.scene)),['retro-burger-counter']);
   await desktop.locator('#rtrnSceneSearch').fill('pigeon');
