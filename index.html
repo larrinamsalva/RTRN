@@ -720,6 +720,14 @@ body.output-mode .rtrn-audio-mix{display:none!important}
 #rtrnMovieControls .btn{min-height:42px}
 body.output-mode #rtrnMovieControls{display:none!important}
 .stage.rtrn-projection-screen .lowerthird .headline{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stage.rtrn-drive-in .stage-foot .lowerthird{margin-inline:auto;max-width:36%;text-align:center}
+.stage.rtrn-drive-in .lowerthird .eyebrow{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:720px){
+ .stage.rtrn-drive-in .network-name{display:none}
+ .stage.rtrn-drive-in .clock-bug{font-size:clamp(5px,1.3vw,8px);padding:2px 3px;gap:2px}
+ .stage.rtrn-drive-in .stage-foot .lowerthird{padding:3px 5px}
+}
+
 @media(max-width:720px){
  .stage.rtrn-projection-screen .stage-topline{top:1.3%}
 }
@@ -1148,6 +1156,7 @@ ART.secretLibrary=new URL('secret-library.jpg',location.href).href;
 ART.turnFourSpeedway=new URL('turn-four-speedway.jpg',location.href).href;
 ART.barkSpeedway=new URL('bark-speedway.jpg',location.href).href;
 ART.timesSquare=new URL('times-square.jpg',location.href).href;
+ART.driveInMovie=new URL('drive-in-movie.jpg',location.href).href;
 ART.freewayBillboard=new URL('freeway-billboard.jpg',location.href).href;
 ART.movieTheater=new URL('movie-theater.jpg',location.href).href;
 ART.pettyCourt=new URL('petty-court.jpg',location.href).href;
@@ -1244,6 +1253,16 @@ const PROJECTION_SCREENS={
     "group": "timesSquareGroupSize",
     "matte": "#171d27"
   },
+  "drive-in-movie": {
+    "art": "driveInMovie",
+    "name": "Drive-in screen photo",
+    "frameId": "drive-in-movie-screen",
+    "box": [20.35,3.2,59.25,38.65],
+    "limit": 4,
+    "layout": "driveInMovieLayout",
+    "group": "driveInMovieGroupSize",
+    "matte": "#322b2a"
+  },
   "freeway-billboard": {
     "art": "freewayBillboard",
     "name": "Freeway billboard photo",
@@ -1291,6 +1310,7 @@ const SCENES=[
 {id:'turn-four-speedway',name:'Turn Four Speedway',desc:'NASCAR-style stock car · driver and passenger windshield cameras · editable track sign',img:'turnFourSpeedway',label:'RTRN • TURN FOUR SPEEDWAY',headline:'Coming out of turn four.',group:'Car Scenes',fictional:false},
 {id:'bark-speedway',name:'Bark Speedway',desc:'Head-on dog-shaped stock car · two windshield video boxes · replaceable trackside sign',img:'barkSpeedway',label:'RTRN • BARK SPEEDWAY',headline:'Who let the dogs race?',group:'Car Scenes',fictional:false},
 {id:'times-square',name:'Times Square',desc:'A packed city plaza and a giant editable TV screen for one or two cameras',img:'timesSquare',label:'RTRN • TIMES SQUARE',headline:'Live from Times Square',group:'Specialty Studios',fictional:false},
+{id:'drive-in-movie',name:'’70s Drive-In Movie',desc:'A packed retro drive-in with window speakers and a customizable screen for one to four cameras',img:'driveInMovie',label:'RTRN • DRIVE-IN MOVIE',headline:'Drive-in movie night',group:'Specialty Studios',fictional:false},
 {id:'freeway-billboard',name:'Freeway Billboard',desc:'A roadside billboard with a photo opening and up to four cameras',img:'freewayBillboard',label:'RTRN • FREEWAY BILLBOARD',headline:'Tonight on the big billboard',group:'Specialty Studios',fictional:false},
 {id:'movie-theater',name:'Movie Theater',desc:'A full audience, an editable movie screen and up to four cameras',img:'movieTheater',label:'RTRN • MOVIE THEATER',headline:'Tonight on the big screen',group:'Specialty Studios',fictional:false},
 {id:'petty-court',name:'Petty Court',desc:'Judge and defendant · Exhibit A: an empty ice cream tub',img:'pettyCourt',label:'RTRN • PETTY COURT',headline:'The people rest. The ice cream did not.',group:'Comedy & Animated Scenes',fictional:false},
@@ -1374,7 +1394,7 @@ const SCENE_CATEGORY_IDS={
  'Car Scenes':['limo-after-dark','offroad-ridge-jump','white-horses-buggy','super-beetle-parade','clown-car-fire-ring','rubber-duck-car-wash','sidecar-sunday','helicopter-lake-tour','bark-speedway','turn-four-speedway','hot-dog-limo','submarine-reef-dive'],
  'Fast Food':['twilight-taco-stand','retro-ice-cream-parlor','sidewalk-hot-dog-stand','novas-fry-truck','midnight-drive-thru','retro-burger-counter','pizza-arcade-ball-pit','grocery-checkout'],
  'Dance Floors':['dance-purple','dance-retro','dance-rooftop','dance-barn','dance-moonlit-beach','dance-sock-hop','dance-underground-hip-hop','dance-street-breaking','dance-castle-ballroom','dance-velvet-masquerade','dance-midnight-mask-ball','dance-spin-cycle-disco','dance-sunny-beach-party','dance-salsa-on-the-block','dance-midnight-swing-club','dance-zero-gravity-party'],
- 'Specialty Studios':['movie-theater','times-square','freeway-billboard','high-noon-saloon','abandoned-house','green-room-lounge','music','secret-library','castle-after-dark','spaceship-cockpit','mothership-sidewalk','midnight','vintage-tea','vintage-man','sunset-tribute'],
+ 'Specialty Studios':['movie-theater','drive-in-movie','times-square','freeway-billboard','high-noon-saloon','abandoned-house','green-room-lounge','music','secret-library','castle-after-dark','spaceship-cockpit','mothership-sidewalk','midnight','vintage-tea','vintage-man','sunset-tribute'],
  'Weather Studios':['thunderstorm-diner','northern-lights-campfire','summer-fishing-lake','snowy-cabin-porch','window-sunset','window-weather','window-rain','window-snow'],
  'Comedy & Animated Scenes':['petty-court','the-returns-desk','worst-job-interview','recognition-comedy-stage','comedy','window-washers','window-grandma','window-robber','window-grandma-robber','window-cart-skateboard']
 };
@@ -3478,7 +3498,7 @@ refresh();
     if(n>count)return;
     const [x,y,w,h]=projectionScreen().box,inset=1.15,gap=1.8;
     if(count===1)return [x+inset,y+inset,w-2*inset,h-2*inset];
-    if(state.scene==='freeway-billboard'){
+    if(state.scene==='freeway-billboard'||state.scene==='drive-in-movie'){
       const width=(w-2*inset-gap*(count-1))/count;
       const height=Math.min(h-2*inset,width*1.48);
       return [x+inset+(n-1)*(width+gap),y+(h-height)/2,width,height];
@@ -3554,6 +3574,7 @@ refresh();
     const original=isOriginal(),cutout=state.cameraMode==='cutout'; const seat=sceneSeatConf(),layout=activeLayout();
     stage.classList.toggle('rtrn-cozy',/^cozy-/.test(state.scene));
     stage.classList.toggle('rtrn-dance',isDance());
+    stage.classList.toggle('rtrn-drive-in',state.scene==='drive-in-movie');
     stage.classList.toggle('rtrn-projection-screen',isProjection()&&state.scene!=='movie-theater');
     stage.classList.toggle('rtrn-four-panel',isFourPanel());
     stage.classList.toggle('rtrn-record-loft',state.scene==='rainy-record-loft');
@@ -3595,7 +3616,7 @@ refresh();
       const select=$('rtrnMovieLayout'),screen=projectionScreen();
       for(const option of select.options)option.hidden=option.disabled=Number(option.value)>screen.limit;
       select.value=String(movieLayout());
-      select.labels[0].textContent=state.scene==='movie-theater'?'Movie screen layout':state.scene==='freeway-billboard'?'Billboard layout':'TV screen layout';
+      select.labels[0].textContent=['movie-theater','drive-in-movie'].includes(state.scene)?'Movie screen layout':state.scene==='freeway-billboard'?'Billboard layout':'TV screen layout';
       $('rtrnMoviePhoto').textContent=state.scene==='freeway-billboard'?'🖼️ Change billboard photo':'🖼️ Change screen photo';
     }
     $('rtrnDuoQuick').textContent=({3:'Three people',4:'Four people',5:'Five people'})[count]||'Two people';
@@ -3935,11 +3956,12 @@ refresh();
     title(state.live?'● ON AIR':'● STUDIO PREVIEW',1013,51,17,'#fff',800,240);
     if(state.banner){
       const compactGreen=state.scene==='green-room-lounge';
-      const bannerWidth=compactGreen?178:isFourPanel()?265:Math.min(1100,Math.max(460,ctx.measureText(state.headline||'').width+90));
-      ctx.fillStyle='#281447ee';ctx.fillRect(25,595,bannerWidth,79);
-      ctx.fillStyle='#f4cb87';ctx.fillRect(25,595,6,79);
-      title(scene.label,45,619,compactGreen?11:16,'#f4cb87',800,compactGreen?145:isFourPanel()?235:980);
-      title(state.headline||scene.headline,45,653,compactGreen?21:28,'#fff',750,compactGreen?145:isFourPanel()?235:1090);
+      const driveIn=state.scene==='drive-in-movie',bannerX=driveIn?420:25;
+      const bannerWidth=driveIn?440:compactGreen?178:isFourPanel()?265:Math.min(1100,Math.max(460,ctx.measureText(state.headline||'').width+90));
+      ctx.fillStyle='#281447ee';ctx.fillRect(bannerX,595,bannerWidth,79);
+      ctx.fillStyle='#f4cb87';ctx.fillRect(bannerX,595,6,79);
+      title(scene.label,bannerX+20,619,compactGreen?11:16,'#f4cb87',800,driveIn?400:compactGreen?145:isFourPanel()?235:980);
+      title(state.headline||scene.headline,bannerX+20,653,compactGreen?21:28,'#fff',750,driveIn?400:compactGreen?145:isFourPanel()?235:1090);
     }
     if(state.ticker){
       ctx.fillStyle='#102a25dd';ctx.fillRect(0,683,1280,37);
