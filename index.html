@@ -4043,7 +4043,7 @@ refresh();
   let raf=0,recorder=null,chunks=[],recordStream=null,micStream=null,outputURL='',startTime=0;
   let audioCtx=null,destination=null,voiceGain=null,micSource=null;
   const mixKey="rtrn-audio-mix-v1";let mix={voice:100,music:50};try{mix={...mix,...JSON.parse(localStorage.getItem(mixKey)||"{}")}}catch(_){}
-  const level=(v,fallback)=>Number.isFinite(Number(v))?Math.max(0,Math.min(100,Number(v))):fallback;
+  const level=(v,fallback,max=100)=>Number.isFinite(Number(v))?Math.max(0,Math.min(max,Number(v))):fallback;
   // Separate program buses: microphone and guest speech, music, and effects.
   // Do not use the device's speaker volume as a recording mixer.
   let voiceBus=null,musicBus=null,voiceMeter=null;
@@ -4054,15 +4054,15 @@ refresh();
     const now=audioCtx.currentTime;node.gain.cancelScheduledValues(now);node.gain.setValueAtTime(value,now);
   }
   function applyMix(){
-    mix.voice=level(mix.voice,100);mix.music=level(mix.music,50);
+    mix.voice=level(mix.voice,100,200);mix.music=level(mix.music,50);
     $('rtrnVoiceLevel').textContent=mix.voice+'%';$('rtrnMusicLevel').textContent=mix.music+'%';
     setGain(voiceBus,mix.voice/100);setGain(musicBus,mix.music/100);
-    remoteAudio.volume=mix.voice/100;
+    remoteAudio.volume=Math.min(1,mix.voice/100);
     // HTML volume is only the fallback before the Web Audio music bus is wired.
     if(!wired.has($('musicPlayer')))try{$('musicPlayer').volume=mix.music/100}catch(_){}
   }
   function rememberMix(){try{localStorage.setItem(mixKey,JSON.stringify(mix))}catch(_){}}
-  for(const [prefix,key] of [['Voice','voice'],['Music','music']])for(const [suffix,delta] of [['Minus',-5],['Plus',5]])$('rtrn'+prefix+suffix).addEventListener('click',()=>{mix[key]=level(mix[key]+delta,50);applyMix();rememberMix()});
+  for(const [prefix,key] of [['Voice','voice'],['Music','music']])for(const [suffix,delta] of [['Minus',-5],['Plus',5]])$('rtrn'+prefix+suffix).addEventListener('click',()=>{mix[key]=level(mix[key]+delta,key==='voice'?100:50,key==='voice'?200:100);applyMix();rememberMix()});
   document.addEventListener('volumechange',e=>{
     if(e.target!==$('musicPlayer')||wired.has(e.target))return;
     const value=Math.round($('musicPlayer').volume*100);
@@ -4103,7 +4103,10 @@ refresh();
     if(!ctxType)throw Error('Web Audio is unavailable.');
     audioCtx=new ctxType();destination=audioCtx.createMediaStreamDestination();
     voiceBus=audioCtx.createGain();musicBus=audioCtx.createGain();voiceMeter=audioCtx.createAnalyser();
-    voiceBus.connect(voiceMeter);voiceMeter.connect(destination);musicBus.connect(destination);musicBus.connect(audioCtx.destination);applyMix();
+    const voiceCompressor=audioCtx.createDynamicsCompressor();
+    voiceCompressor.threshold.value=-12;voiceCompressor.knee.value=4;voiceCompressor.ratio.value=12;
+    voiceCompressor.attack.value=.003;voiceCompressor.release.value=.18;
+    voiceBus.connect(voiceMeter);voiceMeter.connect(voiceCompressor);voiceCompressor.connect(destination);musicBus.connect(destination);musicBus.connect(audioCtx.destination);applyMix();
   }
   const micConstraints=()=>({echoCancellation:true,noiseSuppression:true,...(selectedMic?{deviceId:{exact:selectedMic}}:{})});
   function wireRemoteVoice(){
