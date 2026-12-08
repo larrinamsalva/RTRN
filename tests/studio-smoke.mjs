@@ -235,9 +235,9 @@ try {
   await stepVoice('#rtrnVoiceMinus',21);
   await page.waitForFunction(()=>window.RTRNRecorder.voiceLevel()<.00001,null,{timeout:5000});
   assert.equal(await page.locator('#rtrnVoiceLevel').textContent(),'0%','Voice cannot go below zero');
-  await stepVoice('#rtrnVoicePlus',21);
+  await stepVoice('#rtrnVoicePlus',45);
   await page.waitForFunction(()=>window.RTRNRecorder.voiceLevel()>.001,null,{timeout:10000});
-  assert.equal(await page.locator('#rtrnVoiceLevel').textContent(),'100%','Voice cannot exceed 100%');
+  assert.equal(await page.locator('#rtrnVoiceLevel').textContent(),'200%','Voice boost stops at 200%');
   assert.equal(await page.locator('#rtrnMusicLevel').textContent(),'50%','Voice buttons must not change music');
   await page.waitForTimeout(1300);
   await stopButton.tap();
