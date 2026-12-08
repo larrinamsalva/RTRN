@@ -491,6 +491,7 @@ body.output-mode .street-actor{font-size:4vw}body.output-mode .news-flash strong
  .rtrn-cozy-seat{font-size:11px}
 }
 .rtrn-v6-inline{background:#211a36;border:1px solid #6b538c;border-radius:12px;padding:12px;margin:12px 0;display:grid;gap:7px}
+.stage #rtrnRemoteGuestBox{position:absolute;z-index:11;overflow:hidden;border:2px solid #e9c583;border-radius:12px;background:#211733;pointer-events:none}.stage #rtrnRemoteGuestBox video{display:block;width:100%;height:100%;object-fit:cover}#rtrnLiveGuestTools[hidden],#rtrnLiveGuestTools [hidden],#rtrnRemoteGuestBox[hidden]{display:none!important}
 .rtrn-guest-link{display:inline-flex;align-items:center;justify-content:center;text-align:center;text-decoration:none}
 .rtrn-v6-inline strong{color:#e8d5ff}.rtrn-v6-inline p{margin:4px 0;line-height:1.45}.rtrn-v6-inline .btn{min-height:39px}
 .rtrn-v6-inline input[type=file]{max-width:100%}
@@ -692,10 +693,10 @@ body.output-mode .rtrn-audio-mix{display:none!important}
 <div class="panel stage-panel"><div class="stage-top"><h2>◉ Program preview</h2><span>16:9 virtual broadcast canvas</span></div><div class="stage-shell"><div aria-label="Live studio scene preview" class="stage" id="stage"><div class="bg-image" id="background"><img id="stageBackgroundImage" alt="" draggable="false" style="display:block;width:100%;height:100%;object-fit:cover;pointer-events:none"><span id="stageBackgroundError" role="status" hidden style="position:absolute;inset:0;display:none;place-items:center;color:white;text-align:center;padding:20px">Scene image could not load. Try refreshing in Chrome or Safari.</span></div><div aria-label="Uploaded photos placed within existing picture frames" class="frame-portraits" id="framePortraits"></div><div aria-label="Desk and end table photos" class="frame-portraits" id="tablePortraits"></div><div aria-hidden="true" class="holiday-decor" hidden="" id="holidayDecor"><div class="holiday-top-trim" id="holidayTopTrim"></div><div class="holiday-sparkles" id="holidaySparkles"></div><div class="holiday-edge holiday-edge-left" id="holidayLeft"></div><div class="holiday-feature holiday-feature-left" id="holidayFeatureLeft"></div><div class="holiday-plaque" id="holidayPlaque"><span id="holidayIcon"></span><strong id="holidayName"></strong><small id="holidaySubtitle"></small></div><div class="holiday-feature holiday-feature-right" id="holidayFeatureRight"></div><div class="holiday-edge holiday-edge-right" id="holidayRight"></div><div class="holiday-bottom-trim" id="holidayBottomTrim"></div></div><div aria-hidden="true" class="birds" id="birds"><div class="bird"><span class="bird-facing">🕊️</span></div><div class="bird"><span class="bird-facing">🐦</span></div><div class="bird"><span class="bird-facing">🕊️</span></div></div><div aria-hidden="true" class="music-bars" id="musicBars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div aria-hidden="true" class="city-window" data-scene="news" id="cityWindow"><div class="traffic" id="traffic"><span class="street-actor car">🚙</span><span class="street-actor bike">🚴</span><span class="street-actor walk">🚶‍♀️</span><span class="street-actor wave">👋🤪</span><span class="street-actor car2">🚕</span><span class="street-actor pigeon">🐦</span></div></div><div aria-live="off" class="comedy-pop" id="comedyPop"><span class="gag-emoji" id="gagEmoji">🛒</span><div><div class="gag-caption" id="gagCaption">Shopping Cart Steve</div><small>MEANWHILE, OUTSIDE… · FICTIONAL</small></div></div><div aria-live="polite" class="reaction-visual" id="reactionVisual"></div><div aria-live="polite" class="news-flash" id="newsFlash"><b>🚨 RTRN COMEDY BULLETIN · FICTIONAL</b><strong id="newsFlashTitle">PIGEON PATROL DEMANDS BREADCRUMBS!</strong><small>FOR FUN ONLY · NOT ACTUAL NEWS</small></div><div class="stage-topline"><div class="network-mark" id="networkMark"><div><div class="mark">RTRN <span style="font-size:.67em">✦</span></div><div class="network-name">ROADS TO RECOGNITION NETWORK</div></div></div><div class="clock-bug"><span class="live-dot" id="liveDot"></span><span id="clockText">STUDIO • PREVIEW</span></div></div><div class="fiction" hidden="" id="fictionTag">FICTIONAL COMEDY SKETCH</div><div aria-hidden="true" class="guest-stage-set" id="guestStageSet"><div class="guest-scene-backdrop"></div><div class="guest-window-wall"></div><div class="guest-curtain left"></div><div class="guest-curtain right"></div><div class="guest-floor"></div><div class="guest-desk"><div class="guest-desk-top"></div><div class="guest-desk-front"></div></div><div class="guest-chair left"><div class="seat-back"></div><div class="chair-arm left"></div><div class="chair-arm right"></div><div class="seat-bottom"></div><div class="chair-leg a"></div><div class="chair-leg b"></div><div class="chair-leg c"></div><div class="chair-leg d"></div><div class="guest-seat-tag">Host</div></div><div class="guest-chair right"><div class="seat-back"></div><div class="chair-arm left"></div><div class="chair-arm right"></div><div class="seat-bottom"></div><div class="chair-leg a"></div><div class="chair-leg b"></div><div class="chair-leg c"></div><div class="chair-leg d"></div><div class="guest-photo-slot"><img alt="Guest portrait for the guest chair" hidden="" id="guestSeatPhoto"/><div class="guest-photo-placeholder" id="guestPhotoPlaceholder">Add a guest photo from the Photo Library to seat your guest here.</div></div><div class="guest-seat-tag" id="guestSeatTag">Guest</div></div><div class="guest-scene-note">Guest interview desk</div></div><div class="rtrn-tribute" hidden="" id="rtrnTribute"><img alt="Tribute portrait" id="rtrnTributeImage"/><span id="rtrnTributeCaption"></span></div>
 <div class="camera-box" id="cameraBox"><video autoplay="" id="cameraVideo" muted="" playsinline=""></video><canvas id="cameraCanvas"></canvas><img class="rtrn-seat-portrait" id="rtrnHostPortrait" alt="Host portrait" hidden><div class="rtrn-camera-standby" id="rtrnHostSeatStandby"><span>🎥</span><strong>HOST CAMERA</strong><small>Press Start camera</small></div></div>
 <div class="camera-box" hidden="" id="rtrnSecondBox"><video autoplay="" id="rtrnSecondVideo" muted="" playsinline=""></video><canvas id="rtrnSecondCanvas"></canvas><img class="rtrn-seat-portrait" id="rtrnSecondPortrait" alt="Guest portrait" hidden><div class="rtrn-camera-standby" id="rtrnSecondSeatStandby"><span>🎥</span><strong>SECOND PERSON</strong><small>Start second camera or select video</small></div></div>
-<div class="rtrn-cozy-seat" hidden="" id="rtrnSeatPlaceholder3"><video autoplay playsinline muted hidden id="rtrnSeatVideo3"></video><img alt="Guest 2 photo" hidden="" id="rtrnSeatPhoto3"/><span>🎥<small>GUEST 2 VIDEO</small></span></div><div class="rtrn-cozy-seat" hidden="" id="rtrnSeatPlaceholder4"><video autoplay playsinline muted hidden id="rtrnSeatVideo4"></video><img alt="Guest 3 photo" hidden="" id="rtrnSeatPhoto4"/><span>🎥<small>GUEST 3 VIDEO</small></span></div><div class="rtrn-cozy-seat" hidden id="rtrnSeatPlaceholder5"><video autoplay playsinline muted hidden id="rtrnSeatVideo5"></video><img alt="Guest 4 photo" hidden id="rtrnSeatPhoto5"/><span>🎥<small>GUEST 4 VIDEO</small></span></div><div aria-hidden="true" class="rtrn-original-desk" id="rtrnOriginalDesk"></div>
+<div id="rtrnRemoteGuestBox" aria-label="Live phone guest" hidden><video id="rtrnRemoteGuestVideo" autoplay muted playsinline></video></div><audio id="rtrnRemoteGuestAudio" autoplay></audio><div class="rtrn-cozy-seat" hidden="" id="rtrnSeatPlaceholder3"><video autoplay playsinline muted hidden id="rtrnSeatVideo3"></video><img alt="Guest 2 photo" hidden="" id="rtrnSeatPhoto3"/><span>🎥<small>GUEST 2 VIDEO</small></span></div><div class="rtrn-cozy-seat" hidden="" id="rtrnSeatPlaceholder4"><video autoplay playsinline muted hidden id="rtrnSeatVideo4"></video><img alt="Guest 3 photo" hidden="" id="rtrnSeatPhoto4"/><span>🎥<small>GUEST 3 VIDEO</small></span></div><div class="rtrn-cozy-seat" hidden id="rtrnSeatPlaceholder5"><video autoplay playsinline muted hidden id="rtrnSeatVideo5"></video><img alt="Guest 4 photo" hidden id="rtrnSeatPhoto5"/><span>🎥<small>GUEST 4 VIDEO</small></span></div><div aria-hidden="true" class="rtrn-original-desk" id="rtrnOriginalDesk"></div>
 <div class="stage-foot"><div class="lowerthird" id="lowerThird"><div class="eyebrow" id="segmentLabel">ROADS TO RECOGNITION · LIVE</div><div class="headline" id="headlinePreview">Real people. Real stories. Real impact.</div></div><div class="ticker" id="tickerBox"><span id="tickerText">KINDNESS • COMPASSION • COURAGE • COMMUNITY • EVERYDAY HEROES ✨</span></div></div></div></div><div class="rtrn-record-top" aria-label="Recording and camera controls"><button class="btn btn-primary" id="rtrnRecordQuick" type="button">● Start recording</button><button class="btn btn-green" id="rtrnCameraQuick" type="button">📷 Start camera</button><button class="btn btn-danger" id="rtrnStopRecordQuick" type="button" disabled>■ Stop &amp; save recording</button><button class="btn btn-danger" id="rtrnCameraStopQuick" type="button" disabled>■ Stop camera</button></div><p class="rtrn-save-feedback" id="rtrnSaveFeedback" role="status" aria-live="polite">Ready. Record a short test show first.</p><div class="rtrn-save-actions" id="rtrnSaveActions" hidden><a id="rtrnDownloadQuick" class="btn btn-green" hidden>⬇ Download finished show</a><button id="rtrnOpenSavedQuick" class="btn" type="button" hidden>📼 Open Saved Recordings</button></div><label class="rtrn-show-title" for="rtrnShowTitle">Show title (optional)<input id="rtrnShowTitle" maxlength="80" type="text" placeholder="Example: Corina Interview" autocomplete="off"/></label><div class="rtrn-audio-mix" aria-label="Audio mixer"><div class="rtrn-mix-channel" role="group" aria-label="Voice volume"><span class="rtrn-mix-label" aria-hidden="true">🎙️ Voice</span><div class="rtrn-volume-step"><button class="btn" type="button" id="rtrnVoiceMinus" aria-label="Decrease voice volume">−</button><output id="rtrnVoiceLevel">100%</output><button class="btn" type="button" id="rtrnVoicePlus" aria-label="Increase voice volume">+</button></div></div><div class="rtrn-mix-channel" role="group" aria-label="Music volume"><span class="rtrn-mix-label" aria-hidden="true">♫ Music</span><div class="rtrn-volume-step"><button class="btn" type="button" id="rtrnMusicMinus" aria-label="Decrease music volume">−</button><output id="rtrnMusicLevel">50%</output><button class="btn" type="button" id="rtrnMusicPlus" aria-label="Increase music volume">+</button></div></div></div><details id="rtrnAudioSetup" class="rtrn-audio-setup"><summary>🔊 Audio &amp; Bluetooth Setup</summary><p class="mini">Pair your speaker, headphones or headset in Android or Windows Bluetooth settings first. Return here and refresh devices. If speaker selection is unavailable, use your device's system audio output.</p><label for="rtrnAudioOutput">Speaker / headphones</label><select id="rtrnAudioOutput"><option value="">System default speaker</option></select><label for="rtrnAudioInput">Recording microphone</label><select id="rtrnAudioInput"><option value="">System default microphone</option></select><div class="rtrn-action-grid"><button class="btn" id="rtrnAudioRefresh" type="button">Refresh devices</button><button class="btn" id="rtrnAudioChooseOutput" type="button" hidden>Choose speaker</button><button class="btn" id="rtrnAudioSpeakerTest" type="button">Test speaker</button><button class="btn" id="rtrnAudioMicTest" type="button">Test microphone</button><button class="btn" id="rtrnAudioMicStop" type="button" disabled>Stop mic test</button></div><label for="rtrnAudioMeter">Microphone test level</label><meter id="rtrnAudioMeter" min="0" max="100" value="0" style="width:100%"></meter><p class="mini" id="rtrnAudioStatus" role="status">System audio output is used until you select another supported device. Microphone test is local and not recorded.</p></details><div class="stage-row"><div class="scene-status" id="sceneStatus">Selected: <strong>Recognition News Desk</strong></div><div class="control-quick"><button class="btn" id="prompterButton">📝 Show Script / Plan</button></div><div aria-label="Show and recording controls" class="rtrn-quickbar">
 <button class="btn" id="rtrnSoloQuick" type="button">Solo</button>
-<button class="btn" id="rtrnDuoQuick" type="button">Guest seats</button><a class="btn rtrn-guest-link" id="rtrnInviteQuick" href="https://rtrn-guest-call-test.larrina.chatgpt.site/studio" target="_blank" rel="noopener noreferrer" aria-label="Invite guest (opens Guest Call Studio in a new tab)">📨 Invite guest</a>
+<button class="btn" id="rtrnDuoQuick" type="button">Guest seats</button><button class="btn" id="rtrnInviteQuick" type="button" aria-controls="rtrnLiveGuestTools" aria-expanded="false">📨 Invite guest</button>
 
 <button class="btn" id="rtrnPodcastQuick" type="button">Podcast set</button>
 <button class="btn" id="rtrnLiveQuick" type="button">Live set</button>
@@ -703,6 +704,14 @@ body.output-mode .rtrn-audio-mix{display:none!important}
 <button class="btn" id="rtrnBleepQuick" type="button">🔇 Bleep words</button>
 <span aria-live="polite" id="rtrnQuickStatus" role="status">Ready to record.</span>
 </div>
+<section id="rtrnLiveGuestTools" class="rtrn-v6-inline" aria-label="Live guest invitation" hidden>
+<strong>Invite one phone guest to this scene</strong>
+<p class="mini">Create a room, then copy the invite and send it privately. Your guest opens it in their browser and allows their camera and mic. Keep this tab open.</p>
+<div class="rtrn-action-grid"><button id="rtrnLiveGuestCreate" class="btn btn-green" type="button">Create guest room</button><button id="rtrnLiveGuestEnd" class="btn btn-danger" type="button" disabled>End guest call</button></div>
+<label for="rtrnLiveGuestLink">Guest invitation link</label><input id="rtrnLiveGuestLink" readonly placeholder="Create a room first">
+<div class="rtrn-action-grid"><button id="rtrnLiveGuestCopy" class="btn" type="button" disabled>Copy invitation</button><a id="rtrnLiveGuestMessenger" class="btn rtrn-guest-link" href="https://www.facebook.com/messages/" target="_blank" rel="noopener noreferrer" hidden>Open Facebook Messenger</a><button id="rtrnLiveGuestListen" class="btn" type="button" hidden>Tap to hear guest</button></div>
+<p id="rtrnLiveGuestStatus" class="mini" role="status" aria-live="polite">No guest room yet.</p>
+</section>
 <div id="rtrnMovieControls" hidden>
   <label for="rtrnMovieLayout">Movie screen layout</label>
   <select id="rtrnMovieLayout">
@@ -1000,10 +1009,7 @@ body.output-mode #rtrnMovieControls{display:none!important}
 <div id="rtrnCustomSeatTools" hidden><label for="rtrnCustomSeatCount">How many seats are in this custom scene?</label><select id="rtrnCustomSeatCount"><option value="1">1 · Host</option><option value="2">2 · Host + 1 guest</option><option value="3">3 · Host + 2 guests</option><option value="4">4 · Host + 3 guests</option><option value="5">5 · Host + 4 guests</option></select><p class="mini">Saved separately for each uploaded background. Adjust the positions to match the chairs.</p></div><label for="rtrnLayout">Who is on camera?</label>
 <select id="rtrnLayout"><option value="solo">Solo: Larrina</option><option value="together">Together: one camera shows both of you</option><option value="duo">Guest mode: one video box per seat</option></select>
 <p class="mini">On one phone, Together is the simplest live interview. Two sources uses a second camera if the browser supports it, or a video file.</p>
-<div class="rtrn-v6-inline"><strong>📨 Invite a phone guest</strong>
-<p class="mini">Open Guest Call Studio on the host computer. In that tab select <b>Invite guest → Create guest room → Copy invitation</b>. Text or message the copied invitation to your guest. On their phone, they open the link, tap <b>Join guest room</b>, and allow camera and microphone.</p>
-<p class="mini">Keep the host tab open. Record the call in Guest Call Studio; remote video does not feed into this separate scene studio. If the webcam is busy, stop it in this tab first.</p>
-<a class="btn btn-green rtrn-guest-link" id="rtrnOpenGuestTest" href="https://rtrn-guest-call-test.larrina.chatgpt.site/studio" target="_blank" rel="noopener noreferrer">Open Guest Call Studio</a></div><div id="rtrnSecondTools">
+<div class="rtrn-v6-inline"><strong>📨 Invite a phone guest in this scene</strong><p class="mini">Use <b>Invite guest</b> under the stage. Your scene stays open while you share the invitation.</p><button class="btn" id="rtrnOpenGuestTest" type="button">Show guest invitation</button></div><div id="rtrnSecondTools">
 <label for="rtrnSecondSource">Mikey's video source</label>
 <select id="rtrnSecondSource"><option value="">Select a second camera</option></select>
 <div class="rtrn-action-grid"><button class="btn btn-green" id="rtrnStartSecond" type="button">Start second camera</button><button class="btn" id="rtrnStopSecond" type="button">Stop second camera</button></div>
@@ -3597,6 +3603,30 @@ refresh();
   const portraitPairs=[['rtrnHostPortrait','rtrnHostPortraitFile'],['rtrnSecondPortrait','rtrnSecondPortraitFile']];
   for(const [pic,file] of portraitPairs)$(file).addEventListener('change',e=>{const f=e.target.files?.[0];if(!f||!f.type.startsWith('image/'))return;const reader=new FileReader();reader.onload=()=>{$(pic).src=reader.result;paintHostLayers()};reader.readAsDataURL(f)});
   $('rtrnClearPrimaryPortraits').addEventListener('click',()=>{for(const [pic,file] of portraitPairs){$(pic).removeAttribute('src');$(file).value=''}paintHostLayers()});
+  const remoteBox=$('rtrnRemoteGuestBox'),remoteVideo=$('rtrnRemoteGuestVideo'),remoteAudio=$('rtrnRemoteGuestAudio');
+  let remoteGuest=null,remoteVoiceSource=null;
+  function paintRemoteGuest(nativeSeat){
+    remoteBox.hidden=!remoteGuest;
+    secondBox.style.visibility=remoteGuest&&nativeSeat?'hidden':'';
+    if(!remoteGuest)return;
+    if(nativeSeat){
+      for(const key of ['left','top','width','height'])remoteBox.style[key]=secondBox.style[key];
+      return;
+    }
+    // One-camera, Solo and Photo-only layouts keep their look. A small
+    // corner guest box doesn't alter the current scene or saved positions.
+    const stageRect=stage.getBoundingClientRect();
+    const seats=[firstBox,...stage.querySelectorAll('#framePortraits .frame-portrait')].filter(el=>!el.hidden&&el.getClientRects().length);
+    const candidates=[[79,18],[3,18],[79,49],[3,49]];
+    const overlap=([left,top])=>seats.reduce((total,node)=>{
+      const r=node.getBoundingClientRect();
+      const l=(r.left-stageRect.left)/stageRect.width*100,t=(r.top-stageRect.top)/stageRect.height*100;
+      const w=r.width/stageRect.width*100,h=r.height/stageRect.height*100;
+      return total+Math.max(0,Math.min(left+18,l+w)-Math.max(left,l))*Math.max(0,Math.min(top+24,t+h)-Math.max(top,t));
+    },0);
+    const [left,top]=candidates.reduce((best,v)=>overlap(v)<overlap(best)?v:best);
+    Object.assign(remoteBox.style,{left:left+'%',top:top+'%',width:'18%',height:'24%'});
+  }
   function paintHostLayers() {
     const original=isOriginal(),cutout=state.cameraMode==='cutout'; const seat=sceneSeatConf(),layout=activeLayout();
     stage.classList.toggle('rtrn-cozy',/^cozy-/.test(state.scene));
@@ -3672,6 +3702,7 @@ refresh();
     secondBox.classList.toggle('rtrn-seat-awaiting',showSecond&&!sourceReady());
     $('rtrnHostSeatStandby').hidden=!original||!!stream||photoOnly();
     $('rtrnSecondSeatStandby').hidden=!showSecond||!!sourceReady();
+    paintRemoteGuest(showSecond);
     stage.classList.toggle('rtrn-portrait-seats',portraitScene());
     $('rtrnPrimaryPortraitTools').hidden=!portraitScene();
     $('rtrnHostPortrait').hidden=!portraitScene()||!!stream||!$('rtrnHostPortrait').getAttribute('src');
@@ -3945,7 +3976,7 @@ refresh();
     if(!photoOnly())drawHost(firstBox,$('cameraVideo'),$('cameraCanvas'),true);
     // Record the guest ONLY when the guest box is actually visible on Stage.
     // Solo and Together must never record a hidden second camera feed.
-    if(isOriginal() && !secondBox.hidden && activeLayout()==='duo')
+    if(isOriginal() && !remoteGuest && !secondBox.hidden && activeLayout()==='duo')
       drawHost(secondBox,secondVideo,secondCanvas,!!secondStream);
     // A second pass of the untouched original photograph puts the real desk in front of the hosts.
     if(isOriginal()&&bg&&!isCozy()&&!isCustom()&&!isDance()){
@@ -3972,6 +4003,11 @@ refresh();
         else title('GUEST VIDEO',b.x+4,b.y+b.h/2,18,'#ffffff',750,b.w-8);
         ctx.strokeStyle='#e9c583';ctx.lineWidth=portraitScene()?8:3;ctx.strokeRect(b.x,b.y,b.w,b.h);if(portraitScene()){ctx.strokeStyle='#765025';ctx.lineWidth=2;ctx.strokeRect(b.x+6,b.y+6,b.w-12,b.h-12);}
       }
+    }
+    if(remoteGuest&&!remoteBox.hidden&&remoteVideo.readyState>=2){
+      const b=relativeBox(remoteBox);
+      drawCover(remoteVideo,b.x,b.y,b.w,b.h);
+      ctx.strokeStyle='#e9c583';ctx.lineWidth=3;ctx.strokeRect(b.x,b.y,b.w,b.h);
     }
     if(state.mark){
       const compactLoft=state.scene==='rainy-record-loft';
@@ -4021,6 +4057,7 @@ refresh();
     mix.voice=level(mix.voice,100);mix.music=level(mix.music,50);
     $('rtrnVoiceLevel').textContent=mix.voice+'%';$('rtrnMusicLevel').textContent=mix.music+'%';
     setGain(voiceBus,mix.voice/100);setGain(musicBus,mix.music/100);
+    remoteAudio.volume=mix.voice/100;
     // HTML volume is only the fallback before the Web Audio music bus is wired.
     if(!wired.has($('musicPlayer')))try{$('musicPlayer').volume=mix.music/100}catch(_){}
   }
@@ -4069,6 +4106,25 @@ refresh();
     voiceBus.connect(voiceMeter);voiceMeter.connect(destination);musicBus.connect(destination);musicBus.connect(audioCtx.destination);applyMix();
   }
   const micConstraints=()=>({echoCancellation:true,noiseSuppression:true,...(selectedMic?{deviceId:{exact:selectedMic}}:{})});
+  function wireRemoteVoice(){
+    remoteVoiceSource?.disconnect();remoteVoiceSource=null;
+    if(!audioCtx||!voiceGain||!remoteGuest?.getAudioTracks().length)return;
+    remoteVoiceSource=audioCtx.createMediaStreamSource(remoteGuest);
+    remoteVoiceSource.connect(voiceGain);
+  }
+  window.RTRNLiveGuestBridge={
+    async getCamera(){if(!stream)await toggleCamera();return stream;},
+    getMic(){return navigator.mediaDevices.getUserMedia({audio:micConstraints(),video:false});},
+    attach(media){
+      remoteGuest=media;
+      if(remoteVideo.srcObject!==media)remoteVideo.srcObject=media;
+      if(remoteAudio.srcObject!==media)remoteAudio.srcObject=media;
+      remoteVideo.play().catch(()=>{});wireRemoteVoice();paintHostLayers();
+      return this.listen();
+    },
+    listen(){return remoteAudio.play();},
+    detach(){remoteGuest=null;remoteVideo.srcObject=null;remoteAudio.srcObject=null;wireRemoteVoice();paintHostLayers();}
+  };
   async function refreshAudio(){
     if(!navigator.mediaDevices?.enumerateDevices){audioNotice('Device discovery is unavailable. Use system Bluetooth and sound settings.');return;}
     try{
@@ -4166,7 +4222,7 @@ refresh();
       await audioCtx.resume();
       if(micStream){
         micSource=audioCtx.createMediaStreamSource(micStream);
-        voiceGain=audioCtx.createGain();voiceGain.gain.value=1;micSource.connect(voiceGain);voiceGain.connect(voiceBus);
+        voiceGain=audioCtx.createGain();voiceGain.gain.value=1;micSource.connect(voiceGain);voiceGain.connect(voiceBus);wireRemoteVoice();
         applyMix();
       }
       connectAudio($('musicPlayer'));
@@ -4190,7 +4246,7 @@ refresh();
        try{
         cancelAnimationFrame(raf);videoStream.getTracks().forEach(t=>t.stop());
         micStream?.getTracks().forEach(t=>t.stop());micStream=null;
-        micSource?.disconnect();voiceGain?.disconnect();micSource=null;voiceGain=null;
+        micSource?.disconnect();voiceGain?.disconnect();micSource=null;voiceGain=null;wireRemoteVoice();
         recordStream?.getTracks().forEach(t=>t.stop());recordStream=null;
         if(!chunks.length){recordButtons('idle');status('No video was captured. Please try a short test.');return}
         const type=recorder.mimeType||mime;
@@ -4230,7 +4286,7 @@ refresh();
       raf=requestAnimationFrame(keepDrawing);
     }catch(err){
       micStream?.getTracks().forEach(t=>t.stop());micStream=null;
-      micSource?.disconnect();voiceGain?.disconnect();micSource=null;voiceGain=null;
+      micSource?.disconnect();voiceGain?.disconnect();micSource=null;voiceGain=null;wireRemoteVoice();
       recordStream?.getTracks().forEach(t=>t.stop());recordStream=null;
       recordButtons('idle');
       status('Could not start the show recording: '+(err.message||'Allow microphone access and try again.'));
@@ -4820,4 +4876,5 @@ $('rtrnExportEdited').addEventListener('click',async()=>{
 $('rtrnCancelEdit').addEventListener('click',()=>abortExport?.());
 refresh().catch(err=>message('Local saved-show storage is unavailable: '+err.message));
 })();
-</script></body></html>
+</script><script src="rtrn-live-guest.js"></script>
+</body></html>
