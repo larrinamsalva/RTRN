@@ -491,6 +491,7 @@ body.output-mode .street-actor{font-size:4vw}body.output-mode .news-flash strong
  .rtrn-cozy-seat{font-size:11px}
 }
 .rtrn-v6-inline{background:#211a36;border:1px solid #6b538c;border-radius:12px;padding:12px;margin:12px 0;display:grid;gap:7px}
+.rtrn-guest-link{display:inline-flex;align-items:center;justify-content:center;text-align:center;text-decoration:none}
 .rtrn-v6-inline strong{color:#e8d5ff}.rtrn-v6-inline p{margin:4px 0;line-height:1.45}.rtrn-v6-inline .btn{min-height:39px}
 .rtrn-v6-inline input[type=file]{max-width:100%}
 .rtrn-cozy-seat{position:absolute;z-index:7;border:3px solid #ddbf81;background:#231735dd;border-radius:15px;display:flex;align-items:center;justify-content:center;overflow:hidden;color:#fff;text-shadow:0 2px 5px #000;font-size:clamp(13px,2vw,26px);pointer-events:none;box-shadow:0 8px 14px #0005}
@@ -694,7 +695,7 @@ body.output-mode .rtrn-audio-mix{display:none!important}
 <div class="rtrn-cozy-seat" hidden="" id="rtrnSeatPlaceholder3"><video autoplay playsinline muted hidden id="rtrnSeatVideo3"></video><img alt="Guest 2 photo" hidden="" id="rtrnSeatPhoto3"/><span>🎥<small>GUEST 2 VIDEO</small></span></div><div class="rtrn-cozy-seat" hidden="" id="rtrnSeatPlaceholder4"><video autoplay playsinline muted hidden id="rtrnSeatVideo4"></video><img alt="Guest 3 photo" hidden="" id="rtrnSeatPhoto4"/><span>🎥<small>GUEST 3 VIDEO</small></span></div><div class="rtrn-cozy-seat" hidden id="rtrnSeatPlaceholder5"><video autoplay playsinline muted hidden id="rtrnSeatVideo5"></video><img alt="Guest 4 photo" hidden id="rtrnSeatPhoto5"/><span>🎥<small>GUEST 4 VIDEO</small></span></div><div aria-hidden="true" class="rtrn-original-desk" id="rtrnOriginalDesk"></div>
 <div class="stage-foot"><div class="lowerthird" id="lowerThird"><div class="eyebrow" id="segmentLabel">ROADS TO RECOGNITION · LIVE</div><div class="headline" id="headlinePreview">Real people. Real stories. Real impact.</div></div><div class="ticker" id="tickerBox"><span id="tickerText">KINDNESS • COMPASSION • COURAGE • COMMUNITY • EVERYDAY HEROES ✨</span></div></div></div></div><div class="rtrn-record-top" aria-label="Recording and camera controls"><button class="btn btn-primary" id="rtrnRecordQuick" type="button">● Start recording</button><button class="btn btn-green" id="rtrnCameraQuick" type="button">📷 Start camera</button><button class="btn btn-danger" id="rtrnStopRecordQuick" type="button" disabled>■ Stop &amp; save recording</button><button class="btn btn-danger" id="rtrnCameraStopQuick" type="button" disabled>■ Stop camera</button></div><p class="rtrn-save-feedback" id="rtrnSaveFeedback" role="status" aria-live="polite">Ready. Record a short test show first.</p><div class="rtrn-save-actions" id="rtrnSaveActions" hidden><a id="rtrnDownloadQuick" class="btn btn-green" hidden>⬇ Download finished show</a><button id="rtrnOpenSavedQuick" class="btn" type="button" hidden>📼 Open Saved Recordings</button></div><label class="rtrn-show-title" for="rtrnShowTitle">Show title (optional)<input id="rtrnShowTitle" maxlength="80" type="text" placeholder="Example: Corina Interview" autocomplete="off"/></label><div class="rtrn-audio-mix" aria-label="Audio mixer"><div class="rtrn-mix-channel" role="group" aria-label="Voice volume"><span class="rtrn-mix-label" aria-hidden="true">🎙️ Voice</span><div class="rtrn-volume-step"><button class="btn" type="button" id="rtrnVoiceMinus" aria-label="Decrease voice volume">−</button><output id="rtrnVoiceLevel">100%</output><button class="btn" type="button" id="rtrnVoicePlus" aria-label="Increase voice volume">+</button></div></div><div class="rtrn-mix-channel" role="group" aria-label="Music volume"><span class="rtrn-mix-label" aria-hidden="true">♫ Music</span><div class="rtrn-volume-step"><button class="btn" type="button" id="rtrnMusicMinus" aria-label="Decrease music volume">−</button><output id="rtrnMusicLevel">50%</output><button class="btn" type="button" id="rtrnMusicPlus" aria-label="Increase music volume">+</button></div></div></div><details id="rtrnAudioSetup" class="rtrn-audio-setup"><summary>🔊 Audio &amp; Bluetooth Setup</summary><p class="mini">Pair your speaker, headphones or headset in Android or Windows Bluetooth settings first. Return here and refresh devices. If speaker selection is unavailable, use your device's system audio output.</p><label for="rtrnAudioOutput">Speaker / headphones</label><select id="rtrnAudioOutput"><option value="">System default speaker</option></select><label for="rtrnAudioInput">Recording microphone</label><select id="rtrnAudioInput"><option value="">System default microphone</option></select><div class="rtrn-action-grid"><button class="btn" id="rtrnAudioRefresh" type="button">Refresh devices</button><button class="btn" id="rtrnAudioChooseOutput" type="button" hidden>Choose speaker</button><button class="btn" id="rtrnAudioSpeakerTest" type="button">Test speaker</button><button class="btn" id="rtrnAudioMicTest" type="button">Test microphone</button><button class="btn" id="rtrnAudioMicStop" type="button" disabled>Stop mic test</button></div><label for="rtrnAudioMeter">Microphone test level</label><meter id="rtrnAudioMeter" min="0" max="100" value="0" style="width:100%"></meter><p class="mini" id="rtrnAudioStatus" role="status">System audio output is used until you select another supported device. Microphone test is local and not recorded.</p></details><div class="stage-row"><div class="scene-status" id="sceneStatus">Selected: <strong>Recognition News Desk</strong></div><div class="control-quick"><button class="btn" id="prompterButton">📝 Show Script / Plan</button></div><div aria-label="Show and recording controls" class="rtrn-quickbar">
 <button class="btn" id="rtrnSoloQuick" type="button">Solo</button>
-<button class="btn" id="rtrnDuoQuick" type="button">Guest seats</button><button class="btn" id="rtrnInviteQuick" type="button">📨 Invite guest</button>
+<button class="btn" id="rtrnDuoQuick" type="button">Guest seats</button><a class="btn rtrn-guest-link" id="rtrnInviteQuick" href="https://rtrn-guest-call-test.larrina.chatgpt.site/studio" target="_blank" rel="noopener noreferrer" aria-label="Invite guest (opens Guest Call Studio in a new tab)">📨 Invite guest</a>
 
 <button class="btn" id="rtrnPodcastQuick" type="button">Podcast set</button>
 <button class="btn" id="rtrnLiveQuick" type="button">Live set</button>
@@ -999,7 +1000,10 @@ body.output-mode #rtrnMovieControls{display:none!important}
 <div id="rtrnCustomSeatTools" hidden><label for="rtrnCustomSeatCount">How many seats are in this custom scene?</label><select id="rtrnCustomSeatCount"><option value="1">1 · Host</option><option value="2">2 · Host + 1 guest</option><option value="3">3 · Host + 2 guests</option><option value="4">4 · Host + 3 guests</option><option value="5">5 · Host + 4 guests</option></select><p class="mini">Saved separately for each uploaded background. Adjust the positions to match the chairs.</p></div><label for="rtrnLayout">Who is on camera?</label>
 <select id="rtrnLayout"><option value="solo">Solo: Larrina</option><option value="together">Together: one camera shows both of you</option><option value="duo">Guest mode: one video box per seat</option></select>
 <p class="mini">On one phone, Together is the simplest live interview. Two sources uses a second camera if the browser supports it, or a video file.</p>
-<div class="rtrn-v6-inline"><strong>📨 Messenger guest invitations · hosted room</strong><p class="mini">Use the existing hosted guest-call test in another tab for two-phone calling. This locally opened studio cannot automatically import that remote video into its recording without the hosted connection.</p><div class="rtrn-action-grid"><button class="btn btn-green" id="rtrnOpenGuestTest" type="button">Open hosted guest room</button><button class="btn" id="rtrnCopyGuestTest" type="button">Copy guest-call link</button></div><p class="mini" id="rtrnGuestLinkStatus" role="status">Separate guest-call test, not embedded in this offline file.</p></div><div id="rtrnSecondTools">
+<div class="rtrn-v6-inline"><strong>📨 Invite a phone guest</strong>
+<p class="mini">Open Guest Call Studio on the host computer. In that tab select <b>Invite guest → Create guest room → Copy invitation</b>. Text or message the copied invitation to your guest. On their phone, they open the link, tap <b>Join guest room</b>, and allow camera and microphone.</p>
+<p class="mini">Keep the host tab open. Record the call in Guest Call Studio; remote video does not feed into this separate scene studio. If the webcam is busy, stop it in this tab first.</p>
+<a class="btn btn-green rtrn-guest-link" id="rtrnOpenGuestTest" href="https://rtrn-guest-call-test.larrina.chatgpt.site/studio" target="_blank" rel="noopener noreferrer">Open Guest Call Studio</a></div><div id="rtrnSecondTools">
 <label for="rtrnSecondSource">Mikey's video source</label>
 <select id="rtrnSecondSource"><option value="">Select a second camera</option></select>
 <div class="rtrn-action-grid"><button class="btn btn-green" id="rtrnStartSecond" type="button">Start second camera</button><button class="btn" id="rtrnStopSecond" type="button">Stop second camera</button></div>
@@ -4289,7 +4293,6 @@ refresh();
 (()=>{
  'use strict';
  const $=id=>document.getElementById(id);
- const guestTestUrl='https://rtrn-guest-call-test.larrina.chatgpt.site/studio';
  const notice=(id,message)=>{const t=$(id);if(t)t.textContent=message};
  $('rtrnPhoneLink')?.addEventListener('click',()=>{window.location.href='ms-phone-link:';notice('rtrnPhoneStatus','If Phone Link did not open, search for Phone Link in the Windows Start menu. Return here and refresh the camera list.');});
  $('rtrnMobileSettings')?.addEventListener('click',()=>{window.location.href='ms-settings:mobile-devices';notice('rtrnPhoneStatus','Check Windows mobile device settings, then return here and refresh.');});
@@ -4304,8 +4307,6 @@ refresh();
   }catch(e){notice('rtrnPhoneStatus','Camera list unavailable: '+(e.message||'Permission denied'))}
  }
  $('rtrnRefreshCameras')?.addEventListener('click',refreshCameras);
- $('rtrnOpenGuestTest')?.addEventListener('click',()=>window.open(guestTestUrl,'_blank','noopener,noreferrer'));
- $('rtrnCopyGuestTest')?.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(guestTestUrl);notice('rtrnGuestLinkStatus','Copied guest-call test link. Paste it into Messenger.')}catch(e){notice('rtrnGuestLinkStatus','Copy this guest-call test URL: '+guestTestUrl)}});
  const scene=$('sceneStatus'),stage=$('stage');
  const seats=[3,4,5].map((n,i)=>({n,wrap:$('rtrnSeatPlaceholder'+n),img:$('rtrnSeatPhoto'+n),video:$('rtrnSeatVideo'+n),file:$('rtrnSeatFile'+n),select:$('rtrnSeatCamera'+n),clip:$('rtrnSeatClip'+n),stream:null,url:'',generation:0,css:{left:i?'77%':'55%',top:'32%',width:'17%',height:'32%'}}));
  const active=item=>window.RTRNSeatCount()>=item.n&&$('rtrnLayout').value==='duo';
@@ -4662,12 +4663,6 @@ refresh();
 (() => {
 'use strict';
 const $=id=>document.getElementById(id);
-const room='https://rtrn-guest-call-test.larrina.chatgpt.site/studio';
-$('rtrnInviteQuick').addEventListener('click',()=>{
- $('rtrnBroadcastTab').click();
- $('rtrnGuestLinkStatus').textContent='Guest calls use the hosted room. Open it to create or share a room code; the offline studio cannot import the remote camera automatically.';
- $('rtrnOpenGuestTest').scrollIntoView({behavior:'smooth',block:'center'});
-});
 $('rtrnStopMusicQuick').addEventListener('click',()=>{
  window.RTRNStopMusic?.();
 });

@@ -72,6 +72,22 @@ async function checkQuickControls(p){
   }
 }
 try {
+
+async function checkGuestHandoff(page, context, mobile=false) {
+  const destination='https://rtrn-guest-call-test.larrina.chatgpt.site/studio';
+  const source=page.url(),link=page.getByRole('link',{name:/Invite guest.*Guest Call Studio/});
+  const handler=route=>route.fulfill({contentType:'text/html',body:'<title>Guest Call Studio test destination</title>'});
+  await context.route(destination,handler);
+  try {
+    const [host]=await Promise.all([page.waitForEvent('popup'),mobile?link.tap():link.click()]);
+    try {
+      await host.waitForURL(destination);
+      assert.equal(await host.title(),'Guest Call Studio test destination');
+      assert.equal(page.url(),source,'The current scene studio must stay open');
+      assert.equal(await host.evaluate(()=>window.opener),null);
+    } finally { await host.close(); }
+  } finally { await context.unroute(destination,handler); }
+}
   const mobile = await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce',acceptDownloads:true});
   const page = await mobile.newPage();
   let recordingDownloads=0;
@@ -79,6 +95,7 @@ try {
   const errors = [];
   page.on('pageerror',e=>errors.push(e.message));
   await page.goto(url);
+  await checkGuestHandoff(page,mobile,true);
   await page.locator('#rtrnRecordQuick').waitFor({state:'visible'});
   for(const [width,height] of [[320,640],[360,780],[390,844],[412,915],[844,390]]){
     await page.setViewportSize({width,height});
@@ -549,6 +566,7 @@ try {
   const desktopErrors=[];
   desktop.on('pageerror',error=>desktopErrors.push(error.message));
   await desktop.goto(url);
+  await checkGuestHandoff(desktop,desktopContext);
   console.log('Desktop start:',await desktop.url(),await desktop.title(),
     'broadcast tab count:',await desktop.locator('#rtrnBroadcastTab').count(),
     'page errors:',desktopErrors);

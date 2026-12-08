@@ -13,7 +13,7 @@ The **Control Room · 12 sections** guide below the preview opens the real setup
 - The public studio from the latest merged `main` branch is [RTRN Studio](https://larrinamsalva.github.io/RTRN/). A pull request is not reflected on that address until it is merged and GitHub Pages finishes publishing.
 - [RTRN Show Workspace](https://rtrn-show-workspace.larrina.chatgpt.site) is the separate place for planning and testing notes; the studio has an **Open Show Workspace** link. No show media is transferred automatically.
 - The automated static audit checks scripts, control IDs, scene artwork and local links. The browser smoke test covers mobile layout, recording, editing, media playback and desktop workflows. Real Android and Windows cameras, Bluetooth routing, recording sound and downloads still need device testing.
-- The existing hosted guest-call test is separate; remote guest video is not automatically integrated into this studio's recording.
+- **Invite guest** opens Guest Call Studio in a new tab. On the host computer, choose **Invite guest → Create guest room → Copy invitation**, then text or message the resulting room link to the phone. The guest opens the link, taps **Join guest room**, and allows camera and microphone. Record the call in Guest Call Studio. Remote video does not automatically feed into this separate scene studio.
 - The studio is not itself a public livestreaming service.
 
 ## Privacy and storage
