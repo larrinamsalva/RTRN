@@ -36,7 +36,9 @@ const danceAssets = [
 ];
 const vintageAssets=new Map();
 for(const filename of ['drive-in-movie.jpg','times-square.jpg','freeway-billboard.jpg', 'freeway-message-board.jpg','movie-theater.jpg','vintage_tea_room.jpg','vintage_good_old_days.jpg','creekside-conversation.jpg','mothership-sidewalk.jpg','spaceship-cockpit.jpg','castle-after-dark.jpg','secret-library.jpg','rose-courtyard.jpg','recognition-comedy-stage.jpg','green-room-lounge.jpg','gothic-fireside.jpg','mount-shasta-lemurian-cave.jpg','lemurian-crystal-city.jpg','friday-night-sports-booth.jpg','midnight-crystal-lounge.jpg','rainy-record-loft.jpg','snowy-cabin-porch.jpg','thunderstorm-diner.jpg','northern-lights-campfire.jpg','summer-fishing-lake.jpg','offroad-ridge-jump.jpg','limo-after-dark.jpg','white-horses-buggy.jpg','super-beetle-parade.jpg','clown-car-fire-ring.jpg','rubber-duck-car-wash.jpg','sidecar-sunday.jpg','helicopter-lake-tour.jpg','submarine-reef-dive.jpg','abandoned-house.jpg','grocery-checkout.jpg','turn-four-speedway.jpg','bark-speedway.jpg','petty-court.jpg','the-returns-desk.jpg','worst-job-interview.jpg','hot-dog-limo.jpg','pizza-arcade-ball-pit.jpg','retro-burger-counter.jpg','midnight-drive-thru.jpg','novas-fry-truck.jpg','twilight-taco-stand.jpg','retro-ice-cream-parlor.jpg','sidewalk-hot-dog-stand.jpg','high-noon-saloon.jpg',...danceAssets.map(([,filename])=>filename)])vintageAssets.set('/'+filename,await readFile(new URL('../'+filename,import.meta.url)));
+const guestScript = await readFile(new URL('../rtrn-live-guest.js', import.meta.url));
 const server = createServer((req,res) => {
+  if(new URL(req.url,'http://localhost').pathname==='/rtrn-live-guest.js'){res.writeHead(200,{'Content-Type':'text/javascript; charset=utf-8'});res.end(guestScript);return}
   if(vintageAssets.has(req.url)){res.writeHead(200,{'Content-Type':req.url.endsWith('.png')?'image/png':'image/jpeg'});res.end(vintageAssets.get(req.url));return}
   if(newAssets.has(req.url)){res.writeHead(200,{'Content-Type':'image/png'});res.end(newAssets.get(req.url));return}
   if(req.url==='/'+beachAssetName){res.writeHead(200,{'Content-Type':'image/png'});res.end(beachAsset);return}
@@ -73,21 +75,6 @@ async function checkQuickControls(p){
 }
 try {
 
-async function checkGuestHandoff(page, context, mobile=false) {
-  const destination='https://rtrn-guest-call-test.larrina.chatgpt.site/studio';
-  const source=page.url(),link=page.getByRole('link',{name:/Invite guest.*Guest Call Studio/});
-  const handler=route=>route.fulfill({contentType:'text/html',body:'<title>Guest Call Studio test destination</title>'});
-  await context.route(destination,handler);
-  try {
-    const [host]=await Promise.all([page.waitForEvent('popup'),mobile?link.tap():link.click()]);
-    try {
-      await host.waitForURL(destination);
-      assert.equal(await host.title(),'Guest Call Studio test destination');
-      assert.equal(page.url(),source,'The current scene studio must stay open');
-      assert.equal(await host.evaluate(()=>window.opener),null);
-    } finally { await host.close(); }
-  } finally { await context.unroute(destination,handler); }
-}
   const mobile = await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce',acceptDownloads:true});
   const page = await mobile.newPage();
   let recordingDownloads=0;
@@ -95,7 +82,6 @@ async function checkGuestHandoff(page, context, mobile=false) {
   const errors = [];
   page.on('pageerror',e=>errors.push(e.message));
   await page.goto(url);
-  await checkGuestHandoff(page,mobile,true);
   await page.locator('#rtrnRecordQuick').waitFor({state:'visible'});
   for(const [width,height] of [[320,640],[360,780],[390,844],[412,915],[844,390]]){
     await page.setViewportSize({width,height});
@@ -566,7 +552,6 @@ async function checkGuestHandoff(page, context, mobile=false) {
   const desktopErrors=[];
   desktop.on('pageerror',error=>desktopErrors.push(error.message));
   await desktop.goto(url);
-  await checkGuestHandoff(desktop,desktopContext);
   console.log('Desktop start:',await desktop.url(),await desktop.title(),
     'broadcast tab count:',await desktop.locator('#rtrnBroadcastTab').count(),
     'page errors:',desktopErrors);
@@ -1333,3 +1318,5 @@ await import("./midnight-lounge.mjs");
 await import("./movie-theater.mjs");
 
 await import("./outdoor-screens.mjs");
+
+await import("./rtrn-live-guest.mjs");
