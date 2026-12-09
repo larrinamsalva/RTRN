@@ -1,0 +1,20 @@
+RTRN Studio audience and comedy cue audio
+
+These clips are bundled with the studio for offline playback. They were trimmed,
+faded, volume adjusted, and converted to MP3 for the cue buttons.
+
+Laugh — Laughter, ezwa (public domain)
+https://commons.wikimedia.org/wiki/File:Laughter.ogg
+
+Aww — Voice_Crowd_Small_Expression_Awww_Stereo, Nox_Sound (CC0)
+https://freesound.org/people/Nox_Sound/sounds/752706/
+
+Applause — Applause i, thore (public domain)
+https://commons.wikimedia.org/wiki/File:Applause_i.ogg
+
+Crowd cheer — Medium crowd cheering 02, misjoc (CC0)
+https://freesound.org/people/misjoc/sounds/400586/
+About 500 people cheering at a concert. Bundled from the public high-quality
+preview; gain adjusted, short fades added, and converted to MP3.
+
+The Freesound assets were obtained from the credited public previews.
