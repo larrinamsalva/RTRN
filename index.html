@@ -1032,6 +1032,7 @@ body.output-mode #rtrnMovieControls{display:none!important}
 <details class="control-block rtrn-broadcast-fold rtrn-record-controls" id="rtrnRecordingFold"><summary>08 / Broadcasting and Recording</summary>
 <p>The video includes the selected studio scene, camera video, wall photos, tribute card, titles, microphone, music and available effects. Enter an optional show title below the preview. Tap Record, present your show, then Stop &amp; save. Keep this tab open until the browser confirms the library save, then tap Download once for a backup.</p>
 <div class="switch-line"><span>Record without microphone (silent voices)</span><input id="rtrnSilentRecording" type="checkbox"/></div>
+<label for="rtrnCameraQuality">Camera quality (next camera start)</label><select id="rtrnCameraQuality"><option value="standard">Standard — 480p</option><option value="hd">HD — 720p</option><option value="full">Full HD — 1080p</option></select><p class="mini">Higher quality uses more device resources. Stop and restart cameras to apply. Actual resolution depends on your camera.</p>
 <label for="rtrnRecordingQuality">Recording quality</label><select id="rtrnRecordingQuality"><option value="standard">Standard — smaller files</option><option value="high">High — clearer audio and video</option></select>
 <p class="mini" id="rtrnQualityStatus" role="status">Standard: requested audio 128 kbps, video 2.4 Mbps. Actual quality depends on the browser and source.</p>
 <div class="rtrn-action-grid"><button class="btn btn-primary" id="rtrnRecordStart" type="button">● Start recording</button><button class="btn btn-danger" disabled="" id="rtrnRecordStop" type="button">■ Stop &amp; save video</button><button class="btn" id="rtrnBleepBroadcast" type="button">🔇 Bleep words (0.8 seconds)</button></div>
@@ -1555,6 +1556,17 @@ function launchBirds(broadcast=true,forced=null){
 function showPrompter(){el('telepanel').classList.toggle('hidden')}
 function handleFullscreen(){document.body.classList.toggle('output-mode');if(document.body.classList.contains('output-mode')){document.documentElement.requestFullscreen?.().catch(()=>{})}else if(document.fullscreenElement){document.exitFullscreen?.().catch(()=>{})}}
 var cameraPending=false;
+const cameraQualitySelect=el('rtrnCameraQuality');
+try{const saved=localStorage.getItem('rtrn-camera-quality-v1');if(['standard','hd','full'].includes(saved))cameraQualitySelect.value=saved;}catch(_){}
+cameraQualitySelect.addEventListener('change',()=>{try{localStorage.setItem('rtrn-camera-quality-v1',cameraQualitySelect.value)}catch(_){}});
+async function rtrnOpenCamera(source={}){
+ const profiles={standard:[640,480],hd:[1280,720],full:[1920,1080]};
+ const [width,height]=profiles[cameraQualitySelect.value]||profiles.standard;
+ try{return await navigator.mediaDevices.getUserMedia({video:{...source,width:{ideal:width},height:{ideal:height},frameRate:{ideal:30}},audio:false});}
+ catch(error){if(!['OverconstrainedError','NotReadableError'].includes(error.name)||cameraQualitySelect.value==='standard')throw error;
+ return navigator.mediaDevices.getUserMedia({video:{...source,width:{ideal:640},height:{ideal:480}},audio:false});}
+}
+function rtrnCameraResolution(media){const s=media.getVideoTracks()[0]?.getSettings?.()||{};return s.width&&s.height?' '+s.width+' × '+s.height+'.':'';}
 function syncCameraButtons(){
  const start=el('rtrnCameraQuick'),stop=el('rtrnCameraStopQuick');
  if(start)start.disabled=!!stream||!!cameraPending;
@@ -1567,8 +1579,8 @@ async function toggleCamera(){
  if(!navigator.mediaDevices?.getUserMedia){safeText('cameraStatus','Camera requires a browser with webcam support and a secure context (HTTPS or local file).');return}
  cameraPending=true;syncCameraButtons();
  try{
-  stream=await navigator.mediaDevices.getUserMedia({video:(el('rtrnHostCameraSelect')?.value?{deviceId:{exact:el('rtrnHostCameraSelect').value},width:{ideal:640},height:{ideal:480}}:{width:{ideal:640},height:{ideal:480},facingMode:'user'}),audio:false});
-  el('cameraVideo').srcObject=stream;await el('cameraVideo').play();safeText('cameraStatus','Camera is on locally. Green screen is processed in your browser.');render();camTimer=requestAnimationFrame(drawCamera);
+  stream=await rtrnOpenCamera(el('rtrnHostCameraSelect')?.value?{deviceId:{exact:el('rtrnHostCameraSelect').value}}:{facingMode:'user'});
+  el('cameraVideo').srcObject=stream;await el('cameraVideo').play();safeText('cameraStatus','Camera is on locally. Green screen is processed in your browser.'+rtrnCameraResolution(stream));render();camTimer=requestAnimationFrame(drawCamera);
  }catch(error){stream?.getTracks().forEach(t=>t.stop());stream=null;el('cameraVideo').srcObject=null;safeText('cameraStatus',`Camera unavailable: ${error.message||'Permission denied'}.`);render()}
  finally{cameraPending=false;syncCameraButtons()}
 }
@@ -3909,12 +3921,10 @@ refresh();
     if(!navigator.mediaDevices?.getUserMedia){$('rtrnSecondStatus').textContent='Camera needs a secure browser page (HTTPS).';return}
     manualGuest();await stopSecond();const generation=secondGeneration;
     try{
-      const incoming=await navigator.mediaDevices.getUserMedia({video:{
-        deviceId:$('rtrnSecondSource').value?{exact:$('rtrnSecondSource').value}:undefined,
-        width:{ideal:640},height:{ideal:480}},audio:false});
+      const incoming=await rtrnOpenCamera($('rtrnSecondSource').value?{deviceId:{exact:$('rtrnSecondSource').value}}:{});
       if(generation!==secondGeneration){incoming.getTracks().forEach(t=>t.stop());return}secondStream=incoming;
       secondVideo.autoplay=true;secondVideo.loop=false;secondVideo.muted=true;secondVideo.srcObject=secondStream;await secondVideo.play();if(generation!==secondGeneration)return;
-      $('rtrnSecondStatus').textContent='Mikey’s second camera is live on this device.';
+      $('rtrnSecondStatus').textContent='Mikey’s second camera is live on this device.'+rtrnCameraResolution(secondStream);
       secondLoop=requestAnimationFrame(keySecond);listCameras();paintHostLayers();
     }catch(err){if(generation!==secondGeneration)return;secondStream?.getTracks().forEach(t=>t.stop());secondStream=null;
       $('rtrnSecondStatus').textContent='Second camera unavailable. Choose Together to show both of you with one camera. '+(err.message||'');
@@ -4616,10 +4626,10 @@ refresh();
    if(!item.select.value){seatStatus(item,'Refresh and select a camera first.');return}
    stopSeat(item);const generation=item.generation;
    try{
-     const source=await navigator.mediaDevices.getUserMedia({video:{deviceId:{exact:item.select.value},width:{ideal:640},height:{ideal:480}},audio:false});
+     const source=await rtrnOpenCamera({deviceId:{exact:item.select.value}});
      if(!active(item)||generation!==item.generation){source.getTracks().forEach(t=>t.stop());return}
      item.stream=source;item.video.autoplay=true;item.video.loop=false;item.video.muted=true;item.video.srcObject=source;updateSeat(item);
-     await item.video.play();if(generation===item.generation)seatStatus(item,'Guest camera live.');
+     await item.video.play();if(generation===item.generation)seatStatus(item,'Guest camera live.'+rtrnCameraResolution(source));
    }catch(err){if(generation===item.generation){stopSeat(item);seatStatus(item,'Camera unavailable: '+err.message)}}
  }
  function drawSeats(){
