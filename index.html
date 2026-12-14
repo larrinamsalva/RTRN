@@ -4215,6 +4215,40 @@ refresh();
     voiceCompressor.attack.value=.003;voiceCompressor.release.value=.18;
     voiceBus.connect(voiceMeter);voiceMeter.connect(voiceCompressor);voiceCompressor.connect(standardProgram);musicBus.connect(standardProgram);effectsBus.connect(standardProgram);musicBus.connect(standardMusic);applyMix();
   }
+  // Host microphone only: guest, music and effects retain their existing routes.
+  const voicePanel=document.createElement('details');
+  voicePanel.innerHTML='<summary>Voice Studio</summary><p><label>Voice preset <select id="rtrnVoicePreset"><option value="original">Original</option><option value="warm">Warm voice</option><option value="crisp">Crisp voice</option><option value="deep">Deep broadcast</option></select></label></p><p><label><input type="checkbox" id="rtrnVoiceRumble"> Reduce low-frequency rumble</label></p><p><label>Host microphone level <meter id="rtrnHostMeter" min="0" max="1" value="0"></meter></label></p><small>Original preserves the existing microphone sound. Browser noise suppression and recording protection remain active. Music is independent.</small>';
+  audioSetup.insertAdjacentElement('afterend',voicePanel);
+  const voicePreset=$('rtrnVoicePreset'),voiceRumble=$('rtrnVoiceRumble'),hostMeter=$('rtrnHostMeter');
+  let hostChain=null,hostMeterTimer=0;
+  function applyHostTone(){
+    if(!hostChain)return;
+    const [low,high]=({original:[0,0],warm:[3,-1],crisp:[-1,3],deep:[4,1]})[voicePreset.value]||[0,0];
+    const now=audioCtx.currentTime;
+    hostChain.low.gain.setTargetAtTime(low,now,.03);
+    hostChain.high.gain.setTargetAtTime(high,now,.03);
+    hostChain.dry.gain.setTargetAtTime(voiceRumble.checked?0:1,now,.03);
+    hostChain.wet.gain.setTargetAtTime(voiceRumble.checked?1:0,now,.03);
+  }
+  voicePreset.addEventListener('change',applyHostTone);
+  voiceRumble.addEventListener('change',applyHostTone);
+  function disconnectHostChain(){
+    clearInterval(hostMeterTimer);hostMeter.value=0;
+    if(hostChain)for(const node of Object.values(hostChain))node.disconnect();
+    hostChain=null;
+  }
+  function connectHostMic(source){
+    disconnectHostChain();
+    const filter=audioCtx.createBiquadFilter(),low=audioCtx.createBiquadFilter(),high=audioCtx.createBiquadFilter(),dry=audioCtx.createGain(),wet=audioCtx.createGain(),meter=audioCtx.createAnalyser();
+    filter.type='highpass';filter.frequency.value=80;filter.Q.value=.707;
+    low.type='lowshelf';low.frequency.value=180;
+    high.type='highshelf';high.frequency.value=2800;
+    dry.gain.value=voiceRumble.checked?0:1;wet.gain.value=voiceRumble.checked?1:0;
+    source.connect(dry);source.connect(filter);filter.connect(wet);dry.connect(low);wet.connect(low);low.connect(high);high.connect(meter);meter.connect(voiceGain);
+    hostChain={filter,low,high,dry,wet,meter};applyHostTone();
+    const data=new Float32Array(meter.fftSize);
+    hostMeterTimer=setInterval(()=>{meter.getFloatTimeDomainData(data);hostMeter.value=silentMic.checked?0:Math.min(1,Math.sqrt(data.reduce((sum,x)=>sum+x*x,0)/data.length)*3)},100);
+  }
   const micConstraints=()=>({echoCancellation:true,noiseSuppression:true,...(selectedMic?{deviceId:{exact:selectedMic}}:{})});
   function wireRemoteVoice(){
     remoteVoiceSource?.disconnect();remoteVoiceSource=null;
@@ -4331,7 +4365,7 @@ refresh();
     try{
       const media=await navigator.mediaDevices.getUserMedia({audio:micConstraints(),video:false});
       if(recorder!==activeRecorder||activeRecorder.state!=='recording'||silentMic.checked){media.getTracks().forEach(t=>t.stop());return;}
-      micStream=media;micSource=audioCtx.createMediaStreamSource(media);micSource.connect(voiceGain);syncMicTracks();
+      micStream=media;micSource=audioCtx.createMediaStreamSource(media);connectHostMic(micSource);syncMicTracks();
     }catch(err){if(recorder===activeRecorder&&activeRecorder.state==='recording'){silentMic.checked=true;micError='Mic unavailable: '+(err.message||'Check permission');syncMicTracks();return;}}
     finally{micStarting=false;syncMicControl();}
   }
@@ -4359,7 +4393,7 @@ refresh();
       await audioCtx.resume();
       await prepareHD();
       voiceGain=audioCtx.createGain();voiceGain.gain.value=1;voiceGain.connect(voiceBus);
-      if(micStream){micSource=audioCtx.createMediaStreamSource(micStream);micSource.connect(voiceGain);}
+      if(micStream){micSource=audioCtx.createMediaStreamSource(micStream);connectHostMic(micSource);}
       syncMicTracks();wireRemoteVoice();applyMix();
       connectAudio($('musicPlayer'));
       for(const player of Object.values(soundPlayers))connectAudio(player);
@@ -4382,7 +4416,7 @@ refresh();
        try{
         cancelAnimationFrame(raf);videoStream.getTracks().forEach(t=>t.stop());
         micStream?.getTracks().forEach(t=>t.stop());micStream=null;
-        micSource?.disconnect();voiceGain?.disconnect();micSource=null;voiceGain=null;wireRemoteVoice();
+        micSource?.disconnect();disconnectHostChain();voiceGain?.disconnect();micSource=null;voiceGain=null;wireRemoteVoice();
         recordStream?.getTracks().forEach(t=>t.stop());recordStream=null;
         if(!chunks.length){recordButtons('idle');status('No video was captured. Please try a short test.');return}
         const type=recorder.mimeType||mime;
@@ -4422,7 +4456,7 @@ refresh();
       raf=requestAnimationFrame(keepDrawing);
     }catch(err){
       micStream?.getTracks().forEach(t=>t.stop());micStream=null;
-      micSource?.disconnect();voiceGain?.disconnect();micSource=null;voiceGain=null;wireRemoteVoice();
+      micSource?.disconnect();disconnectHostChain();voiceGain?.disconnect();micSource=null;voiceGain=null;wireRemoteVoice();
       recordStream?.getTracks().forEach(t=>t.stop());recordStream=null;
       recordButtons('idle');
       status('Could not start the show recording: '+(err.message||'Allow microphone access and try again.'));
