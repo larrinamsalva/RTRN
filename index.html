@@ -694,7 +694,7 @@ body.output-mode .rtrn-audio-mix{display:none!important}
 <div class="camera-box" id="cameraBox"><video autoplay="" id="cameraVideo" muted="" playsinline=""></video><canvas id="cameraCanvas"></canvas><img class="rtrn-seat-portrait" id="rtrnHostPortrait" alt="Host portrait" hidden><div class="rtrn-camera-standby" id="rtrnHostSeatStandby"><span>🎥</span><strong>HOST CAMERA</strong><small>Press Start camera</small></div></div>
 <div class="camera-box" hidden="" id="rtrnSecondBox"><video autoplay="" id="rtrnSecondVideo" muted="" playsinline=""></video><canvas id="rtrnSecondCanvas"></canvas><img class="rtrn-seat-portrait" id="rtrnSecondPortrait" alt="Guest portrait" hidden><div class="rtrn-camera-standby" id="rtrnSecondSeatStandby"><span>🎥</span><strong>SECOND PERSON</strong><small>Start second camera or select video</small></div></div>
 <div id="rtrnRemoteGuestBox" aria-label="Live phone guest" hidden><video id="rtrnRemoteGuestVideo" autoplay muted playsinline></video></div><audio id="rtrnRemoteGuestAudio" autoplay></audio><div class="rtrn-cozy-seat" hidden="" id="rtrnSeatPlaceholder3"><video autoplay playsinline muted hidden id="rtrnSeatVideo3"></video><img alt="Guest 2 photo" hidden="" id="rtrnSeatPhoto3"/><span>🎥<small>GUEST 2 VIDEO</small></span></div><div class="rtrn-cozy-seat" hidden="" id="rtrnSeatPlaceholder4"><video autoplay playsinline muted hidden id="rtrnSeatVideo4"></video><img alt="Guest 3 photo" hidden="" id="rtrnSeatPhoto4"/><span>🎥<small>GUEST 3 VIDEO</small></span></div><div class="rtrn-cozy-seat" hidden id="rtrnSeatPlaceholder5"><video autoplay playsinline muted hidden id="rtrnSeatVideo5"></video><img alt="Guest 4 photo" hidden id="rtrnSeatPhoto5"/><span>🎥<small>GUEST 4 VIDEO</small></span></div><div aria-hidden="true" class="rtrn-original-desk" id="rtrnOriginalDesk"></div>
-<div class="stage-foot"><div class="lowerthird" id="lowerThird"><div class="eyebrow" id="segmentLabel">ROADS TO RECOGNITION · LIVE</div><div class="headline" id="headlinePreview">Real people. Real stories. Real impact.</div></div><div class="ticker" id="tickerBox"><span id="tickerText">KINDNESS • COMPASSION • COURAGE • COMMUNITY • EVERYDAY HEROES ✨</span></div></div></div></div><div class="rtrn-record-top" aria-label="Recording and camera controls"><button class="btn btn-primary" id="rtrnRecordQuick" type="button">● Start recording</button><button class="btn btn-green" id="rtrnCameraQuick" type="button">📷 Start camera</button><button class="btn btn-danger" id="rtrnStopRecordQuick" type="button" disabled>■ Stop &amp; save recording</button><button class="btn btn-danger" id="rtrnCameraStopQuick" type="button" disabled>■ Stop camera</button></div><p class="rtrn-save-feedback" id="rtrnSaveFeedback" role="status" aria-live="polite">Ready. Record a short test show first.</p><div class="rtrn-save-actions" id="rtrnSaveActions" hidden><a id="rtrnDownloadQuick" class="btn btn-green" hidden>⬇ Download finished show</a><button id="rtrnOpenSavedQuick" class="btn" type="button" hidden>📼 Open Saved Recordings</button></div><label class="rtrn-show-title" for="rtrnShowTitle">Show title (optional)<input id="rtrnShowTitle" maxlength="80" type="text" placeholder="Example: Corina Interview" autocomplete="off"/></label><div class="rtrn-audio-mix" aria-label="Audio mixer"><div class="rtrn-mix-channel" role="group" aria-label="Voice volume"><span class="rtrn-mix-label" aria-hidden="true">🎙️ Voice</span><div class="rtrn-volume-step"><button class="btn" type="button" id="rtrnVoiceMinus" aria-label="Decrease voice volume">−</button><output id="rtrnVoiceLevel">100%</output><button class="btn" type="button" id="rtrnVoicePlus" aria-label="Increase voice volume">+</button></div></div><div class="rtrn-mix-channel" role="group" aria-label="Music volume"><span class="rtrn-mix-label" aria-hidden="true">♫ Music</span><div class="rtrn-volume-step"><button class="btn" type="button" id="rtrnMusicMinus" aria-label="Decrease music volume">−</button><output id="rtrnMusicLevel">50%</output><button class="btn" type="button" id="rtrnMusicPlus" aria-label="Increase music volume">+</button></div></div></div><details id="rtrnAudioSetup" class="rtrn-audio-setup"><summary>🔊 Audio &amp; Bluetooth Setup</summary><p class="mini">Pair your speaker, headphones or headset in Android or Windows Bluetooth settings first. Return here and refresh devices. If speaker selection is unavailable, use your device's system audio output.</p><label for="rtrnAudioOutput">Speaker / headphones</label><select id="rtrnAudioOutput"><option value="">System default speaker</option></select><label for="rtrnAudioInput">Recording microphone</label><select id="rtrnAudioInput"><option value="">System default microphone</option></select><div class="rtrn-action-grid"><button class="btn" id="rtrnAudioRefresh" type="button">Refresh devices</button><button class="btn" id="rtrnAudioChooseOutput" type="button" hidden>Choose speaker</button><button class="btn" id="rtrnAudioSpeakerTest" type="button">Test speaker</button><button class="btn" id="rtrnAudioMicTest" type="button">Test microphone</button><button class="btn" id="rtrnAudioMicStop" type="button" disabled>Stop mic test</button></div><label for="rtrnAudioMeter">Microphone test level</label><meter id="rtrnAudioMeter" min="0" max="100" value="0" style="width:100%"></meter><p class="mini" id="rtrnAudioStatus" role="status">System audio output is used until you select another supported device. Microphone test is local and not recorded.</p></details><div class="stage-row"><div class="scene-status" id="sceneStatus">Selected: <strong>Recognition News Desk</strong></div><div class="control-quick"><button class="btn" id="prompterButton">📝 Show Script / Plan</button></div><div aria-label="Show and recording controls" class="rtrn-quickbar">
+<div class="stage-foot"><div class="lowerthird" id="lowerThird"><div class="eyebrow" id="segmentLabel">ROADS TO RECOGNITION · LIVE</div><div class="headline" id="headlinePreview">Real people. Real stories. Real impact.</div></div><div class="ticker" id="tickerBox"><span id="tickerText">KINDNESS • COMPASSION • COURAGE • COMMUNITY • EVERYDAY HEROES ✨</span></div></div></div></div><div class="rtrn-record-top" aria-label="Recording and camera controls"><button class="btn btn-primary" id="rtrnRecordQuick" type="button">● Start recording</button><button class="btn btn-green" id="rtrnCameraQuick" type="button">📷 Start camera</button><button class="btn btn-danger" id="rtrnStopRecordQuick" type="button" disabled>■ Stop &amp; save recording</button><button class="btn btn-danger" id="rtrnCameraStopQuick" type="button" disabled>■ Stop camera</button></div><p class="rtrn-save-feedback" id="rtrnSaveFeedback" role="status" aria-live="polite">Ready. Record a short test show first.</p><div class="rtrn-save-actions" id="rtrnSaveActions" hidden><a id="rtrnDownloadQuick" class="btn btn-green" hidden>⬇ Download finished show</a><button id="rtrnOpenSavedQuick" class="btn" type="button" hidden>📼 Open Saved Recordings</button></div><label class="rtrn-show-title" for="rtrnShowTitle">Show title (optional)<input id="rtrnShowTitle" maxlength="80" type="text" placeholder="Example: Corina Interview" autocomplete="off"/></label><div class="rtrn-audio-mix" aria-label="Audio mixer"><div class="rtrn-mix-channel" role="group" aria-label="Voice volume"><span class="rtrn-mix-label" aria-hidden="true">🎙️ Voice</span><div class="rtrn-volume-step"><button class="btn" type="button" id="rtrnVoiceMinus" aria-label="Decrease voice volume">−</button><output id="rtrnVoiceLevel">100%</output><button class="btn" type="button" id="rtrnVoicePlus" aria-label="Increase voice volume">+</button></div></div><div class="rtrn-mix-channel" role="group" aria-label="Music volume"><span class="rtrn-mix-label" aria-hidden="true">♫ Music</span><div class="rtrn-volume-step"><button class="btn" type="button" id="rtrnMusicMinus" aria-label="Decrease music volume">−</button><output id="rtrnMusicLevel">50%</output><button class="btn" type="button" id="rtrnMusicPlus" aria-label="Increase music volume">+</button></div></div></div><details id="rtrnAudioSetup" class="rtrn-audio-setup"><summary>🔊 Audio &amp; Bluetooth Setup</summary><label><input type="checkbox" id="rtrnHDEnabled" checked/> Enhanced recording sound</label><label><input type="checkbox" id="rtrnHDDuck" checked/> Automatically lower music while speaking</label><p id="rtrnHDStatus" class="mini" role="status" data-backend="idle">Enhanced sound starts with your next recording.</p><p class="mini">Pair your speaker, headphones or headset in Android or Windows Bluetooth settings first. Return here and refresh devices. If speaker selection is unavailable, use your device's system audio output.</p><label for="rtrnAudioOutput">Speaker / headphones</label><select id="rtrnAudioOutput"><option value="">System default speaker</option></select><label for="rtrnAudioInput">Recording microphone</label><select id="rtrnAudioInput"><option value="">System default microphone</option></select><div class="rtrn-action-grid"><button class="btn" id="rtrnAudioRefresh" type="button">Refresh devices</button><button class="btn" id="rtrnAudioChooseOutput" type="button" hidden>Choose speaker</button><button class="btn" id="rtrnAudioSpeakerTest" type="button">Test speaker</button><button class="btn" id="rtrnAudioMicTest" type="button">Test microphone</button><button class="btn" id="rtrnAudioMicStop" type="button" disabled>Stop mic test</button></div><label for="rtrnAudioMeter">Microphone test level</label><meter id="rtrnAudioMeter" min="0" max="100" value="0" style="width:100%"></meter><p class="mini" id="rtrnAudioStatus" role="status">System audio output is used until you select another supported device. Microphone test is local and not recorded.</p></details><div class="stage-row"><div class="scene-status" id="sceneStatus">Selected: <strong>Recognition News Desk</strong></div><div class="control-quick"><button class="btn" id="prompterButton">📝 Show Script / Plan</button></div><div aria-label="Show and recording controls" class="rtrn-quickbar">
 <button class="btn" id="rtrnSoloQuick" type="button">Solo</button>
 <button class="btn" id="rtrnDuoQuick" type="button">Guest seats</button><button class="btn" id="rtrnInviteQuick" type="button" aria-controls="rtrnLiveGuestTools" aria-expanded="false">📨 Invite guest</button>
 
@@ -4048,7 +4048,39 @@ refresh();
   const level=(v,fallback,max=100)=>Number.isFinite(Number(v))?Math.max(0,Math.min(max,Number(v))):fallback;
   // Separate program buses: microphone and guest speech, music, and effects.
   // Do not use the device's speaker volume as a recording mixer.
-  let voiceBus=null,musicBus=null,voiceMeter=null;
+  let voiceBus=null,musicBus=null,voiceMeter=null,effectsBus=null,voiceCompressor=null;
+  let standardProgram=null,standardMusic=null,hdProgram=null,hdMusic=null,hdNode=null,hdAttempt=null,hdBackend="pending",hdActive=false,hdFault=false;
+  const hdStatus=$("rtrnHDStatus"),hdEnabled=$("rtrnHDEnabled"),hdDuck=$("rtrnHDDuck");
+  function reportHD(backend,message){hdStatus.dataset.backend=backend;hdStatus.textContent=message;}
+  function useHD(enabled){
+    hdActive=Boolean(enabled&&hdNode&&!hdFault);
+    setGain(standardProgram,hdActive?0:1);setGain(standardMusic,hdActive?0:1);
+    setGain(hdProgram,hdActive?1:0);setGain(hdMusic,hdActive?1:0);
+    if(hdActive)reportHD(hdBackend,hdBackend==="rust-wasm"?"Enhanced sound: Rust audio engine active.":hdBackend==="javascript"?"Enhanced sound: compatible JavaScript engine active.":"Enhanced sound: starting engine.");
+    else reportHD("standard",hdFault?"Enhanced sound unavailable; standard audio is active.":"Standard audio is active.");
+  }
+  hdDuck.addEventListener("change",()=>hdNode?.port.postMessage({type:"duck-enabled",enabled:hdDuck.checked}));
+  async function prepareHD(){
+    if(!hdEnabled.checked){useHD(false);return;}
+    if(hdFault){useHD(false);return;}
+    if(!hdAttempt){
+      hdAttempt=(async()=>{
+        const {createHDMixer}=await import("./audio-engine/bridge.js");
+        return createHDMixer(audioCtx,{duckEnabled:hdDuck.checked,onBackend:backend=>{hdBackend=backend;if(hdActive)useHD(true);}});
+      })();
+    }
+    let timer;
+    try{
+      if(!hdNode){
+        const node=await Promise.race([hdAttempt,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error("Audio engine startup timed out")),2500);})]);
+        node.addEventListener("processorerror",()=>{hdFault=true;useHD(false);});
+        voiceCompressor.connect(node,0,0);musicBus.connect(node,0,1);effectsBus.connect(node,0,2);
+        node.connect(hdProgram,0);node.connect(hdMusic,1);hdNode=node;
+      }
+      hdNode.port.postMessage({type:"duck-enabled",enabled:hdDuck.checked});useHD(true);
+    }catch(err){hdFault=true;useHD(false);console.warn("RTRN enhanced audio fallback:",err);}
+    finally{clearTimeout(timer);}
+  }
   const wired=new Map();
   function releaseDetachedMedia(){for(const [element,source] of wired){if(!element.isConnected&&!Object.values(soundPlayers).includes(element)){try{element.muted=true;element.pause();source.disconnect();element.removeAttribute('src');element.load()}catch(_){}wired.delete(element)}}}
   function setGain(node,value){
@@ -4085,7 +4117,7 @@ refresh();
         source.connect(bus);
         // Guest clips need audible playback, but never monitor the live mic.
         if(guest)source.connect(audioCtx.destination);
-      }else{source.connect(audioCtx.destination);source.connect(destination);wired.set(element,source);}
+      }else{source.connect(audioCtx.destination);source.connect(effectsBus);wired.set(element,source);}
     }catch(_){}
   }
   window.RTRNRecorder={connectAudio,releaseDetachedMedia,disconnectAudio:element=>{const source=wired.get(element);if(source){try{source.disconnect()}catch(_){}wired.delete(element)}},syncMusicPlayer:applyMix,voiceLevel:()=>{
@@ -4105,10 +4137,13 @@ refresh();
     if(!ctxType)throw Error('Web Audio is unavailable.');
     audioCtx=new ctxType();destination=audioCtx.createMediaStreamDestination();
     voiceBus=audioCtx.createGain();musicBus=audioCtx.createGain();voiceMeter=audioCtx.createAnalyser();
-    const voiceCompressor=audioCtx.createDynamicsCompressor();
+    voiceCompressor=audioCtx.createDynamicsCompressor();
+    effectsBus=audioCtx.createGain();standardProgram=audioCtx.createGain();standardMusic=audioCtx.createGain();hdProgram=audioCtx.createGain();hdMusic=audioCtx.createGain();
+    hdProgram.gain.value=0;hdMusic.gain.value=0;
+    standardProgram.connect(destination);hdProgram.connect(destination);standardMusic.connect(audioCtx.destination);hdMusic.connect(audioCtx.destination);
     voiceCompressor.threshold.value=-12;voiceCompressor.knee.value=4;voiceCompressor.ratio.value=12;
     voiceCompressor.attack.value=.003;voiceCompressor.release.value=.18;
-    voiceBus.connect(voiceMeter);voiceMeter.connect(voiceCompressor);voiceCompressor.connect(destination);musicBus.connect(destination);musicBus.connect(audioCtx.destination);applyMix();
+    voiceBus.connect(voiceMeter);voiceMeter.connect(voiceCompressor);voiceCompressor.connect(standardProgram);musicBus.connect(standardProgram);effectsBus.connect(standardProgram);musicBus.connect(standardMusic);applyMix();
   }
   const micConstraints=()=>({echoCancellation:true,noiseSuppression:true,...(selectedMic?{deviceId:{exact:selectedMic}}:{})});
   function wireRemoteVoice(){
@@ -4209,7 +4244,7 @@ refresh();
   function recordButtons(phase){
     const starting=phase==='starting',active=phase==='recording',saving=phase==='saving';
     recordingBusy=starting||saving;
-    const lock=starting||active||saving;audioInput.disabled=lock;$('rtrnAudioMicTest').disabled=lock;
+    const lock=starting||active||saving;hdEnabled.disabled=lock;audioInput.disabled=lock;$('rtrnAudioMicTest').disabled=lock;
     for(const id of ['rtrnRecordStart','rtrnRecordQuick'])$(id).disabled=starting||active||saving;
     for(const id of ['rtrnRecordStop','rtrnStopRecordQuick'])$(id).disabled=!active;
   }
@@ -4225,6 +4260,7 @@ refresh();
         micStream=await navigator.mediaDevices.getUserMedia({audio:micConstraints(),video:false});
       ensureAudio();
       await audioCtx.resume();
+      await prepareHD();
       if(micStream){
         micSource=audioCtx.createMediaStreamSource(micStream);
         voiceGain=audioCtx.createGain();voiceGain.gain.value=1;micSource.connect(voiceGain);voiceGain.connect(voiceBus);wireRemoteVoice();
@@ -4313,7 +4349,7 @@ refresh();
       gain.gain.setValueAtTime(0.14,at);
       gain.gain.setValueAtTime(0.14,end-0.015);
       gain.gain.exponentialRampToValueAtTime(0.001,end);
-      tone.connect(gain);gain.connect(destination);
+      tone.connect(gain);gain.connect(effectsBus);
       tone.start(at);tone.stop(end);
       tone.onended=()=>{tone.disconnect();gain.disconnect()};
       status('🔇 Bleep added for 0.8 seconds; voice temporarily muted in the recording.',true);

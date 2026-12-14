@@ -19,6 +19,7 @@ jobs:
       - run: cargo test --manifest-path audio-engine/Cargo.toml
       - run: cargo build --manifest-path audio-engine/Cargo.toml --release --target wasm32-unknown-unknown
       - run: node audio-engine/test-worklet.mjs
+      - run: node audio-engine/test-worklet.mjs audio-engine/rtrn_audio_hd.wasm
       - uses: actions/upload-artifact@v4
         with:
           name: rtrn-audio-wasm
