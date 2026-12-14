@@ -1,0 +1,26 @@
+name: RTRN Rust audio checks
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audio:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: rustup target add wasm32-unknown-unknown
+      - run: cargo test --manifest-path audio-engine/Cargo.toml
+      - run: cargo build --manifest-path audio-engine/Cargo.toml --release --target wasm32-unknown-unknown
+      - run: node audio-engine/test-worklet.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rtrn-audio-wasm
+          path: audio-engine/target/wasm32-unknown-unknown/release/rtrn_audio_hd.wasm
+          if-no-files-found: error
