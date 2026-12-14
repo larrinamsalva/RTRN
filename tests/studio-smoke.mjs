@@ -166,7 +166,11 @@ try {
   await page.locator('#rtrnVoiceRumble').check();
   assert.equal(await page.locator('#rtrnMicGainValue').textContent(),'105%');
   assert.equal(await page.locator('#rtrnMusicLevel').textContent(),'45%','Host gain leaves music unchanged');
+  assert.equal(await page.locator('#rtrnRecordingQuality').inputValue(),'standard','Default retains mobile-friendly bitrate');
+  await page.evaluate(()=>{const q=document.getElementById('rtrnRecordingQuality');q.value='high';q.dispatchEvent(new Event('change',{bubbles:true}));});
+  assert.match(await page.locator('#rtrnQualityStatus').textContent(),/192 kbps/);
   await page.reload();
+  assert.equal(await page.locator('#rtrnRecordingQuality').inputValue(),'high','Recording quality persists across reloads');
   assert.equal(await page.locator('#rtrnMusicLevel').textContent(),'45%','Mixer levels persist across reloads');
   await voiceStudio.tap();
   assert.equal(await page.locator('#rtrnMicGainValue').textContent(),'105%','Host gain persists');
@@ -249,12 +253,25 @@ try {
   await page.evaluate(()=>{navigator.mediaDevices.getUserMedia=window.RTRNTestGetUserMedia;delete window.RTRNTestGetUserMedia;});
   console.log('Mobile camera and microphone refusal/retry checks passed.');
   await page.locator('#rtrnShowTitle').fill('Corina / Interview');
+  // Simulate an encoder rejecting the higher bitrate; the real standard encoder must still record.
+  await page.evaluate(()=>{
+    const Original=window.MediaRecorder;window.RTRNQualityOriginal=Original;window.RTRNQualityAttempts=[];
+    window.MediaRecorder=new Proxy(Original,{construct(target,args){
+      const options=args[1];window.RTRNQualityAttempts.push(options.audioBitsPerSecond);
+      if(options.audioBitsPerSecond===192000)throw new DOMException('Test high bitrate unsupported','NotSupportedError');
+      return Reflect.construct(target,args);
+    }});
+  });
   await startButton.tap();
   await stopButton.waitFor({state:'visible'});
   await page.waitForFunction(()=>!document.getElementById('rtrnStopRecordQuick').disabled,{},{timeout:15000});
   assert(await startButton.isDisabled());
   await page.waitForFunction(()=>document.getElementById('rtrnHDStatus').dataset.backend==='rust-wasm',null,{timeout:10000});
   assert(await page.locator('#rtrnHDEnabled').isDisabled(),'Enhanced engine cannot be switched during a recording');
+  assert(await page.locator('#rtrnRecordingQuality').isDisabled(),'Recording quality locks while recording');
+  assert.deepEqual(await page.evaluate(()=>window.RTRNQualityAttempts.slice(0,2)),[192000,128000],'High bitrate rejection retries standard');
+  assert.match(await page.locator('#rtrnQualityStatus').textContent(),/Compatibility fallback: Standard/);
+  await page.evaluate(()=>{window.MediaRecorder=window.RTRNQualityOriginal;delete window.RTRNQualityOriginal;delete window.RTRNQualityAttempts;});
   assert(!await page.locator('#rtrnHDDuck').isChecked(),'Music ducking is opt-in');
   const stepVoice=(selector,count)=>page.locator(selector).evaluate((el,n)=>{for(let i=0;i<n;i++)el.click();},count);
   await page.waitForFunction(()=>window.RTRNRecorder.voiceLevel()>.001,null,{timeout:10000});
@@ -284,6 +301,8 @@ try {
   await stopButton.tap();
   await page.waitForFunction(()=>!document.getElementById('rtrnRecordQuick').disabled,{},{timeout:15000});
   assert(await stopButton.isDisabled());
+  assert(await page.locator('#rtrnRecordingQuality').isEnabled(),'Recording quality unlocks after save');
+  await page.evaluate(()=>{const q=document.getElementById('rtrnRecordingQuality');q.value='standard';q.dispatchEvent(new Event('change',{bubbles:true}));});
   assert(await page.locator('#rtrnVideoDownload').getAttribute('download'),'Finished recording has a downloadable file');
   assert((await page.locator('#rtrnVideoDownload').getAttribute('download')).startsWith('Corina-Interview-'),'Show title must be safe in the saved filename');
   // Verify the actual downloadable file, not only the presence of its link.
