@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import vm from 'node:vm';
 
-const wasm = await WebAssembly.compile(await readFile(new URL(
+const wasm = await WebAssembly.compile(await readFile(process.argv[2] || new URL(
   './target/wasm32-unknown-unknown/release/rtrn_audio_hd.wasm', import.meta.url)));
 const code = await readFile(new URL('./rtrn-hd-worklet.js', import.meta.url), 'utf8');
 const block = (v) => [new Float32Array(128).fill(v), new Float32Array(128).fill(v)];

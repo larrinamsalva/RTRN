@@ -39,8 +39,11 @@ for(const filename of ['drive-in-movie.jpg','times-square.jpg','freeway-billboar
 const guestScript = await readFile(new URL('../rtrn-live-guest.js', import.meta.url));
 const bundledCrowdAssets=new Map();
 for(const name of ['laugh','aww','clap','cheer-concert'])bundledCrowdAssets.set('/sounds/'+name+'.mp3',await readFile(new URL('../sounds/'+name+'.mp3',import.meta.url)));
+const hdAssets=new Map();
+for(const name of ["bridge.js","rtrn-hd-worklet.js","rtrn_audio_hd.wasm"])hdAssets.set("/audio-engine/"+name,await readFile(new URL("../audio-engine/"+name,import.meta.url)));
 const server = createServer((req,res) => {
   const cuePath=new URL(req.url,'http://localhost').pathname;
+  if(hdAssets.has(cuePath)){res.writeHead(200,{'Content-Type':cuePath.endsWith('.wasm')?'application/wasm':'text/javascript; charset=utf-8'});res.end(hdAssets.get(cuePath));return}
   if(bundledCrowdAssets.has(cuePath)){res.writeHead(200,{'Content-Type':'audio/mpeg'});res.end(bundledCrowdAssets.get(cuePath));return}
   if(new URL(req.url,'http://localhost').pathname==='/rtrn-live-guest.js'){res.writeHead(200,{'Content-Type':'text/javascript; charset=utf-8'});res.end(guestScript);return}
   if(vintageAssets.has(req.url)){res.writeHead(200,{'Content-Type':req.url.endsWith('.png')?'image/png':'image/jpeg'});res.end(vintageAssets.get(req.url));return}
@@ -234,6 +237,8 @@ try {
   await stopButton.waitFor({state:'visible'});
   await page.waitForFunction(()=>!document.getElementById('rtrnStopRecordQuick').disabled,{},{timeout:15000});
   assert(await startButton.isDisabled());
+  await page.waitForFunction(()=>document.getElementById('rtrnHDStatus').dataset.backend==='rust-wasm',null,{timeout:10000});
+  assert(await page.locator('#rtrnHDEnabled').isDisabled(),'Enhanced engine cannot be switched during a recording');
   const stepVoice=(selector,count)=>page.locator(selector).evaluate((el,n)=>{for(let i=0;i<n;i++)el.click();},count);
   await page.waitForFunction(()=>window.RTRNRecorder.voiceLevel()>.001,null,{timeout:10000});
   await stepVoice('#rtrnVoiceMinus',21);
