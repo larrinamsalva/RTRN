@@ -4241,7 +4241,7 @@ refresh();
       ['video/webm;codecs=vp8,opus','video/webm;codecs=vp9,opus','video/webm','video/mp4;codecs=h264,aac','video/mp4'];
     return choices.find(type=>MediaRecorder.isTypeSupported(type))||'';
   }
-  let recordingBusy=false,micStarting=false;
+  let recordingBusy=false,micStarting=false,micError='';
   const silentMic=$('rtrnSilentRecording'),micQuick=$('rtrnMicQuick'),micQuickStatus=$('rtrnMicQuickStatus');
   function syncMicControl(){
     const muted=silentMic.checked;
@@ -4249,21 +4249,21 @@ refresh();
     micQuick.setAttribute('aria-pressed',String(muted));
     micQuick.disabled=recordingBusy||micStarting;
     silentMic.disabled=recordingBusy||micStarting;
-    micQuickStatus.textContent=muted?'Mic muted. Music, camera and recording continue.':'Mic enabled. Music and camera are independent.';
+    micQuickStatus.textContent=micError|| (muted?'Mic muted. Music, camera and recording continue.':'Mic enabled. Music and camera are independent.');
   }
   function syncMicTracks(){
     for(const track of micStream?.getAudioTracks()||[])track.enabled=!silentMic.checked;
     for(const track of guestMicTracks){if(track.readyState==='ended')guestMicTracks.delete(track);else track.enabled=!silentMic.checked;}
   }
   async function changeMic(){
-    syncMicTracks();syncMicControl();
+    micError='';syncMicTracks();syncMicControl();
     if(silentMic.checked||recorder?.state!=='recording'||micStream||micStarting)return;
     const activeRecorder=recorder;micStarting=true;syncMicControl();
     try{
       const media=await navigator.mediaDevices.getUserMedia({audio:micConstraints(),video:false});
       if(recorder!==activeRecorder||activeRecorder.state!=='recording'||silentMic.checked){media.getTracks().forEach(t=>t.stop());return;}
       micStream=media;micSource=audioCtx.createMediaStreamSource(media);micSource.connect(voiceGain);syncMicTracks();
-    }catch(err){if(recorder===activeRecorder&&activeRecorder.state==='recording'){silentMic.checked=true;syncMicTracks();syncMicControl();micQuickStatus.textContent='Mic unavailable: '+(err.message||'Check permission');return;}}
+    }catch(err){if(recorder===activeRecorder&&activeRecorder.state==='recording'){silentMic.checked=true;micError='Mic unavailable: '+(err.message||'Check permission');syncMicTracks();return;}}
     finally{micStarting=false;syncMicControl();}
   }
   micQuick.addEventListener('click',()=>{silentMic.checked=!silentMic.checked;void changeMic();});
