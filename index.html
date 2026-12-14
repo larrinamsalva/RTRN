@@ -4217,37 +4217,65 @@ refresh();
   }
   // Host microphone only: guest, music and effects retain their existing routes.
   const voicePanel=document.createElement('details');
-  voicePanel.innerHTML='<summary>Voice Studio</summary><p><label>Voice preset <select id="rtrnVoicePreset"><option value="original">Original</option><option value="warm">Warm voice</option><option value="crisp">Crisp voice</option><option value="deep">Deep broadcast</option></select></label></p><p><label><input type="checkbox" id="rtrnVoiceRumble"> Reduce low-frequency rumble</label></p><p><label>Host microphone level <meter id="rtrnHostMeter" min="0" max="1" value="0"></meter></label></p><small>Original preserves the existing microphone sound. Browser noise suppression and recording protection remain active. Music is independent.</small>';
+  voicePanel.innerHTML='<summary>Voice Studio</summary><p><label>Voice preset <select id="rtrnVoicePreset"><option value="original">Original</option><option value="warm">Warm voice</option><option value="crisp">Crisp voice</option><option value="deep">Deep broadcast</option></select></label></p><p><label><input type="checkbox" id="rtrnVoiceRumble"> Reduce low-frequency rumble</label></p><p>Microphone input gain <button type="button" id="rtrnMicGainMinus" aria-label="Decrease microphone input gain">−</button> <output id="rtrnMicGainValue">100%</output> <button type="button" id="rtrnMicGainPlus" aria-label="Increase microphone input gain">+</button></p><p><label>Host microphone peak <meter id="rtrnHostMeter" min="0" max="1" low="0.15" high="0.9" optimum="0.5" value="0"></meter></label> <output id="rtrnMicPeak">Not recording</output></p><p id="rtrnMicPeakWarning" role="status"></p><button type="button" id="rtrnVoiceReset">Reset voice settings</button><p><small>Gain affects only the host microphone in recordings. Peak readings are before the recording mixer and limiter; lower gain if clipping is indicated. Browser noise suppression stays active. Music and guests are independent. Settings are saved on this device.</small></p>';
   audioSetup.insertAdjacentElement('afterend',voicePanel);
   const voicePreset=$('rtrnVoicePreset'),voiceRumble=$('rtrnVoiceRumble'),hostMeter=$('rtrnHostMeter');
-  let hostChain=null,hostMeterTimer=0;
+  const micPrefsKey='rtrn-host-voice-v1',micGainValue=$('rtrnMicGainValue'),micPeak=$('rtrnMicPeak'),micPeakWarning=$('rtrnMicPeakWarning');
+  const allowedVoicePresets=['original','warm','crisp','deep'];
+  let micInputGain=100,hostChain=null,hostMeterTimer=0,clipUntil=0;
+  try{
+    const saved=JSON.parse(localStorage.getItem(micPrefsKey)||'{}');
+    if(allowedVoicePresets.includes(saved.preset))voicePreset.value=saved.preset;
+    voiceRumble.checked=saved.rumble===true;
+    if(typeof saved.gain==='number'&&Number.isFinite(saved.gain))micInputGain=Math.min(200,Math.max(0,saved.gain));
+  }catch(_){}
+  function updateHostPrefs(){
+    applyHostTone();
+    try{localStorage.setItem(micPrefsKey,JSON.stringify({preset:voicePreset.value,rumble:voiceRumble.checked,gain:micInputGain}))}catch(_){}
+  }
   function applyHostTone(){
+    micGainValue.textContent=micInputGain+'%';
+    $('rtrnMicGainMinus').disabled=micInputGain<=0;
+    $('rtrnMicGainPlus').disabled=micInputGain>=200;
     if(!hostChain)return;
     const [low,high]=({original:[0,0],warm:[3,-1],crisp:[-1,3],deep:[4,1]})[voicePreset.value]||[0,0];
     const now=audioCtx.currentTime;
     hostChain.low.gain.setTargetAtTime(low,now,.03);
     hostChain.high.gain.setTargetAtTime(high,now,.03);
+    hostChain.input.gain.setTargetAtTime(micInputGain/100,now,.03);
     hostChain.dry.gain.setTargetAtTime(voiceRumble.checked?0:1,now,.03);
     hostChain.wet.gain.setTargetAtTime(voiceRumble.checked?1:0,now,.03);
   }
-  voicePreset.addEventListener('change',applyHostTone);
-  voiceRumble.addEventListener('change',applyHostTone);
+  voicePreset.addEventListener('change',updateHostPrefs);
+  voiceRumble.addEventListener('change',updateHostPrefs);
+  for(const [id,delta] of [['rtrnMicGainMinus',-5],['rtrnMicGainPlus',5]])$(id).addEventListener('click',()=>{micInputGain=Math.min(200,Math.max(0,micInputGain+delta));updateHostPrefs()});
+  $('rtrnVoiceReset').addEventListener('click',()=>{voicePreset.value='original';voiceRumble.checked=false;micInputGain=100;updateHostPrefs()});
+  applyHostTone();
   function disconnectHostChain(){
-    clearInterval(hostMeterTimer);hostMeter.value=0;
+    clearInterval(hostMeterTimer);hostMeterTimer=0;hostMeter.value=0;clipUntil=0;micPeak.textContent='Not recording';micPeakWarning.textContent='';
     if(hostChain)for(const node of Object.values(hostChain))node.disconnect();
     hostChain=null;
   }
   function connectHostMic(source){
     disconnectHostChain();
-    const filter=audioCtx.createBiquadFilter(),low=audioCtx.createBiquadFilter(),high=audioCtx.createBiquadFilter(),dry=audioCtx.createGain(),wet=audioCtx.createGain(),meter=audioCtx.createAnalyser();
+    const filter=audioCtx.createBiquadFilter(),low=audioCtx.createBiquadFilter(),high=audioCtx.createBiquadFilter(),dry=audioCtx.createGain(),wet=audioCtx.createGain(),input=audioCtx.createGain(),meter=audioCtx.createAnalyser();
     filter.type='highpass';filter.frequency.value=80;filter.Q.value=.707;
     low.type='lowshelf';low.frequency.value=180;
     high.type='highshelf';high.frequency.value=2800;
     dry.gain.value=voiceRumble.checked?0:1;wet.gain.value=voiceRumble.checked?1:0;
-    source.connect(dry);source.connect(filter);filter.connect(wet);dry.connect(low);wet.connect(low);low.connect(high);high.connect(meter);meter.connect(voiceGain);
-    hostChain={filter,low,high,dry,wet,meter};applyHostTone();
+    source.connect(dry);source.connect(filter);filter.connect(wet);dry.connect(low);wet.connect(low);low.connect(high);high.connect(input);input.gain.value=micInputGain/100;input.connect(meter);meter.connect(voiceGain);
+    hostChain={filter,low,high,dry,wet,input,meter};applyHostTone();
     const data=new Float32Array(meter.fftSize);
-    hostMeterTimer=setInterval(()=>{meter.getFloatTimeDomainData(data);hostMeter.value=silentMic.checked?0:Math.min(1,Math.sqrt(data.reduce((sum,x)=>sum+x*x,0)/data.length)*3)},100);
+    hostMeterTimer=setInterval(()=>{
+      if(silentMic.checked){hostMeter.value=0;clipUntil=0;micPeak.textContent='Mic muted';micPeakWarning.textContent='';return}
+      meter.getFloatTimeDomainData(data);
+      let peak=0;for(const sample of data)peak=Math.max(peak,Math.abs(sample));
+      hostMeter.value=Math.min(1,peak);
+      micPeak.textContent=peak>0.0001?(20*Math.log10(peak)).toFixed(1)+' dBFS':'Silence';
+      if(peak>=1)clipUntil=Date.now()+1500;
+      const warning=Date.now()<clipUntil?'Peak overload — lower microphone gain.':peak>=0.9?'Near maximum — consider lowering gain.':'';
+      if(micPeakWarning.textContent!==warning)micPeakWarning.textContent=warning;
+    },100);
   }
   const micConstraints=()=>({echoCancellation:true,noiseSuppression:true,...(selectedMic?{deviceId:{exact:selectedMic}}:{})});
   function wireRemoteVoice(){
