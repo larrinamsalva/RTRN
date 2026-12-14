@@ -1032,6 +1032,8 @@ body.output-mode #rtrnMovieControls{display:none!important}
 <details class="control-block rtrn-broadcast-fold rtrn-record-controls" id="rtrnRecordingFold"><summary>08 / Broadcasting and Recording</summary>
 <p>The video includes the selected studio scene, camera video, wall photos, tribute card, titles, microphone, music and available effects. Enter an optional show title below the preview. Tap Record, present your show, then Stop &amp; save. Keep this tab open until the browser confirms the library save, then tap Download once for a backup.</p>
 <div class="switch-line"><span>Record without microphone (silent voices)</span><input id="rtrnSilentRecording" type="checkbox"/></div>
+<label for="rtrnRecordingQuality">Recording quality</label><select id="rtrnRecordingQuality"><option value="standard">Standard — smaller files</option><option value="high">High — clearer audio and video</option></select>
+<p class="mini" id="rtrnQualityStatus" role="status">Standard: requested audio 128 kbps, video 2.4 Mbps. Actual quality depends on the browser and source.</p>
 <div class="rtrn-action-grid"><button class="btn btn-primary" id="rtrnRecordStart" type="button">● Start recording</button><button class="btn btn-danger" disabled="" id="rtrnRecordStop" type="button">■ Stop &amp; save video</button><button class="btn" id="rtrnBleepBroadcast" type="button">🔇 Bleep words (0.8 seconds)</button></div>
 <div aria-live="polite" id="rtrnRecordStatus" role="status">Ready. Test the camera and music before recording.</div>
 <a hidden="" id="rtrnVideoDownload">Download finished show</a>
@@ -4372,6 +4374,29 @@ refresh();
       ['video/webm;codecs=vp8,opus','video/webm;codecs=vp9,opus','video/webm','video/mp4;codecs=h264,aac','video/mp4'];
     return choices.find(type=>MediaRecorder.isTypeSupported(type))||'';
   }
+  const qualitySelect=$('rtrnRecordingQuality'),qualityStatus=$('rtrnQualityStatus'),qualityKey='rtrn-recording-quality-v1';
+  const recordingProfiles={standard:{videoBitsPerSecond:2400000,audioBitsPerSecond:128000},high:{videoBitsPerSecond:3600000,audioBitsPerSecond:192000}};
+  try{qualitySelect.value=localStorage.getItem(qualityKey)==='high'?'high':'standard'}catch(_){}
+  function describeQuality(){
+    qualityStatus.textContent=qualitySelect.value==='high'?'High: requested audio 192 kbps, video 3.6 Mbps. Larger files; test on your device.':'Standard: requested audio 128 kbps, video 2.4 Mbps. Actual quality depends on the browser and source.';
+  }
+  qualitySelect.addEventListener('change',()=>{describeQuality();try{localStorage.setItem(qualityKey,qualitySelect.value)}catch(_){}});
+  describeQuality();
+  function createShowRecorder(media,mime){
+    const preferred=qualitySelect.value==='high'?'high':'standard';
+    const choices=preferred==='high'?[recordingProfiles.high,recordingProfiles.standard,{}]:[recordingProfiles.standard,{}];
+    let error;
+    for(const profile of choices){
+      try{
+        const result=new MediaRecorder(media,{mimeType:mime,...profile});
+        const audio=result.audioBitsPerSecond,video=result.videoBitsPerSecond;
+        const label=profile===recordingProfiles.high?'High':profile===recordingProfiles.standard?'Standard':'Browser default';
+        qualityStatus.textContent=(profile!==recordingProfiles[preferred]?'Compatibility fallback: ':'')+label+' encoding'+(audio>0&&video>0?' — browser reports '+Math.round(audio/1000)+' kbps audio, '+(video/1000000).toFixed(2)+' Mbps video':'')+'. Actual output may vary.';
+        return result;
+      }catch(err){error=err;}
+    }
+    throw error;
+  }
   let recordingBusy=false,micStarting=false,micError='';
   const silentMic=$('rtrnSilentRecording'),micQuick=$('rtrnMicQuick'),micQuickStatus=$('rtrnMicQuickStatus');
   function syncMicControl(){
@@ -4403,7 +4428,7 @@ refresh();
   function recordButtons(phase){
     const starting=phase==='starting',active=phase==='recording',saving=phase==='saving';
     recordingBusy=starting||saving;syncMicControl();
-    const lock=starting||active||saving;hdEnabled.disabled=lock;audioInput.disabled=lock;$('rtrnAudioMicTest').disabled=lock;
+    const lock=starting||active||saving;hdEnabled.disabled=lock;qualitySelect.disabled=lock;audioInput.disabled=lock;$('rtrnAudioMicTest').disabled=lock;
     for(const id of ['rtrnRecordStart','rtrnRecordQuick'])$(id).disabled=starting||active||saving;
     for(const id of ['rtrnRecordStop','rtrnStopRecordQuick'])$(id).disabled=!active;
   }
@@ -4437,7 +4462,7 @@ refresh();
       chunks=[];drawProgram();
       const videoStream=canvas.captureStream(24);
       recordStream=new MediaStream([...videoStream.getVideoTracks(),...destination.stream.getAudioTracks().map(track=>track.clone())]);
-      recorder=new MediaRecorder(recordStream,{mimeType:mime,videoBitsPerSecond:2400000,audioBitsPerSecond:128000});
+      recorder=createShowRecorder(recordStream,mime);
       recorder.ondataavailable=e=>{if(e.data?.size)chunks.push(e.data)};
       recorder.onerror=e=>status('Recording error: '+(e.error?.message||'Check phone storage and try again.'));
       recorder.onstop=async()=>{
