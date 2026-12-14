@@ -239,7 +239,15 @@ try {
   assert(await startButton.isDisabled());
   await page.waitForFunction(()=>document.getElementById('rtrnHDStatus').dataset.backend==='rust-wasm',null,{timeout:10000});
   assert(await page.locator('#rtrnHDEnabled').isDisabled(),'Enhanced engine cannot be switched during a recording');
+  assert(!await page.locator('#rtrnHDDuck').isChecked(),'Music ducking is opt-in');
   const stepVoice=(selector,count)=>page.locator(selector).evaluate((el,n)=>{for(let i=0;i<n;i++)el.click();},count);
+  await page.waitForFunction(()=>window.RTRNRecorder.voiceLevel()>.001,null,{timeout:10000});
+  assert(await page.locator('#rtrnMicQuick').isVisible(),'Quick mic control is visible');
+  await page.locator('#rtrnMicQuick').click();
+  await page.waitForFunction(()=>window.RTRNRecorder.voiceLevel()<.00001,null,{timeout:5000});
+  assert.equal(await page.locator('#rtrnMicQuick').getAttribute('aria-pressed'),'true');
+  assert(await stopButton.isEnabled(),'Muting mic leaves recording active');
+  await page.locator('#rtrnMicQuick').click();
   await page.waitForFunction(()=>window.RTRNRecorder.voiceLevel()>.001,null,{timeout:10000});
   await stepVoice('#rtrnVoiceMinus',21);
   await page.waitForFunction(()=>window.RTRNRecorder.voiceLevel()<.00001,null,{timeout:5000});
@@ -511,6 +519,7 @@ try {
       }
       assert.equal(await p.locator('#rtrnSecondVideo').evaluate(el=>getComputedStyle(el).objectFit),'contain');
       assert.equal(await p.locator('#cameraVideo').evaluate(el=>getComputedStyle(el).objectFit),'contain');
+      for(const id of ['cameraVideo','rtrnSecondVideo'])assert.equal(await p.locator('#'+id).evaluate(el=>getComputedStyle(el).maxWidth),'none','Full-height video may extend horizontally within the clipped dance box');
       await p.locator('#cameraMode').evaluate(el=>{el.value='cutout';el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}))});
       await p.waitForFunction(()=>document.getElementById('cameraBox').classList.contains('cutout'));
       assert.equal(await p.locator('#cameraBox').evaluate(el=>getComputedStyle(el).borderTopWidth),'0px');
@@ -1249,7 +1258,15 @@ try {
     assert(media.duration>1&&peak>-60,`${title} is missing audible program audio: ${peak} dB`);
     return peak;
   }
-  const musicPeak=await saveAndDecodeMix('RTRN music mix verification',async()=>{});
+  const musicPeak=await saveAndDecodeMix('RTRN music mix verification',async()=>{
+    const volume=await mixPage.locator('#rtrnMusicLevel').textContent();
+    await mixPage.locator('#rtrnMicQuick').click();
+    await mixPage.waitForFunction(()=>!document.getElementById('rtrnMicQuick').disabled&&!document.getElementById('rtrnSilentRecording').checked,null,{timeout:15000});
+    await mixPage.locator('#rtrnMicQuick').click();
+    assert(await mixPage.locator('#rtrnSilentRecording').isChecked());
+    assert.equal(await mixPage.locator('#rtrnMusicLevel').textContent(),volume);
+    assert(await mixPage.locator('#musicPlayer').evaluate(el=>!el.paused),'Music continues after the mic is muted');
+  });
   await mixPage.locator('#rtrnStopMusicQuick').click();
   await mixPage.locator('#audienceFold > summary').click();
   const effectPeak=await saveAndDecodeMix('RTRN effect mix verification',async()=>{
