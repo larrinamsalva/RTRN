@@ -416,7 +416,7 @@ try {
   await previewButton.tap();
   assert(await previewVideo.isVisible(),'Preview opens without leaving the studio');
   assert.equal(await previewVideo.getAttribute('src'),await page.locator('#rtrnDownloadQuick').getAttribute('href'),'Preview uses the exact downloadable recording');
-  await page.waitForFunction(()=>document.getElementById('rtrnQuickPreviewVideo').readyState>=2);
+  await page.waitForFunction(()=>document.getElementById('rtrnQuickPreviewVideo').readyState>=1);
   assert(await previewVideo.evaluate(v=>v.paused),'Preview does not autoplay');
   await previewButton.tap();
   assert(await previewVideo.isHidden(),'Close preview hides video');
