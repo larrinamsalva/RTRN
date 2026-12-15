@@ -171,6 +171,10 @@ try {
   assert.match(await page.locator('#rtrnQualityStatus').textContent(),/192 kbps/);
   await page.reload();
   assert.equal(await page.locator('#rtrnRecordingQuality').inputValue(),'high','Recording quality persists across reloads');
+  await page.evaluate(()=>{const q=document.getElementById('rtrnRecordingQuality');q.value='fullhd';q.dispatchEvent(new Event('change',{bubbles:true}));});
+  assert.match(await page.locator('#rtrnQualityStatus').textContent(),/1080p/);
+  await page.reload();
+  assert.equal(await page.locator('#rtrnRecordingQuality').inputValue(),'fullhd','Full HD preference persists across reloads');
   assert.equal(await page.locator('#rtrnMusicLevel').textContent(),'45%','Mixer levels persist across reloads');
   await voiceStudio.tap();
   assert.equal(await page.locator('#rtrnMicGainValue').textContent(),'105%','Host gain persists');
@@ -253,11 +257,11 @@ try {
   await page.evaluate(()=>{navigator.mediaDevices.getUserMedia=window.RTRNTestGetUserMedia;delete window.RTRNTestGetUserMedia;});
   console.log('Mobile camera and microphone refusal/retry checks passed.');
   await page.locator('#rtrnShowTitle').fill('Corina / Interview');
-  // Simulate an encoder rejecting the higher bitrate; the real standard encoder must still record.
+  // Simulate an encoder rejecting Full HD and HD; the real standard encoder must still record.
   await page.evaluate(()=>{
     const Original=window.MediaRecorder;window.RTRNQualityOriginal=Original;window.RTRNQualityAttempts=[];
     window.MediaRecorder=new Proxy(Original,{construct(target,args){
-      const options=args[1];window.RTRNQualityAttempts.push(options.audioBitsPerSecond);
+      const options=args[1],track=args[0].getVideoTracks()[0];window.RTRNQualityAttempts.push([options.videoBitsPerSecond,track.getSettings().width]);
       if(options.audioBitsPerSecond===192000)throw new DOMException('Test high bitrate unsupported','NotSupportedError');
       return Reflect.construct(target,args);
     }});
@@ -269,7 +273,7 @@ try {
   await page.waitForFunction(()=>document.getElementById('rtrnHDStatus').dataset.backend==='rust-wasm',null,{timeout:10000});
   assert(await page.locator('#rtrnHDEnabled').isDisabled(),'Enhanced engine cannot be switched during a recording');
   assert(await page.locator('#rtrnRecordingQuality').isDisabled(),'Recording quality locks while recording');
-  assert.deepEqual(await page.evaluate(()=>window.RTRNQualityAttempts.slice(0,2)),[192000,128000],'High bitrate rejection retries standard');
+  assert.deepEqual(await page.evaluate(()=>window.RTRNQualityAttempts.slice(0,3)),[[6000000,1920],[3600000,1280],[2400000,1280]],'Full HD rejection retries HD then Standard with matching canvas widths');
   assert.match(await page.locator('#rtrnQualityStatus').textContent(),/Compatibility fallback: Standard/);
   await page.evaluate(()=>{window.MediaRecorder=window.RTRNQualityOriginal;delete window.RTRNQualityOriginal;delete window.RTRNQualityAttempts;});
   assert(!await page.locator('#rtrnHDDuck').isChecked(),'Music ducking is opt-in');
@@ -618,11 +622,12 @@ try {
     'page errors:',desktopErrors);
   async function downloadedMedia(download){
     const file=await download.path();
-    const metadata=JSON.parse(execFileSync('ffprobe',['-v','error','-show_entries','format=duration:stream=codec_type','-of','json',file],{encoding:'utf8'}));
+    const metadata=JSON.parse(execFileSync('ffprobe',['-v','error','-show_entries','format=duration:stream=codec_type,width,height','-of','json',file],{encoding:'utf8'}));
     assert(metadata.streams?.some(s=>s.codec_type==='video'),'Downloaded file has a video stream');
     assert(metadata.streams?.some(s=>s.codec_type==='audio'),'Downloaded file has an audio stream');
     assert(Number(metadata.format?.duration)>0,'Downloaded file has a finite duration');
-    return {file,duration:Number(metadata.format.duration)};
+    const video=metadata.streams.find(s=>s.codec_type==='video');
+    return {file,duration:Number(metadata.format.duration),width:video.width,height:video.height};
   }
   function peakAudio(file){
     const result=spawnSync('ffmpeg',['-v','info','-i',file,'-af','volumedetect','-vn','-f','null','-'],{encoding:'utf8'});
@@ -636,6 +641,7 @@ try {
   await desktop.locator('#rtrnBroadcastTab').click();
   await recordFoldForQA.locator(':scope > summary').click();
   for(const [title,silent] of [['RTRN voice verification',false],['RTRN silent verification',true]]){
+    await desktop.locator('#rtrnRecordingQuality').selectOption(silent?'fullhd':'standard');
     await desktop.locator('#rtrnSilentRecording').setChecked(silent);
     await desktop.locator('#rtrnShowTitle').fill(title);
     await desktop.locator('#rtrnRecordQuick').click();
@@ -647,6 +653,7 @@ try {
     const [download]=await Promise.all([desktop.waitForEvent('download'),desktop.locator('#rtrnDownloadQuick').click()]);
     const media=await downloadedMedia(download);
     assert(media.duration>1,`Recording ${title} has nonzero duration`);
+    assert.deepEqual([media.width,media.height],silent?[1920,1080]:[1280,720],`Downloaded recording ${title} has the selected resolution`);
     const peak=peakAudio(media.file);
     if(silent)assert(peak===-Infinity||peak<=-60,`Silent mode captured unexpected sound: ${peak} dB`);
     else assert(peak>-60,`Microphone was missing from saved audio: ${peak} dB`);
