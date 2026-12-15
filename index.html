@@ -736,7 +736,7 @@ body:not(.output-mode) .rtrn-quick-audio #rtrnQuickStatus{flex:1 1 100%;order:1;
   <span class="rtrn-production-channel"><span id="rtrnProductionMic" data-state="idle">Mic standby</span><meter id="rtrnProductionMicMeter" min="0" max="1" low="0.1" high="0.9" optimum="0.5" value="0" aria-label="Host microphone input peak"></meter></span>
   <span class="rtrn-production-channel"><span id="rtrnProductionMusic" data-state="off">Music off</span><meter id="rtrnProductionMusicMeter" min="0" max="1" low="0.1" high="0.9" optimum="0.5" value="0" aria-label="Music bus peak before automatic ducking"></meter></span>
   <span id="rtrnProductionSave" data-state="idle" role="status">Not saved yet</span>
-</section></div><p class="mini" id="rtrnMicQuickStatus" role="status">Mic enabled for recording. Music and camera are independent.</p><p class="rtrn-save-feedback" id="rtrnSaveFeedback" role="status" aria-live="polite">Ready. Record a short test show first.</p><div class="rtrn-save-actions" id="rtrnSaveActions" hidden><a id="rtrnDownloadQuick" class="btn btn-green" hidden>⬇ Download finished show</a><button id="rtrnOpenSavedQuick" class="btn" type="button" hidden>📼 Open Saved Recordings</button></div><label class="rtrn-show-title" for="rtrnShowTitle">Show title (optional)<input id="rtrnShowTitle" maxlength="80" type="text" placeholder="Example: Corina Interview" autocomplete="off"/></label><details id="rtrnAudioSetup" class="rtrn-audio-setup"><summary>🔊 Audio &amp; Bluetooth Setup</summary><label><input type="checkbox" id="rtrnHDEnabled" checked/> Enhanced recording sound</label><label><input type="checkbox" id="rtrnHDDuck"/> Automatically lower music while speaking</label><p id="rtrnHDStatus" class="mini" role="status" data-backend="idle">Enhanced sound starts with your next recording.</p><p class="mini">Pair your speaker, headphones or headset in Android or Windows Bluetooth settings first. Return here and refresh devices. If speaker selection is unavailable, use your device's system audio output.</p><label for="rtrnAudioOutput">Speaker / headphones</label><select id="rtrnAudioOutput"><option value="">System default speaker</option></select><label for="rtrnAudioInput">Recording microphone</label><select id="rtrnAudioInput"><option value="">System default microphone</option></select><div class="rtrn-action-grid"><button class="btn" id="rtrnAudioRefresh" type="button">Refresh devices</button><button class="btn" id="rtrnAudioChooseOutput" type="button" hidden>Choose speaker</button><button class="btn" id="rtrnAudioSpeakerTest" type="button">Test speaker</button><button class="btn" id="rtrnAudioMicTest" type="button">Test microphone</button><button class="btn" id="rtrnAudioMicStop" type="button" disabled>Stop mic test</button></div><label for="rtrnAudioMeter">Microphone test level</label><meter id="rtrnAudioMeter" min="0" max="100" value="0" style="width:100%"></meter><p class="mini" id="rtrnAudioStatus" role="status">System audio output is used until you select another supported device. Microphone test is local and not recorded.</p></details><div class="stage-row"><div class="scene-status" id="sceneStatus">Selected: <strong>Recognition News Desk</strong></div><div class="control-quick"><button class="btn" id="prompterButton">📝 Show Script / Plan</button></div>
+</section><details id="rtrnRecoveryPanel" class="rtrn-audio-setup" style="grid-column:1/-1"><summary>🛡 Recording recovery · <span id="rtrnRecoveryCount">Checking…</span></summary><p class="mini" id="rtrnRecoveryStatus" role="status">Local checkpoints are attempted while recording.</p><p class="mini" id="rtrnRecoveryStorage" role="status"></p><p class="mini">After an interruption, reopen this studio in the same browser, wait at least one minute, and refresh. Recovered files may be incomplete or unplayable. Close other recording tabs before managing checkpoints.</p><label for="rtrnRecoverySelect">Unfinished recordings</label><select id="rtrnRecoverySelect"><option value="">Checking…</option></select><div style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="btn" id="rtrnRecoveryRefresh">Refresh</button><button type="button" class="btn" id="rtrnRecoveryDownload">Download recovery</button><button type="button" class="btn" id="rtrnRecoveryDiscard">Delete checkpoints</button></div></details></div><p class="mini" id="rtrnMicQuickStatus" role="status">Mic enabled for recording. Music and camera are independent.</p><p class="rtrn-save-feedback" id="rtrnSaveFeedback" role="status" aria-live="polite">Ready. Record a short test show first.</p><div class="rtrn-save-actions" id="rtrnSaveActions" hidden><a id="rtrnDownloadQuick" class="btn btn-green" hidden>⬇ Download finished show</a><button id="rtrnOpenSavedQuick" class="btn" type="button" hidden>📼 Open Saved Recordings</button></div><label class="rtrn-show-title" for="rtrnShowTitle">Show title (optional)<input id="rtrnShowTitle" maxlength="80" type="text" placeholder="Example: Corina Interview" autocomplete="off"/></label><details id="rtrnAudioSetup" class="rtrn-audio-setup"><summary>🔊 Audio &amp; Bluetooth Setup</summary><label><input type="checkbox" id="rtrnHDEnabled" checked/> Enhanced recording sound</label><label><input type="checkbox" id="rtrnHDDuck"/> Automatically lower music while speaking</label><p id="rtrnHDStatus" class="mini" role="status" data-backend="idle">Enhanced sound starts with your next recording.</p><p class="mini">Pair your speaker, headphones or headset in Android or Windows Bluetooth settings first. Return here and refresh devices. If speaker selection is unavailable, use your device's system audio output.</p><label for="rtrnAudioOutput">Speaker / headphones</label><select id="rtrnAudioOutput"><option value="">System default speaker</option></select><label for="rtrnAudioInput">Recording microphone</label><select id="rtrnAudioInput"><option value="">System default microphone</option></select><div class="rtrn-action-grid"><button class="btn" id="rtrnAudioRefresh" type="button">Refresh devices</button><button class="btn" id="rtrnAudioChooseOutput" type="button" hidden>Choose speaker</button><button class="btn" id="rtrnAudioSpeakerTest" type="button">Test speaker</button><button class="btn" id="rtrnAudioMicTest" type="button">Test microphone</button><button class="btn" id="rtrnAudioMicStop" type="button" disabled>Stop mic test</button></div><label for="rtrnAudioMeter">Microphone test level</label><meter id="rtrnAudioMeter" min="0" max="100" value="0" style="width:100%"></meter><p class="mini" id="rtrnAudioStatus" role="status">System audio output is used until you select another supported device. Microphone test is local and not recorded.</p></details><div class="stage-row"><div class="scene-status" id="sceneStatus">Selected: <strong>Recognition News Desk</strong></div><div class="control-quick"><button class="btn" id="prompterButton">📝 Show Script / Plan</button></div>
 <section id="rtrnLiveGuestTools" class="rtrn-v6-inline" aria-label="Live guest invitation" hidden>
 <strong>Invite one phone guest to this scene</strong>
 <p class="mini">Create a room, then copy the invite and send it privately. Your guest opens it in their browser and allows their camera and mic. Keep this tab open.</p>
@@ -4467,6 +4467,126 @@ refresh();
     }
     throw error;
   }
+  // Recovery checkpoints are local-only and independent of the finished-show library.
+  let checkpoint=null,recoveryDBPromise=null;
+  const recoveryStatus=()=>$('rtrnRecoveryStatus');
+  function recoveryMessage(message){recoveryStatus().textContent=message;}
+  function recoveryDB(){
+    if(!recoveryDBPromise)recoveryDBPromise=new Promise((resolve,reject)=>{
+      if(!window.indexedDB){reject(new Error('Local storage unavailable'));return;}
+      const req=indexedDB.open('RTRN-Recording-Recovery-v1',1);
+      req.onupgradeneeded=()=>{
+        req.result.createObjectStore('sessions',{keyPath:'id'});
+        req.result.createObjectStore('parts',{keyPath:['id','seq']}).createIndex('session','id');
+      };
+      req.onsuccess=()=>{const db=req.result;db.onversionchange=()=>{db.close();recoveryDBPromise=null};resolve(db)};
+      req.onerror=()=>reject(req.error||new Error('Recovery storage unavailable'));
+      req.onblocked=()=>reject(new Error('Recovery storage blocked by another tab'));
+    }).catch(err=>{recoveryDBPromise=null;throw err});
+    return recoveryDBPromise;
+  }
+  async function recoveryTx(stores,mode,work){
+    const db=await recoveryDB();
+    return new Promise((resolve,reject)=>{
+      const tx=db.transaction(stores,mode);let request;
+      tx.oncomplete=()=>resolve(request?.result);
+      tx.onabort=()=>reject(tx.error||new Error('Recovery transaction aborted'));
+      tx.onerror=()=>{};
+      try{request=work(tx)}catch(err){try{tx.abort()}catch(_){}reject(err)}
+    });
+  }
+  const recoveryList=() => recoveryTx(['sessions'],'readonly',tx=>tx.objectStore('sessions').getAll());
+  const recoveryParts=id=>recoveryTx(['parts'],'readonly',tx=>tx.objectStore('parts').index('session').getAll(id));
+  function eraseRecovery(id){
+    return recoveryTx(['sessions','parts'],'readwrite',tx=>{
+      tx.objectStore('sessions').delete(id);
+      const cursor=tx.objectStore('parts').index('session').openCursor(IDBKeyRange.only(id));
+      cursor.onsuccess=()=>{const c=cursor.result;if(c){c.delete();c.continue()}};
+    });
+  }
+  function beginCheckpoint(type){
+    const c={id:globalThis.crypto?.randomUUID?.()||Date.now()+'-'+Math.random().toString(36).slice(2),type,title:$('rtrnShowTitle').value.trim().slice(0,80)||'RTRN show',created:Date.now(),seq:0,bytes:0,failed:false,closed:false,queue:Promise.resolve()};
+    checkpoint=c;
+    recoveryMessage('Recovery checkpoints starting…');
+    // Advisory only: quotas are browser estimates and may change.
+    navigator.storage?.estimate?.().then(({quota,usage})=>{
+      if(checkpoint===c&&Number.isFinite(quota)&&Number.isFinite(usage)&&quota-usage<100*1024*1024)
+        $('rtrnRecoveryStorage').textContent='Low estimated browser storage. Consider downloading old shows and freeing space before a long recording.';
+    }).catch(()=>{});
+    return c;
+  }
+  function writeCheckpoint(c,blob){
+    if(!c||c.closed||c.failed)return;
+    const seq=c.seq++;c.bytes+=blob.size;
+    const meta={id:c.id,type:c.type,title:c.title,created:c.created,updated:Date.now(),bytes:c.bytes,count:seq+1,finished:false};
+    c.queue=c.queue.then(async()=>{
+      if(c.failed)return;
+      await recoveryTx(['sessions','parts'],'readwrite',tx=>{
+        tx.objectStore('parts').put({id:c.id,seq,blob});
+        tx.objectStore('sessions').put(meta);
+      });
+      if(checkpoint===c&&!c.closed)recoveryMessage('Recovery checkpoint saved: '+(meta.bytes/1048576).toFixed(1)+' MB.');
+    }).catch(err=>{c.failed=true;console.warn('Recording checkpoint:',err);if(checkpoint===c)recoveryMessage('Recovery storage failed. Recording continues; earlier checkpoints may remain. Download your finished show.');});
+  }
+  async function finishCheckpoint(c,saved){
+    if(!c)return;
+    c.closed=true;await c.queue;
+    try{
+      if(saved){await eraseRecovery(c.id);if(checkpoint===c)recoveryMessage('Finished show saved; temporary checkpoints cleared.');}
+      else if(c.seq){
+        await recoveryTx(['sessions'],'readwrite',tx=>{
+          const store=tx.objectStore('sessions'),req=store.get(c.id);
+          req.onsuccess=()=>{if(req.result)store.put({...req.result,finished:true,updated:Date.now()})};
+        });
+        if(checkpoint===c)recoveryMessage('Recovery checkpoints retained if available. Download your finished show before leaving.');
+      }
+    }catch(err){console.warn('Recovery cleanup:',err);if(checkpoint===c)recoveryMessage('Could not update recovery storage. Check the recovery panel.');}
+    if(checkpoint===c)checkpoint=null;
+    void refreshRecovery();
+  }
+  let recoveryRefresh=0;
+  async function refreshRecovery(){
+    const version=++recoveryRefresh,select=$('rtrnRecoverySelect'),prior=select.value;
+    try{
+      const sessions=(await recoveryList()).filter(x=>x.id!==checkpoint?.id&&(x.finished||Date.now()-x.updated>60000)).sort((a,b)=>b.created-a.created);
+      if(version!==recoveryRefresh)return;
+      select.replaceChildren(new Option(sessions.length?'Choose a recording':'No recoverable checkpoints found',''));
+      for(const x of sessions)select.add(new Option(new Date(x.created).toLocaleString()+' — '+x.title+' ('+(x.bytes/1048576).toFixed(1)+' MB)',x.id));
+      if(sessions.some(x=>x.id===prior))select.value=prior;
+      $('rtrnRecoveryCount').textContent=sessions.length+' available';
+    }catch(err){if(version===recoveryRefresh)$('rtrnRecoveryCount').textContent='Local recovery storage unavailable';}
+  }
+  async function selectedRecovery(){
+    if(checkpoint||recordingBusy||recorder?.state==='recording')throw new Error('Stop and finish recording before managing recovery files.');
+    const id=$('rtrnRecoverySelect').value;
+    const item=(await recoveryList()).find(x=>x.id===id&&(x.finished||Date.now()-x.updated>60000));
+    if(!item)throw new Error('Select an inactive recording. After a crash, wait a minute and refresh.');
+    return item;
+  }
+  $('rtrnRecoveryRefresh').addEventListener('click',()=>void refreshRecovery());
+  $('rtrnRecoveryPanel').addEventListener('toggle',()=>{if($('rtrnRecoveryPanel').open)void refreshRecovery()});
+  $('rtrnRecoveryDownload').addEventListener('click',async()=>{
+    try{
+      const item=await selectedRecovery();
+      const parts=(await recoveryParts(item.id)).sort((a,b)=>a.seq-b.seq);
+      if(!parts.length||parts.some((p,i)=>p.seq!==i)||parts.length!==item.count)throw new Error('Recovery segments are missing or changed. Refresh and try again.');
+      let blob=new Blob(parts.map(p=>p.blob),{type:item.type});
+      try{if(window.RTRNFinalizeShow)blob=await window.RTRNFinalizeShow(blob)}catch(_){}
+      const url=URL.createObjectURL(blob),a=document.createElement('a');
+      a.href=url;a.download='RTRN-recovered-'+new Date(item.created).toISOString().replace(/[:.]/g,'-')+(item.type.includes('mp4')?'.mp4':'.webm');
+      document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+      recoveryMessage('Recovery download requested. Check playback before deleting checkpoints. Interrupted video may be incomplete or unplayable.');
+    }catch(err){recoveryMessage(err.message)}
+  });
+  $('rtrnRecoveryDiscard').addEventListener('click',async()=>{
+    try{
+      const item=await selectedRecovery();
+      if(!window.confirm('Permanently delete these local recovery checkpoints? Only do this after checking your downloaded copy.'))return;
+      const current=await selectedRecovery();if(current.id!==item.id)throw new Error('Selection changed. Try again.');
+      await eraseRecovery(item.id);recoveryMessage('Selected checkpoints deleted.');void refreshRecovery();
+    }catch(err){recoveryMessage(err.message)}
+  });
+  void refreshRecovery();
   let recordingBusy=false,micStarting=false,micError='';
   const silentMic=$('rtrnSilentRecording'),micQuick=$('rtrnMicQuick'),micQuickStatus=$('rtrnMicQuickStatus');
   function syncMicControl(){
@@ -4578,15 +4698,17 @@ refresh();
       chunks=[];
       recorder=createShowRecorder(mime);
       const videoStream=recordStream;
-      recorder.ondataavailable=e=>{if(e.data?.size)chunks.push(e.data)};
+      const recovery=beginCheckpoint(recorder.mimeType||mime);
+      recorder.ondataavailable=e=>{if(e.data?.size){chunks.push(e.data);writeCheckpoint(recovery,e.data)}};
       recorder.onerror=e=>{productionPhase='error';setProductionSave('Recording error','error');status('Recording error: '+(e.error?.message||'Check phone storage and try again.'));};
       recorder.onstop=async()=>{
+       recordButtons('saving');
        try{
         cancelAnimationFrame(raf);videoStream.getTracks().forEach(t=>t.stop());
         micStream?.getTracks().forEach(t=>t.stop());micStream=null;
         micSource?.disconnect();disconnectHostChain();voiceGain?.disconnect();micSource=null;voiceGain=null;wireRemoteVoice();
         recordStream?.getTracks().forEach(t=>t.stop());recordStream=null;
-        if(!chunks.length){recordButtons('idle');setProductionSave('No video saved','error');status('No video was captured. Please try a short test.');return}
+        if(!chunks.length){await finishCheckpoint(recovery,false);recordButtons('idle');setProductionSave('No video saved','error');status('No video was captured. Please try a short test.');return}
         const type=recorder.mimeType||mime;
         let blob=new Blob(chunks,{type});chunks=[];
         let seekWarning='';try{blob=await window.RTRNFinalizeShow(blob)}catch(err){seekWarning=' Original saved; rewind may be limited.';console.warn('WebM finalization:',err)}
@@ -4605,11 +4727,13 @@ refresh();
         let saved=false;
         try{saved=await window.RTRNShowLibrary?.saveRecording(blob,link.download,poster)===true}catch(err){console.warn('Library save:',err)}
         $('rtrnOpenSavedQuick').hidden=!saved;
+        await finishCheckpoint(recovery,saved);
         recordButtons('idle');
         setProductionSave(saved?'Saved in browser':'Download required',saved?'saved':'warning');
         status(saved?'Show saved in this browser. Open Saved Recordings or tap Download for a separate copy.'+seekWarning:
           'Could not save to the browser library. Tap Download finished show below before leaving this page.'+seekWarning,!saved);
        }catch(err){
+        await finishCheckpoint(recovery,false);
         recordButtons('idle');
         setProductionSave('Save failed','error');
         status('Could not finish the recording: '+(err?.message||'Browser storage or memory error')+'. Keep this tab open and try a shorter show.',true);
@@ -4628,6 +4752,7 @@ refresh();
       micStream?.getTracks().forEach(t=>t.stop());micStream=null;
       micSource?.disconnect();disconnectHostChain();voiceGain?.disconnect();micSource=null;voiceGain=null;wireRemoteVoice();
       recordStream?.getTracks().forEach(t=>t.stop());recordStream=null;
+      await finishCheckpoint(checkpoint,false);
       recordButtons('idle');
       setProductionSave('Recording failed','error');
       status('Could not start the show recording: '+(err.message||'Allow microphone access and try again.'));
@@ -4664,7 +4789,7 @@ refresh();
   $('rtrnStopRecordQuick').addEventListener('click',stopRecording);
   recordButtons('idle');
   $('framePortraits').addEventListener('play',e=>{if(recorder?.state==='recording'&&e.target.tagName==='VIDEO'&&!e.target.muted)connectAudio(e.target)},true);
-  window.addEventListener('beforeunload',e=>{if(recorder?.state==='recording'){e.preventDefault();e.returnValue=''}});
+  window.addEventListener('beforeunload',e=>{if(recordingBusy||recorder?.state==='recording'||checkpoint){e.preventDefault();e.returnValue=''}});
   syncControls();paintHostLayers();listCameras();
 })();
 
