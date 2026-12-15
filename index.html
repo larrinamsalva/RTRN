@@ -612,6 +612,10 @@ body:not(.output-mode){touch-action:pan-y pinch-zoom}
 .rtrn-volume-step .btn{width:44px;min-width:44px;min-height:44px;padding:0;font-size:20px;line-height:1}
 .rtrn-volume-step output{font-variant-numeric:tabular-nums;font-size:12px;font-weight:800}
 body.output-mode .rtrn-audio-mix{display:none!important}
+/* Match the compact microphone controls without changing recording handlers. */
+.rtrn-record-top{gap:4px}
+.rtrn-record-top > #rtrnRecordQuick,.rtrn-record-top > #rtrnCameraQuick,.rtrn-record-top > #rtrnStopRecordQuick,.rtrn-record-top > #rtrnCameraStopQuick{min-height:44px;padding:3px 8px;font-size:12px;line-height:1.2}
+@media(min-width:900px){.rtrn-record-top{grid-template-columns:repeat(4,minmax(0,1fr))}}
 /* Compact quick audio controls, directly beside the recording mic toggle. */
 .rtrn-quick-audio{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:stretch;gap:4px;min-width:0}
 .rtrn-quick-audio #rtrnMicQuick{flex:0 0 auto;min-height:44px;padding:3px 8px;font-size:12px;line-height:1.2}
