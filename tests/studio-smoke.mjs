@@ -79,6 +79,13 @@ async function checkQuickControls(p){
     assert(b&&b.width>=44&&b.height>=44,'Keep a full-sized touch target: '+id);
     assert(b.x>=mixer.x&&b.x+b.width<=mixer.x+mixer.width+1,'Volume controls fit the mixer: '+id);
   }
+  const zoom=await bounds('.rtrn-camera-zoom');
+  assert(zoom,'Camera zoom is visible alongside the mixer');
+  for(const id of ['rtrnCameraZoomMinus','rtrnCameraZoomPlus']){
+    const b=await bounds('#'+id);
+    assert(b&&b.width>=44&&b.height>=44,'Camera zoom has touch-sized buttons');
+    assert(b.x>=zoom.x&&b.x+b.width<=zoom.x+zoom.width+1,'Camera zoom fits its control group');
+  }
 }
 try {
 
@@ -206,6 +213,24 @@ try {
   await startCam.tap();
   await page.waitForFunction(()=>{const video=document.getElementById('cameraVideo');return video.srcObject?.getVideoTracks().some(t=>t.readyState==='live')&&video.readyState>=2&&!document.getElementById('rtrnCameraStopQuick').disabled});
   assert(await startCam.isDisabled());
+  const zoomIn=page.locator('#rtrnCameraZoomPlus'),zoomOut=page.locator('#rtrnCameraZoomMinus'),zoomValue=page.locator('#rtrnCameraZoomLevel');
+  const hostBox=await page.locator('#cameraBox').boundingBox();
+  const guestTransform=await page.locator('#rtrnSecondVideo').evaluate(el=>el.style.transform);
+  assert.equal(await zoomValue.textContent(),'100%');
+  assert(await zoomOut.isDisabled());
+  await zoomIn.tap();
+  assert.equal(await zoomValue.textContent(),'110%');
+  assert.equal(await page.locator('#cameraVideo').evaluate(el=>getComputedStyle(el).transform),'matrix(-1.1, 0, 0, 1.1, 0, 0)');
+  assert.deepEqual(await page.locator('#cameraBox').boundingBox(),hostBox,'Zoom must not resize the seat');
+  assert.equal(await page.locator('#rtrnSecondVideo').evaluate(el=>el.style.transform),guestTransform,'Guest camera stays unchanged');
+  for(let i=0;i<9;i++)await zoomIn.tap();
+  assert.equal(await zoomValue.textContent(),'200%');
+  assert(await zoomIn.isDisabled());
+  for(let i=0;i<10;i++)await zoomOut.tap();
+  assert.equal(await zoomValue.textContent(),'100%');
+  assert(await zoomOut.isDisabled());
+  assert.equal(await page.locator('#cameraVideo').evaluate(el=>el.style.transform),'');
+  assert(await stopCam.isEnabled(),'Zoom does not restart or stop the camera');
   await stopCam.tap();
   await page.waitForFunction(()=>!document.getElementById('cameraVideo').srcObject&&!document.getElementById('rtrnCameraQuick').disabled);
   assert(await stopCam.isDisabled());
