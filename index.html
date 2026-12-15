@@ -526,7 +526,7 @@ body.output-mode .rtrn-cozy-seat{display:none!important}
 .rtrn-save-actions{display:flex;flex-wrap:wrap;gap:8px;margin:0 8px 8px}
 .rtrn-save-actions[hidden],.rtrn-save-actions [hidden]{display:none!important}
 .rtrn-save-actions > *{flex:1 1 180px;min-height:44px;display:grid;place-items:center;text-align:center;text-decoration:none}
-body.output-mode .rtrn-save-feedback,body.output-mode .rtrn-save-actions{display:none!important}
+body.output-mode .rtrn-save-feedback,body.output-mode .rtrn-save-actions,body.output-mode #rtrnQuickPreviewPanel,#rtrnQuickPreviewPanel[hidden]{display:none!important}
 .rtrn-control-map-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
 .rtrn-control-map-grid button{min-width:0;min-height:44px;text-align:left;border:1px solid #625879;border-radius:9px;background:#2c2541;color:#f7f3ff;padding:9px 11px;font-weight:700;overflow-wrap:anywhere}
 .rtrn-control-map-grid button:hover,.rtrn-control-map-grid button:focus-visible{background:#44345e;border-color:#b39cef}
@@ -742,7 +742,7 @@ body:not(.output-mode) .rtrn-quick-audio #rtrnQuickStatus{flex:1 1 100%;order:1;
   <span class="rtrn-production-channel"><span id="rtrnProductionMic" data-state="idle">Mic standby</span><meter id="rtrnProductionMicMeter" min="0" max="1" low="0.1" high="0.9" optimum="0.5" value="0" aria-label="Host microphone input peak"></meter></span>
   <span class="rtrn-production-channel"><span id="rtrnProductionMusic" data-state="off">Music off</span><meter id="rtrnProductionMusicMeter" min="0" max="1" low="0.1" high="0.9" optimum="0.5" value="0" aria-label="Music bus peak before automatic ducking"></meter></span>
   <span id="rtrnProductionSave" data-state="idle" role="status">Not saved yet</span>
-</section><details id="rtrnRecoveryPanel" class="rtrn-audio-setup" style="grid-column:1/-1"><summary>🛡 Recording recovery · <span id="rtrnRecoveryCount">Checking…</span></summary><p class="mini" id="rtrnRecoveryStatus" role="status">Local checkpoints are attempted while recording.</p><p class="mini" id="rtrnRecoveryStorage" role="status"></p><p class="mini">After an interruption, reopen this studio in the same browser, wait at least one minute, and refresh. Recovered files may be incomplete or unplayable. Close other recording tabs before managing checkpoints.</p><label for="rtrnRecoverySelect">Unfinished recordings</label><select id="rtrnRecoverySelect"><option value="">Checking…</option></select><div style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="btn" id="rtrnRecoveryRefresh">Refresh</button><button type="button" class="btn" id="rtrnRecoveryDownload">Download recovery</button><button type="button" class="btn" id="rtrnRecoveryDiscard">Delete checkpoints</button></div></details></div><p class="mini" id="rtrnMicQuickStatus" role="status">Mic enabled for recording. Music and camera are independent.</p><p class="rtrn-save-feedback" id="rtrnSaveFeedback" role="status" aria-live="polite">Ready. Record a short test show first.</p><div class="rtrn-save-actions" id="rtrnSaveActions" hidden><a id="rtrnDownloadQuick" class="btn btn-green" hidden>⬇ Download finished show</a><button id="rtrnOpenSavedQuick" class="btn" type="button" hidden>📼 Open Saved Recordings</button></div><label class="rtrn-show-title" for="rtrnShowTitle">Show title (optional)<input id="rtrnShowTitle" maxlength="80" type="text" placeholder="Example: Corina Interview" autocomplete="off"/></label><details id="rtrnAudioSetup" class="rtrn-audio-setup"><summary>🔊 Audio &amp; Bluetooth Setup</summary><label><input type="checkbox" id="rtrnHDEnabled" checked/> Enhanced recording sound</label><label><input type="checkbox" id="rtrnHDDuck"/> Automatically lower music while speaking</label><p id="rtrnHDStatus" class="mini" role="status" data-backend="idle">Enhanced sound starts with your next recording.</p><p class="mini">Pair your speaker, headphones or headset in Android or Windows Bluetooth settings first. Return here and refresh devices. If speaker selection is unavailable, use your device's system audio output.</p><label for="rtrnAudioOutput">Speaker / headphones</label><select id="rtrnAudioOutput"><option value="">System default speaker</option></select><label for="rtrnAudioInput">Recording microphone</label><select id="rtrnAudioInput"><option value="">System default microphone</option></select><div class="rtrn-action-grid"><button class="btn" id="rtrnAudioRefresh" type="button">Refresh devices</button><button class="btn" id="rtrnAudioChooseOutput" type="button" hidden>Choose speaker</button><button class="btn" id="rtrnAudioSpeakerTest" type="button">Test speaker</button><button class="btn" id="rtrnAudioMicTest" type="button">Test microphone</button><button class="btn" id="rtrnAudioMicStop" type="button" disabled>Stop mic test</button></div><label for="rtrnAudioMeter">Microphone test level</label><meter id="rtrnAudioMeter" min="0" max="100" value="0" style="width:100%"></meter><p class="mini" id="rtrnAudioStatus" role="status">System audio output is used until you select another supported device. Microphone test is local and not recorded.</p></details><div class="stage-row"><div class="scene-status" id="sceneStatus">Selected: <strong>Recognition News Desk</strong></div><div class="control-quick"><button class="btn" id="prompterButton">📝 Show Script / Plan</button></div>
+</section><details id="rtrnRecoveryPanel" class="rtrn-audio-setup" style="grid-column:1/-1"><summary>🛡 Recording recovery · <span id="rtrnRecoveryCount">Checking…</span></summary><p class="mini" id="rtrnRecoveryStatus" role="status">Local checkpoints are attempted while recording.</p><p class="mini" id="rtrnRecoveryStorage" role="status"></p><p class="mini">After an interruption, reopen this studio in the same browser, wait at least one minute, and refresh. Recovered files may be incomplete or unplayable. Close other recording tabs before managing checkpoints.</p><label for="rtrnRecoverySelect">Unfinished recordings</label><select id="rtrnRecoverySelect"><option value="">Checking…</option></select><div style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="btn" id="rtrnRecoveryRefresh">Refresh</button><button type="button" class="btn" id="rtrnRecoveryDownload">Download recovery</button><button type="button" class="btn" id="rtrnRecoveryDiscard">Delete checkpoints</button></div></details></div><p class="mini" id="rtrnMicQuickStatus" role="status">Mic enabled for recording. Music and camera are independent.</p><p class="rtrn-save-feedback" id="rtrnSaveFeedback" role="status" aria-live="polite">Ready. Record a short test show first.</p><div class="rtrn-save-actions" id="rtrnSaveActions" hidden><a id="rtrnDownloadQuick" class="btn btn-green" hidden>⬇ Download finished show</a><button id="rtrnPreviewQuick" class="btn" type="button" hidden aria-expanded="false" aria-controls="rtrnQuickPreviewPanel">▶ Preview show</button><button id="rtrnOpenSavedQuick" class="btn" type="button" hidden>📼 Open Saved Recordings</button></div><section id="rtrnQuickPreviewPanel" hidden aria-label="Finished show preview" style="grid-column:1/-1;min-width:0;margin:8px 0"><video id="rtrnQuickPreviewVideo" controls playsinline preload="metadata" style="display:block;width:100%;max-height:55vh;background:#100e1c;border-radius:10px"></video><p id="rtrnQuickPreviewStatus" class="mini" role="status">Press play to review your finished show. Pause studio music for clear playback.</p></section><label class="rtrn-show-title" for="rtrnShowTitle">Show title (optional)<input id="rtrnShowTitle" maxlength="80" type="text" placeholder="Example: Corina Interview" autocomplete="off"/></label><details id="rtrnAudioSetup" class="rtrn-audio-setup"><summary>🔊 Audio &amp; Bluetooth Setup</summary><label><input type="checkbox" id="rtrnHDEnabled" checked/> Enhanced recording sound</label><label><input type="checkbox" id="rtrnHDDuck"/> Automatically lower music while speaking</label><p id="rtrnHDStatus" class="mini" role="status" data-backend="idle">Enhanced sound starts with your next recording.</p><p class="mini">Pair your speaker, headphones or headset in Android or Windows Bluetooth settings first. Return here and refresh devices. If speaker selection is unavailable, use your device's system audio output.</p><label for="rtrnAudioOutput">Speaker / headphones</label><select id="rtrnAudioOutput"><option value="">System default speaker</option></select><label for="rtrnAudioInput">Recording microphone</label><select id="rtrnAudioInput"><option value="">System default microphone</option></select><div class="rtrn-action-grid"><button class="btn" id="rtrnAudioRefresh" type="button">Refresh devices</button><button class="btn" id="rtrnAudioChooseOutput" type="button" hidden>Choose speaker</button><button class="btn" id="rtrnAudioSpeakerTest" type="button">Test speaker</button><button class="btn" id="rtrnAudioMicTest" type="button">Test microphone</button><button class="btn" id="rtrnAudioMicStop" type="button" disabled>Stop mic test</button></div><label for="rtrnAudioMeter">Microphone test level</label><meter id="rtrnAudioMeter" min="0" max="100" value="0" style="width:100%"></meter><p class="mini" id="rtrnAudioStatus" role="status">System audio output is used until you select another supported device. Microphone test is local and not recorded.</p></details><div class="stage-row"><div class="scene-status" id="sceneStatus">Selected: <strong>Recognition News Desk</strong></div><div class="control-quick"><button class="btn" id="prompterButton">📝 Show Script / Plan</button></div>
 <section id="rtrnLiveGuestTools" class="rtrn-v6-inline" aria-label="Live guest invitation" hidden>
 <strong>Invite one phone guest to this scene</strong>
 <p class="mini">Create a room, then copy the invite and send it privately. Your guest opens it in their browser and allows their camera and mic. Keep this tab open.</p>
@@ -4730,12 +4730,35 @@ refresh();
   function setProductionSave(label,state){productionSave=label;productionSaveState=state;updateProduction();}
   setInterval(updateProduction,200);
   document.addEventListener('visibilitychange',updateProduction);
+  const previewQuick=$('rtrnPreviewQuick'),previewPanel=$('rtrnQuickPreviewPanel'),previewVideo=$('rtrnQuickPreviewVideo');
+  function closeQuickPreview(){
+    previewVideo.pause();
+    previewVideo.removeAttribute('src');
+    previewVideo.load();
+    previewPanel.hidden=true;
+    previewQuick.setAttribute('aria-expanded','false');
+    previewQuick.textContent='▶ Preview show';
+  }
+  previewQuick.addEventListener('click',()=>{
+    if(!previewPanel.hidden){closeQuickPreview();return;}
+    if(!outputURL||recordingBusy||recorder?.state==='recording')return;
+    $('rtrnQuickPreviewStatus').textContent='Press play to review your finished show. Pause studio music for clear playback.';
+    previewVideo.src=outputURL;
+    previewPanel.hidden=false;
+    previewQuick.setAttribute('aria-expanded','true');
+    previewQuick.textContent='✕ Close preview';
+    previewVideo.load();
+  });
+  previewVideo.addEventListener('error',()=>{
+    if(!previewPanel.hidden&&previewVideo.hasAttribute('src'))$('rtrnQuickPreviewStatus').textContent='Preview cannot play this format here. Download the show and try a compatible video player.';
+  });
+  window.addEventListener('pagehide',closeQuickPreview);
   function recordButtons(phase){
     productionPhase=phase;
-    if(phase==='starting'){productionSeconds=0;setProductionSave('Not saved yet','idle');}
+    if(phase==='starting'){closeQuickPreview();productionSeconds=0;setProductionSave('Not saved yet','idle');}
     if(phase==='saving'){productionSeconds=Math.max(0,Math.floor((Date.now()-startTime)/1000));setProductionSave('Saving…','saving');}
     const starting=phase==='starting',active=phase==='recording',saving=phase==='saving';
-    recordingBusy=starting||saving;syncMicControl();
+    recordingBusy=starting||saving;syncMicControl();previewQuick.disabled=starting||active||saving;
     const lock=starting||active||saving;hdEnabled.disabled=lock;qualitySelect.disabled=lock;audioInput.disabled=lock;$('rtrnAudioMicTest').disabled=lock;
     for(const id of ['rtrnRecordStart','rtrnRecordQuick'])$(id).disabled=starting||active||saving;
     for(const id of ['rtrnRecordStop','rtrnStopRecordQuick'])$(id).disabled=!active;
@@ -4794,7 +4817,7 @@ refresh();
         link.href=outputURL;link.download=`${safeTitle}-${new Date().toISOString().slice(0,19).replace(/[:T]/g,'-')}.${ext}`;
         link.textContent='Download finished show ('+(blob.size/1024/1024).toFixed(1)+' MB)';
         const quick=$('rtrnDownloadQuick');quick.href=link.href;quick.download=link.download;quick.textContent=link.textContent;
-        quick.hidden=false;$('rtrnSaveActions').hidden=false;$('rtrnOpenSavedQuick').hidden=true;
+        quick.hidden=false;previewQuick.hidden=false;$('rtrnSaveActions').hidden=false;$('rtrnOpenSavedQuick').hidden=true;
         link.hidden=false;status('Finishing library save… keep this tab open.',true);
         const poster=window.RTRNShowLibrary?.makePoster(canvas)||'';
         let saved=false;
@@ -4817,7 +4840,7 @@ refresh();
       drawProgram();videoStream.getVideoTracks()[0]?.requestFrame?.();
       recordButtons('recording');
       $('rtrnVideoDownload').hidden=true;
-      $('rtrnDownloadQuick').hidden=true;$('rtrnOpenSavedQuick').hidden=true;$('rtrnSaveActions').hidden=true;
+      $('rtrnDownloadQuick').hidden=true;previewQuick.hidden=true;$('rtrnOpenSavedQuick').hidden=true;$('rtrnSaveActions').hidden=true;
       status(micStream?'● Recording started. Your microphone, music, and studio are being captured.':
         '● Recording started without microphone. Music and studio are being captured.',true);
       raf=requestAnimationFrame(keepDrawing);
