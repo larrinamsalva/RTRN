@@ -1033,8 +1033,8 @@ body.output-mode #rtrnMovieControls{display:none!important}
 <p>The video includes the selected studio scene, camera video, wall photos, tribute card, titles, microphone, music and available effects. Enter an optional show title below the preview. Tap Record, present your show, then Stop &amp; save. Keep this tab open until the browser confirms the library save, then tap Download once for a backup.</p>
 <div class="switch-line"><span>Record without microphone (silent voices)</span><input id="rtrnSilentRecording" type="checkbox"/></div>
 <label for="rtrnCameraQuality">Camera quality (next camera start)</label><select id="rtrnCameraQuality"><option value="standard">Standard — 480p</option><option value="hd">HD — 720p</option><option value="full">Full HD — 1080p</option></select><p class="mini">Higher quality uses more device resources. Stop and restart cameras to apply. Actual resolution depends on your camera.</p>
-<label for="rtrnRecordingQuality">Recording quality</label><select id="rtrnRecordingQuality"><option value="standard">Standard — smaller files</option><option value="high">High — clearer audio and video</option></select>
-<p class="mini" id="rtrnQualityStatus" role="status">Standard: requested audio 128 kbps, video 2.4 Mbps. Actual quality depends on the browser and source.</p>
+<label for="rtrnRecordingQuality">Recording quality</label><select id="rtrnRecordingQuality"><option value="standard">Standard — 720p, smaller files</option><option value="high">HD — 720p, clearer audio and video</option><option value="fullhd">Full HD — 1080p, larger files</option></select>
+<p class="mini" id="rtrnQualityStatus" role="status">Standard: 720p at up to 24 fps; requested audio 128 kbps, video 2.4 Mbps.</p>
 <div class="rtrn-action-grid"><button class="btn btn-primary" id="rtrnRecordStart" type="button">● Start recording</button><button class="btn btn-danger" disabled="" id="rtrnRecordStop" type="button">■ Stop &amp; save video</button><button class="btn" id="rtrnBleepBroadcast" type="button">🔇 Bleep words (0.8 seconds)</button></div>
 <div aria-live="polite" id="rtrnRecordStatus" role="status">Ready. Test the camera and music before recording.</div>
 <a hidden="" id="rtrnVideoDownload">Download finished show</a>
@@ -4042,6 +4042,8 @@ refresh();
     ctx.fillText(text,x,y,maxWidth);ctx.shadowBlur=0;
   }
   function drawProgram(){
+    // Preserve the original 1280 × 720 scene coordinates at every output size.
+    ctx.setTransform(canvas.width/1280,0,0,canvas.height/720,0,0);
     const scene=SCENES.find(s=>s.id===state.scene)||SCENES[0];
     const stageImage=$('stageBackgroundImage'),artURL=ART[scene.img];
     const bg=stageImage?.complete&&stageImage.naturalWidth&&stageImage.getAttribute('src')===artURL?stageImage:cachedImage(artURL);
@@ -4366,12 +4368,20 @@ refresh();
   window.addEventListener('pagehide',stopMicTest);
   document.addEventListener('play',e=>{if((e.target===$('musicPlayer')||(/^rtrn(?:SecondVideo|SeatVideo[345])$/.test(e.target.id)&&!e.target.muted&&!e.target.srcObject))&&!e.target.paused&&audioCtx){connectAudio(e.target);audioCtx.resume().catch(()=>{})}},true);
   $('framePortraits').addEventListener('play',e=>{if(audioCtx&&e.target.tagName==='VIDEO'&&!e.target.muted)connectAudio(e.target)},true);
-  function keepDrawing(){drawProgram();if(recorder?.state==='recording'){
+  let lastProgramDraw=0,lastDisplayedSecond=-1;
+  function keepDrawing(now){
+    if(recorder?.state!=='recording')return;
+    // Match the capture rate instead of compositing on every display refresh.
+    const interval=1000/24,elapsed=now-lastProgramDraw;
+    if(elapsed>=interval-1){drawProgram();lastProgramDraw=now-Math.max(0,elapsed-interval)%interval;}
     const seconds=Math.floor((Date.now()-startTime)/1000);
-    const message=`● Recording ${Math.floor(seconds/60)}:${String(seconds%60).padStart(2,'0')} — Stop & save when your show ends.`;
-    $('rtrnRecordStatus').textContent=message;$('rtrnQuickStatus').textContent=message;$('rtrnSaveFeedback').textContent=message;
+    if(seconds!==lastDisplayedSecond){
+      lastDisplayedSecond=seconds;
+      const message=`● Recording ${Math.floor(seconds/60)}:${String(seconds%60).padStart(2,'0')} — Stop & save when your show ends.`;
+      $('rtrnRecordStatus').textContent=message;$('rtrnQuickStatus').textContent=message;$('rtrnSaveFeedback').textContent=message;
+    }
     raf=requestAnimationFrame(keepDrawing);
-  }}
+  }
   function status(message,recording=false){
     $('rtrnRecordStatus').textContent=message;$('rtrnRecordStatus').dataset.recording=String(recording);
     $('rtrnQuickStatus').textContent=message;
@@ -4385,25 +4395,42 @@ refresh();
     return choices.find(type=>MediaRecorder.isTypeSupported(type))||'';
   }
   const qualitySelect=$('rtrnRecordingQuality'),qualityStatus=$('rtrnQualityStatus'),qualityKey='rtrn-recording-quality-v1';
-  const recordingProfiles={standard:{videoBitsPerSecond:2400000,audioBitsPerSecond:128000},high:{videoBitsPerSecond:3600000,audioBitsPerSecond:192000}};
-  try{qualitySelect.value=localStorage.getItem(qualityKey)==='high'?'high':'standard'}catch(_){}
+  const recordingProfiles={
+    standard:{label:'Standard',width:1280,height:720,videoBitsPerSecond:2400000,audioBitsPerSecond:128000},
+    high:{label:'HD',width:1280,height:720,videoBitsPerSecond:3600000,audioBitsPerSecond:192000},
+    fullhd:{label:'Full HD',width:1920,height:1080,videoBitsPerSecond:6000000,audioBitsPerSecond:192000}
+  };
+  const preferredQuality=()=>Object.hasOwn(recordingProfiles,qualitySelect.value)?qualitySelect.value:'standard';
+  try{const saved=localStorage.getItem(qualityKey);qualitySelect.value=Object.hasOwn(recordingProfiles,saved)?saved:'standard'}catch(_){}
   function describeQuality(){
-    qualityStatus.textContent=qualitySelect.value==='high'?'High: requested audio 192 kbps, video 3.6 Mbps. Larger files; test on your device.':'Standard: requested audio 128 kbps, video 2.4 Mbps. Actual quality depends on the browser and source.';
+    const p=recordingProfiles[preferredQuality()];
+    qualityStatus.textContent=p.label+': '+p.height+'p at up to 24 fps; requested audio '+Math.round(p.audioBitsPerSecond/1000)+' kbps, video '+(p.videoBitsPerSecond/1000000).toFixed(1)+' Mbps. '+(p.height===1080?'Larger files and more device work. ':'')+'Actual detail depends on source and browser.';
   }
   qualitySelect.addEventListener('change',()=>{describeQuality();try{localStorage.setItem(qualityKey,qualitySelect.value)}catch(_){}});
   describeQuality();
-  function createShowRecorder(media,mime){
-    const preferred=qualitySelect.value==='high'?'high':'standard';
-    const choices=preferred==='high'?[recordingProfiles.high,recordingProfiles.standard,{}]:[recordingProfiles.standard,{}];
+  function createShowRecorder(mime){
+    const preferred=preferredQuality();
+    const choices=preferred==='fullhd'?['fullhd','high','standard','default']:preferred==='high'?['high','standard','default']:['standard','default'];
     let error;
-    for(const profile of choices){
+    for(const choice of choices){
+      const p=recordingProfiles[choice]||recordingProfiles.standard;
+      let picture=null,media=null;const audioTracks=[];
       try{
-        const result=new MediaRecorder(media,{mimeType:mime,...profile});
+        if(canvas.width!==p.width||canvas.height!==p.height){canvas.width=p.width;canvas.height=p.height;}
+        drawProgram();
+        picture=canvas.captureStream(24);
+        for(const track of destination.stream.getAudioTracks())audioTracks.push(track.clone());
+        media=new MediaStream([...picture.getVideoTracks(),...audioTracks]);
+        const options=choice==='default'?{mimeType:mime}:{mimeType:mime,videoBitsPerSecond:p.videoBitsPerSecond,audioBitsPerSecond:p.audioBitsPerSecond};
+        const result=new MediaRecorder(media,options);
+        recordStream=media;
         const audio=result.audioBitsPerSecond,video=result.videoBitsPerSecond;
-        const label=profile===recordingProfiles.high?'High':profile===recordingProfiles.standard?'Standard':'Browser default';
-        qualityStatus.textContent=(profile!==recordingProfiles[preferred]?'Compatibility fallback: ':'')+label+' encoding'+(audio>0&&video>0?' — browser reports '+Math.round(audio/1000)+' kbps audio, '+(video/1000000).toFixed(2)+' Mbps video':'')+'. Actual output may vary.';
+        const label=choice==='default'?'Browser default':p.label;
+        qualityStatus.textContent=(choice!==preferred?'Compatibility fallback: ':'')+label+' encoding — '+p.width+' × '+p.height+(audio>0&&video>0?' — browser reports '+Math.round(audio/1000)+' kbps audio, '+(video/1000000).toFixed(2)+' Mbps video':'')+'. Actual output may vary.';
         return result;
-      }catch(err){error=err;}
+      }catch(err){
+        picture?.getTracks().forEach(t=>t.stop());audioTracks.forEach(t=>t.stop());error=err;
+      }
     }
     throw error;
   }
@@ -4469,10 +4496,9 @@ refresh();
       if(background?.src&&!background.complete&&background.decode){
         await Promise.race([background.decode().catch(()=>{}),new Promise(resolve=>setTimeout(resolve,2500))]);
       }
-      chunks=[];drawProgram();
-      const videoStream=canvas.captureStream(24);
-      recordStream=new MediaStream([...videoStream.getVideoTracks(),...destination.stream.getAudioTracks().map(track=>track.clone())]);
-      recorder=createShowRecorder(recordStream,mime);
+      chunks=[];
+      recorder=createShowRecorder(mime);
+      const videoStream=recordStream;
       recorder.ondataavailable=e=>{if(e.data?.size)chunks.push(e.data)};
       recorder.onerror=e=>status('Recording error: '+(e.error?.message||'Check phone storage and try again.'));
       recorder.onstop=async()=>{
@@ -4509,7 +4535,7 @@ refresh();
         console.error('Recording finalization:',err);
        }
       };
-      recorder.start(1000);startTime=Date.now();
+      recorder.start(1000);startTime=Date.now();lastProgramDraw=performance.now();lastDisplayedSecond=-1;
       drawProgram();videoStream.getVideoTracks()[0]?.requestFrame?.();
       recordButtons('recording');
       $('rtrnVideoDownload').hidden=true;
