@@ -623,6 +623,16 @@ body.output-mode .rtrn-audio-mix{display:none!important}
 .rtrn-record-top .rtrn-quick-audio .rtrn-volume-step .btn{width:44px;min-width:44px;min-height:44px;padding:0;font-size:17px;line-height:1}
 .rtrn-quick-audio .rtrn-volume-step output{font-size:10px;white-space:nowrap}
 @media(max-width:359px){.rtrn-quick-audio #rtrnMicQuick{flex:1 1 100%}.rtrn-quick-audio .rtrn-audio-mix{max-width:none}}
+/* Compact, read-only production telemetry. Never overlay the output canvas. */
+.rtrn-production{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;padding:5px 8px;border:1px solid #76568c;border-radius:9px;background:#20172e;color:#e7dfef;font-size:11px;font-weight:700;line-height:1.4;min-width:0}
+.rtrn-production [data-state="on"],.rtrn-production [data-state="saved"]{color:#a5efbe}
+.rtrn-production [data-state="recording"],.rtrn-production [data-state="error"]{color:#ff9bac}
+.rtrn-production [data-state="saving"],.rtrn-production [data-state="starting"],.rtrn-production [data-state="warning"]{color:#ffd18c}
+.rtrn-production [data-state="off"],.rtrn-production [data-state="idle"]{color:#c9c1d5}
+#rtrnProductionTime{font-variant-numeric:tabular-nums}
+.rtrn-production-channel{display:inline-flex;align-items:center;gap:5px;max-width:100%;flex-wrap:wrap}
+.rtrn-production meter{width:60px;height:12px;accent-color:#a5efbe}
+body.output-mode .rtrn-production{display:none!important}
 /* Keep show layout and invitation shortcuts beside the music mixer. */
 .rtrn-record-top .rtrn-quick-audio .rtrn-quickbar{display:flex;flex:1 1 264px;flex-wrap:wrap;align-items:stretch;gap:4px;width:auto;min-width:min(100%,264px);margin:0}
 .rtrn-record-top .rtrn-quick-audio .rtrn-quickbar .btn{flex:1 1 84px;min-width:0;min-height:44px;padding:3px 8px;font-size:12px;line-height:1.2;white-space:normal}
@@ -719,7 +729,14 @@ body:not(.output-mode) .rtrn-quick-audio #rtrnQuickStatus{flex:1 1 100%;order:1;
 <button class="btn" id="rtrnLiveQuick" type="button">Live set</button>
 <button class="btn" id="rtrnBleepQuick" type="button">🔇 Bleep words</button>
 <span aria-live="polite" id="rtrnQuickStatus" role="status">Ready to record.</span>
-</div></div></div><p class="mini" id="rtrnMicQuickStatus" role="status">Mic enabled for recording. Music and camera are independent.</p><p class="rtrn-save-feedback" id="rtrnSaveFeedback" role="status" aria-live="polite">Ready. Record a short test show first.</p><div class="rtrn-save-actions" id="rtrnSaveActions" hidden><a id="rtrnDownloadQuick" class="btn btn-green" hidden>⬇ Download finished show</a><button id="rtrnOpenSavedQuick" class="btn" type="button" hidden>📼 Open Saved Recordings</button></div><label class="rtrn-show-title" for="rtrnShowTitle">Show title (optional)<input id="rtrnShowTitle" maxlength="80" type="text" placeholder="Example: Corina Interview" autocomplete="off"/></label><details id="rtrnAudioSetup" class="rtrn-audio-setup"><summary>🔊 Audio &amp; Bluetooth Setup</summary><label><input type="checkbox" id="rtrnHDEnabled" checked/> Enhanced recording sound</label><label><input type="checkbox" id="rtrnHDDuck"/> Automatically lower music while speaking</label><p id="rtrnHDStatus" class="mini" role="status" data-backend="idle">Enhanced sound starts with your next recording.</p><p class="mini">Pair your speaker, headphones or headset in Android or Windows Bluetooth settings first. Return here and refresh devices. If speaker selection is unavailable, use your device's system audio output.</p><label for="rtrnAudioOutput">Speaker / headphones</label><select id="rtrnAudioOutput"><option value="">System default speaker</option></select><label for="rtrnAudioInput">Recording microphone</label><select id="rtrnAudioInput"><option value="">System default microphone</option></select><div class="rtrn-action-grid"><button class="btn" id="rtrnAudioRefresh" type="button">Refresh devices</button><button class="btn" id="rtrnAudioChooseOutput" type="button" hidden>Choose speaker</button><button class="btn" id="rtrnAudioSpeakerTest" type="button">Test speaker</button><button class="btn" id="rtrnAudioMicTest" type="button">Test microphone</button><button class="btn" id="rtrnAudioMicStop" type="button" disabled>Stop mic test</button></div><label for="rtrnAudioMeter">Microphone test level</label><meter id="rtrnAudioMeter" min="0" max="100" value="0" style="width:100%"></meter><p class="mini" id="rtrnAudioStatus" role="status">System audio output is used until you select another supported device. Microphone test is local and not recorded.</p></details><div class="stage-row"><div class="scene-status" id="sceneStatus">Selected: <strong>Recognition News Desk</strong></div><div class="control-quick"><button class="btn" id="prompterButton">📝 Show Script / Plan</button></div>
+</div></div>
+<section class="rtrn-production" id="rtrnProductionDashboard" aria-label="Production dashboard">
+  <span id="rtrnProductionPhase" data-state="idle">Ready</span><span id="rtrnProductionTime" aria-label="Elapsed recording time">00:00:00</span>
+  <span id="rtrnProductionCamera" data-state="off">Camera off</span>
+  <span class="rtrn-production-channel"><span id="rtrnProductionMic" data-state="idle">Mic standby</span><meter id="rtrnProductionMicMeter" min="0" max="1" low="0.1" high="0.9" optimum="0.5" value="0" aria-label="Host microphone input peak"></meter></span>
+  <span class="rtrn-production-channel"><span id="rtrnProductionMusic" data-state="off">Music off</span><meter id="rtrnProductionMusicMeter" min="0" max="1" low="0.1" high="0.9" optimum="0.5" value="0" aria-label="Music bus peak before automatic ducking"></meter></span>
+  <span id="rtrnProductionSave" data-state="idle" role="status">Not saved yet</span>
+</section></div><p class="mini" id="rtrnMicQuickStatus" role="status">Mic enabled for recording. Music and camera are independent.</p><p class="rtrn-save-feedback" id="rtrnSaveFeedback" role="status" aria-live="polite">Ready. Record a short test show first.</p><div class="rtrn-save-actions" id="rtrnSaveActions" hidden><a id="rtrnDownloadQuick" class="btn btn-green" hidden>⬇ Download finished show</a><button id="rtrnOpenSavedQuick" class="btn" type="button" hidden>📼 Open Saved Recordings</button></div><label class="rtrn-show-title" for="rtrnShowTitle">Show title (optional)<input id="rtrnShowTitle" maxlength="80" type="text" placeholder="Example: Corina Interview" autocomplete="off"/></label><details id="rtrnAudioSetup" class="rtrn-audio-setup"><summary>🔊 Audio &amp; Bluetooth Setup</summary><label><input type="checkbox" id="rtrnHDEnabled" checked/> Enhanced recording sound</label><label><input type="checkbox" id="rtrnHDDuck"/> Automatically lower music while speaking</label><p id="rtrnHDStatus" class="mini" role="status" data-backend="idle">Enhanced sound starts with your next recording.</p><p class="mini">Pair your speaker, headphones or headset in Android or Windows Bluetooth settings first. Return here and refresh devices. If speaker selection is unavailable, use your device's system audio output.</p><label for="rtrnAudioOutput">Speaker / headphones</label><select id="rtrnAudioOutput"><option value="">System default speaker</option></select><label for="rtrnAudioInput">Recording microphone</label><select id="rtrnAudioInput"><option value="">System default microphone</option></select><div class="rtrn-action-grid"><button class="btn" id="rtrnAudioRefresh" type="button">Refresh devices</button><button class="btn" id="rtrnAudioChooseOutput" type="button" hidden>Choose speaker</button><button class="btn" id="rtrnAudioSpeakerTest" type="button">Test speaker</button><button class="btn" id="rtrnAudioMicTest" type="button">Test microphone</button><button class="btn" id="rtrnAudioMicStop" type="button" disabled>Stop mic test</button></div><label for="rtrnAudioMeter">Microphone test level</label><meter id="rtrnAudioMeter" min="0" max="100" value="0" style="width:100%"></meter><p class="mini" id="rtrnAudioStatus" role="status">System audio output is used until you select another supported device. Microphone test is local and not recorded.</p></details><div class="stage-row"><div class="scene-status" id="sceneStatus">Selected: <strong>Recognition News Desk</strong></div><div class="control-quick"><button class="btn" id="prompterButton">📝 Show Script / Plan</button></div>
 <section id="rtrnLiveGuestTools" class="rtrn-v6-inline" aria-label="Live guest invitation" hidden>
 <strong>Invite one phone guest to this scene</strong>
 <p class="mini">Create a room, then copy the invite and send it privately. Your guest opens it in their browser and allows their camera and mic. Keep this tab open.</p>
@@ -4148,7 +4165,7 @@ refresh();
   const level=(v,fallback,max=100)=>Number.isFinite(Number(v))?Math.max(0,Math.min(max,Number(v))):fallback;
   // Separate program buses: microphone and guest speech, music, and effects.
   // Do not use the device's speaker volume as a recording mixer.
-  let voiceBus=null,musicBus=null,voiceMeter=null,effectsBus=null,voiceCompressor=null;
+  let voiceBus=null,musicBus=null,voiceMeter=null,musicMeter=null,effectsBus=null,voiceCompressor=null;
   let standardProgram=null,standardMusic=null,hdProgram=null,hdMusic=null,hdNode=null,hdAttempt=null,hdBackend="pending",hdActive=false,hdFault=false;
   const hdStatus=$("rtrnHDStatus"),hdEnabled=$("rtrnHDEnabled"),hdDuck=$("rtrnHDDuck");
   function reportHD(backend,message){hdStatus.dataset.backend=backend;hdStatus.textContent=message;}
@@ -4236,7 +4253,7 @@ refresh();
     if(audioCtx)return;
     if(!ctxType)throw Error('Web Audio is unavailable.');
     audioCtx=new ctxType();destination=audioCtx.createMediaStreamDestination();
-    voiceBus=audioCtx.createGain();musicBus=audioCtx.createGain();voiceMeter=audioCtx.createAnalyser();
+    voiceBus=audioCtx.createGain();musicBus=audioCtx.createGain();voiceMeter=audioCtx.createAnalyser();musicMeter=audioCtx.createAnalyser();musicBus.connect(musicMeter);
     voiceCompressor=audioCtx.createDynamicsCompressor();
     effectsBus=audioCtx.createGain();standardProgram=audioCtx.createGain();standardMusic=audioCtx.createGain();hdProgram=audioCtx.createGain();hdMusic=audioCtx.createGain();
     hdProgram.gain.value=0;hdMusic.gain.value=0;
@@ -4478,12 +4495,58 @@ refresh();
   micQuick.addEventListener('click',()=>{silentMic.checked=!silentMic.checked;void changeMic();});
   silentMic.addEventListener('change',()=>{void changeMic();});
   syncMicControl();
+  // Only read existing capture state; no new permission requests or audible routes.
+  let productionPhase='idle',productionSave='Not saved yet',productionSaveState='idle',productionSeconds=0;
+  const productionBuffers=new WeakMap();
+  function productionLabel(id,value,state){
+    const node=$(id);
+    if(node.textContent!==value)node.textContent=value;
+    if(node.dataset.state!==state)node.dataset.state=state;
+  }
+  function productionPeak(analyser){
+    if(!analyser||audioCtx?.state!=='running')return 0;
+    let data=productionBuffers.get(analyser);
+    if(!data||data.length!==analyser.fftSize){data=new Float32Array(analyser.fftSize);productionBuffers.set(analyser,data);}
+    analyser.getFloatTimeDomainData(data);
+    let peak=0;for(const sample of data)if(Number.isFinite(sample))peak=Math.max(peak,Math.abs(sample));
+    return Math.min(1,peak);
+  }
+  function updateProduction(){
+    if(document.hidden)return;
+    const active=recorder?.state==='recording'&&productionPhase==='recording';
+    if(active)productionSeconds=Math.max(0,Math.floor((Date.now()-startTime)/1000));
+    const clock=[Math.floor(productionSeconds/3600),Math.floor(productionSeconds/60)%60,productionSeconds%60].map(v=>String(v).padStart(2,'0')).join(':');
+    if($('rtrnProductionTime').textContent!==clock)$('rtrnProductionTime').textContent=clock;
+    const phase=productionPhase;
+    productionLabel('rtrnProductionPhase',({idle:'Ready',starting:'Starting…',recording:'● REC',saving:'Saving…',error:'Recording error'})[phase]||'Ready',phase);
+    const cameraOn=!!stream?.getVideoTracks().some(t=>t.readyState==='live'&&t.enabled&&!t.muted);
+    productionLabel('rtrnProductionCamera',cameraOn?'Camera on':cameraPending?'Camera starting':'Camera off',cameraOn?'on':cameraPending?'starting':'off');
+    const micOn=!silentMic.checked&&!!micStream?.getAudioTracks().some(t=>t.readyState==='live'&&t.enabled&&!t.muted);
+    const micText=silentMic.checked?'Mic muted':micOn?'Mic on':micStarting?'Mic starting':active?'Mic unavailable':'Mic standby';
+    productionLabel('rtrnProductionMic',micText,micOn?'on':silentMic.checked?'off':micStarting?'starting':active?'warning':'idle');
+    $('rtrnProductionMicMeter').value=micOn?productionPeak(hostChain?.meter):0;
+    const player=$('musicPlayer');
+    const playing=!!player&&!player.paused&&!player.ended&&!player.muted&&player.readyState>=2;
+    const metered=playing&&wired.has(player)&&audioCtx?.state==='running';
+    const musicText=!playing?'Music off':mix.music===0?'Music muted':metered?'Music on':'Music preview';
+    productionLabel('rtrnProductionMusic',musicText,playing&&mix.music>0?'on':'off');
+    $('rtrnProductionMusicMeter').value=metered?productionPeak(musicMeter):0;
+    $('rtrnProductionMusicMeter').title=playing&&!metered?'Live level is available when music is connected to the recording mixer.':'Music bus peak before automatic ducking';
+    productionLabel('rtrnProductionSave',productionSave,productionSaveState);
+  }
+  function setProductionSave(label,state){productionSave=label;productionSaveState=state;updateProduction();}
+  setInterval(updateProduction,200);
+  document.addEventListener('visibilitychange',updateProduction);
   function recordButtons(phase){
+    productionPhase=phase;
+    if(phase==='starting'){productionSeconds=0;setProductionSave('Not saved yet','idle');}
+    if(phase==='saving'){productionSeconds=Math.max(0,Math.floor((Date.now()-startTime)/1000));setProductionSave('Saving…','saving');}
     const starting=phase==='starting',active=phase==='recording',saving=phase==='saving';
     recordingBusy=starting||saving;syncMicControl();
     const lock=starting||active||saving;hdEnabled.disabled=lock;qualitySelect.disabled=lock;audioInput.disabled=lock;$('rtrnAudioMicTest').disabled=lock;
     for(const id of ['rtrnRecordStart','rtrnRecordQuick'])$(id).disabled=starting||active||saving;
     for(const id of ['rtrnRecordStop','rtrnStopRecordQuick'])$(id).disabled=!active;
+    updateProduction();
   }
   async function startRecording(){
     if(window.RTRNInterviewRehearsalActive?.()){status('End interview rehearsal before starting a recording.');return}
@@ -4516,14 +4579,14 @@ refresh();
       recorder=createShowRecorder(mime);
       const videoStream=recordStream;
       recorder.ondataavailable=e=>{if(e.data?.size)chunks.push(e.data)};
-      recorder.onerror=e=>status('Recording error: '+(e.error?.message||'Check phone storage and try again.'));
+      recorder.onerror=e=>{productionPhase='error';setProductionSave('Recording error','error');status('Recording error: '+(e.error?.message||'Check phone storage and try again.'));};
       recorder.onstop=async()=>{
        try{
         cancelAnimationFrame(raf);videoStream.getTracks().forEach(t=>t.stop());
         micStream?.getTracks().forEach(t=>t.stop());micStream=null;
         micSource?.disconnect();disconnectHostChain();voiceGain?.disconnect();micSource=null;voiceGain=null;wireRemoteVoice();
         recordStream?.getTracks().forEach(t=>t.stop());recordStream=null;
-        if(!chunks.length){recordButtons('idle');status('No video was captured. Please try a short test.');return}
+        if(!chunks.length){recordButtons('idle');setProductionSave('No video saved','error');status('No video was captured. Please try a short test.');return}
         const type=recorder.mimeType||mime;
         let blob=new Blob(chunks,{type});chunks=[];
         let seekWarning='';try{blob=await window.RTRNFinalizeShow(blob)}catch(err){seekWarning=' Original saved; rewind may be limited.';console.warn('WebM finalization:',err)}
@@ -4543,10 +4606,12 @@ refresh();
         try{saved=await window.RTRNShowLibrary?.saveRecording(blob,link.download,poster)===true}catch(err){console.warn('Library save:',err)}
         $('rtrnOpenSavedQuick').hidden=!saved;
         recordButtons('idle');
+        setProductionSave(saved?'Saved in browser':'Download required',saved?'saved':'warning');
         status(saved?'Show saved in this browser. Open Saved Recordings or tap Download for a separate copy.'+seekWarning:
           'Could not save to the browser library. Tap Download finished show below before leaving this page.'+seekWarning,!saved);
        }catch(err){
         recordButtons('idle');
+        setProductionSave('Save failed','error');
         status('Could not finish the recording: '+(err?.message||'Browser storage or memory error')+'. Keep this tab open and try a shorter show.',true);
         console.error('Recording finalization:',err);
        }
@@ -4564,6 +4629,7 @@ refresh();
       micSource?.disconnect();disconnectHostChain();voiceGain?.disconnect();micSource=null;voiceGain=null;wireRemoteVoice();
       recordStream?.getTracks().forEach(t=>t.stop());recordStream=null;
       recordButtons('idle');
+      setProductionSave('Recording failed','error');
       status('Could not start the show recording: '+(err.message||'Allow microphone access and try again.'));
     }
   }
