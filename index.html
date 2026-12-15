@@ -3111,6 +3111,19 @@ function drawFramePhotos(){
  const oldVideos=new Map(Array.from(surface.querySelectorAll('video[data-frame-id]')).map(v=>[v.dataset.frameId,v]));
  const activeEls=new Set();
  for(const def of frameLayout[art]||[]){
+  // The drive-in uses the movie screen for cameras OR frame media, never both.
+  // Keep the saved media intact for photo-only mode, but stop any covered video/audio.
+  const blankDriveIn=def.id==='drive-in-movie-screen'&&state.driveInMovieLayout!==0;
+  if(blankDriveIn){
+   let matte=surface.querySelector(`[data-frame-id="${def.id}"]`);
+   if(!matte){matte=document.createElement('div');matte.className='frame-portrait';matte.dataset.frameId=def.id;surface.appendChild(matte);}
+   const [x,y,w,h]=def.box;
+   Object.assign(matte.style,{left:x+'%',top:y+'%',width:w+'%',height:h+'%',clipPath:def.shape,background:projectionScreenFrame(def.id).matte});
+   matte.dataset.cameraMatte='true';
+   matte.replaceChildren();
+   activeEls.add(def.id);
+   continue;
+  }
   const item=normalizeItem(saved[def.id]); const mode=largeFrames.has(def.id)?item.mode||'photo':'photo';
   let url=null;
   if(mode==='video'){
@@ -3127,6 +3140,7 @@ function drawFramePhotos(){
   let d=layer.querySelector(`[data-frame-id="${def.id}"]`);
   if(!url&&!def.table){if(d)d.remove();continue}
   if(!d){d=document.createElement('div');d.className='frame-portrait'+(def.table?' table-photo':'');d.dataset.frameId=def.id;layer.appendChild(d)}
+  delete d.dataset.cameraMatte;
   const imgW=art.startsWith('cozy')?828:art==='originalPodcast'||art==='originalLive'?1672:1279, imgH=art.startsWith('cozy')?463:art==='originalPodcast'||art==='originalLive'?941:720;
   const [x,y,w,h]=def.box;
   d.style.left=(def.percent?x:x/imgW*100)+'%';d.style.top=(def.percent?y:y/imgH*100)+'%';
@@ -4028,6 +4042,11 @@ refresh();
       w:b.width/s.width*1280,h:b.height/s.height*720};
   }
   function drawFrameNode(node){
+    if(node.dataset.cameraMatte==='true'){
+      const b=relativeBox(node),projection=projectionScreenFrame(node.dataset.frameId);
+      if(projection){ctx.save();ctx.fillStyle=projection.matte;ctx.fillRect(b.x,b.y,b.w,b.h);ctx.restore();}
+      return;
+    }
     const img=node.querySelector('img,video');if(!img)return;
     const b=relativeBox(node);
     const isLogo=['news-big','original-podcast-logo','original-live-screen'].includes(node.dataset.frameId);
