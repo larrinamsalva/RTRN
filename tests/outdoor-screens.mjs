@@ -75,7 +75,19 @@ try{
    await page.reload();await fit(page,0);
    await page.waitForFunction(sel=>document.querySelector(sel)?.naturalWidth,sel);
    await layout.selectOption(String(spec.limit));await fit(page,spec.limit);
-   assert(await page.locator(sel).isVisible(),'Photo also works behind cameras');
+   if(spec.id==='drive-in-movie'){
+    const matte=page.locator('#framePortraits [data-frame-id="drive-in-movie-screen"][data-camera-matte="true"]');
+    await matte.waitFor({state:'visible'});
+    assert.equal(await matte.locator('img,video').count(),0,'No hidden media behind drive-in cameras');
+    await layout.selectOption('1');await fit(page,1);
+    await matte.waitFor({state:'visible'});
+    assert.equal(await matte.locator('img,video').count(),0,'Solo drive-in also has a clean screen');
+    await layout.selectOption('0');await fit(page,0);
+    await page.waitForFunction(sel=>document.querySelector(sel)?.naturalWidth,sel);
+    assert(await page.locator(sel).isVisible(),'Saved photo returns in photo-only mode');
+    await layout.selectOption(String(spec.limit));await fit(page,spec.limit);
+    await matte.waitFor({state:'visible'});
+   }else assert(await page.locator(sel).isVisible(),'Photo also works behind cameras');
    if(name==='phone'){
     for(const [w,h] of [[320,640],[412,915],[844,390]]){
      await page.setViewportSize({width:w,height:h});await fit(page,spec.limit);
