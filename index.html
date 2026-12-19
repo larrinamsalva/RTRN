@@ -1062,6 +1062,7 @@ body.output-mode #rtrnMovieControls{display:none!important}
 <div class="rtrn-v6-inline" id="rtrnExtraGuestTools" hidden><strong>🛋️ Additional guest cameras</strong><p class="mini">Each chair accepts a local camera, a muted video clip or an optional photo. Live audio comes from the studio microphone. Remote calls still use the separate hosted guest room.</p><fieldset id="rtrnGuestTools3"><legend>Guest 2 · seat 3</legend><label for="rtrnSeatCamera3">Camera source</label><select id="rtrnSeatCamera3"><option value="">Choose camera</option></select><div class="rtrn-action-grid"><button class="btn" id="rtrnSeatRefresh3" type="button">Refresh cameras</button><button class="btn btn-green" id="rtrnSeatStart3" type="button">Start camera</button><button class="btn" id="rtrnSeatStop3" type="button">Stop video</button></div><label for="rtrnSeatClip3">Or choose a video clip</label><input accept="video/*" id="rtrnSeatClip3" type="file"/><label for="rtrnSeatFile3">Optional guest photo</label><input accept="image/*" id="rtrnSeatFile3" type="file"/><p class="mini" id="rtrnSeatStatus3" role="status">Video off.</p><label for="rtrnSeatX3">Left / right</label><input type="range" id="rtrnSeatX3" min="0" max="95" value="55"><label for="rtrnSeatY3">Up / down</label><input type="range" id="rtrnSeatY3" min="4" max="70" value="32"><label for="rtrnSeatSize3">Video size</label><input type="range" id="rtrnSeatSize3" min="12" max="45" value="17"></fieldset><fieldset id="rtrnGuestTools4"><legend>Guest 3 · seat 4</legend><label for="rtrnSeatCamera4">Camera source</label><select id="rtrnSeatCamera4"><option value="">Choose camera</option></select><div class="rtrn-action-grid"><button class="btn" id="rtrnSeatRefresh4" type="button">Refresh cameras</button><button class="btn btn-green" id="rtrnSeatStart4" type="button">Start camera</button><button class="btn" id="rtrnSeatStop4" type="button">Stop video</button></div><label for="rtrnSeatClip4">Or choose a video clip</label><input accept="video/*" id="rtrnSeatClip4" type="file"/><label for="rtrnSeatFile4">Optional guest photo</label><input accept="image/*" id="rtrnSeatFile4" type="file"/><p class="mini" id="rtrnSeatStatus4" role="status">Video off.</p><label for="rtrnSeatX4">Left / right</label><input type="range" id="rtrnSeatX4" min="0" max="95" value="55"><label for="rtrnSeatY4">Up / down</label><input type="range" id="rtrnSeatY4" min="4" max="70" value="32"><label for="rtrnSeatSize4">Video size</label><input type="range" id="rtrnSeatSize4" min="12" max="45" value="17"></fieldset><fieldset id="rtrnGuestTools5"><legend>Guest 4 · seat 5</legend><label for="rtrnSeatCamera5">Camera source</label><select id="rtrnSeatCamera5"><option value="">Choose camera</option></select><div class="rtrn-action-grid"><button class="btn" id="rtrnSeatRefresh5" type="button">Refresh cameras</button><button class="btn btn-green" id="rtrnSeatStart5" type="button">Start camera</button><button class="btn" id="rtrnSeatStop5" type="button">Stop video</button></div><label for="rtrnSeatClip5">Or choose a video clip</label><input accept="video/*" id="rtrnSeatClip5" type="file"/><label for="rtrnSeatFile5">Optional guest photo</label><input accept="image/*" id="rtrnSeatFile5" type="file"/><p class="mini" id="rtrnSeatStatus5" role="status">Video off.</p><label for="rtrnSeatX5">Left / right</label><input type="range" id="rtrnSeatX5" min="0" max="95" value="55"><label for="rtrnSeatY5">Up / down</label><input type="range" id="rtrnSeatY5" min="4" max="70" value="32"><label for="rtrnSeatSize5">Video size</label><input type="range" id="rtrnSeatSize5" min="12" max="45" value="17"></fieldset><button class="btn" id="rtrnClearSeatPhotos" type="button">Clear extra seat photos</button></div><button class="btn" id="rtrnResetPositions" type="button">Reset host positions</button>
 <h3>Tribute photo</h3>
 <label for="rtrnTributeFile">Choose the person's photo</label><input accept="image/*" id="rtrnTributeFile" type="file"/>
+<button class="btn" id="rtrnRemoveTribute" type="button" disabled>Remove guest / tribute photo</button>
 <label for="rtrnTributeName">Name for tribute card</label><input id="rtrnTributeName" maxlength="60" placeholder="Name or short dedication" type="text"/>
 <div class="switch-line"><span>Show tribute photo</span><input id="rtrnShowTribute" type="checkbox"/></div>
 <div class="rtrn-position-grid"><div><label for="rtrnTributeX">Photo left / right</label><input id="rtrnTributeX" max="78" min="0" type="range" value="48"/></div><div><label for="rtrnTributeSize">Photo size</label><input id="rtrnTributeSize" max="40" min="12" type="range" value="21"/></div></div>
@@ -3591,7 +3592,7 @@ refresh();
   const save = () => {try{localStorage.setItem(hostKey,JSON.stringify(conf))}catch(_){}};
   const stage = $('stage'), desk = $('rtrnOriginalDesk'), firstBox = $('cameraBox');
   const secondBox = $('rtrnSecondBox'), secondVideo = $('rtrnSecondVideo'), secondCanvas = $('rtrnSecondCanvas');
-  let secondStream = null, secondFileURL = '', secondLoop = 0, tributeURL = '', secondGeneration=0;
+  let secondStream = null, secondFileURL = '', secondLoop = 0, tributeURL = '', secondGeneration=0, tributeGeneration=0;
   // Four-seat artwork defines each chair separately. Share the video height
   // with the extra-guest renderer so the row stays aligned at every width.
   const panelSeatPresets={
@@ -3892,10 +3893,15 @@ refresh();
     $('rtrnSecondPortrait').hidden=!portraitScene()||!showSecond||sourceReady()||!$('rtrnSecondPortrait').getAttribute('src');
     const tribute=$('rtrnTribute');
     tribute.hidden=isProjection()||!(tributeURL&&conf.showTribute);
-    tribute.style.left=inRange(conf.tributeX,0,78)+'%';
-    tribute.style.top=inRange(conf.tributeY,4,60)+'%';
-    tribute.style.width=inRange(conf.tributeSize,12,40)+'%';
-    tribute.style.height=Math.round(inRange(conf.tributeSize,12,40)*1.12)+'%';
+    const portrait=$('rtrnTributeImage');
+    const width=inRange(conf.tributeSize,12,40);
+    // Size the photo area for its natural aspect ratio on the 16:9 stage.
+    const height=portrait.naturalWidth&&portrait.naturalHeight?inRange(width*(16/9)*portrait.naturalHeight/portrait.naturalWidth/.78,12,56):Math.round(width*1.12);
+    tribute.style.left=inRange(conf.tributeX,0,100-width)+'%';
+    tribute.style.top=inRange(conf.tributeY,4,100-height)+'%';
+    tribute.style.width=width+'%';
+    tribute.style.height=height+'%';
+    $('rtrnRemoveTribute').disabled=!conf.tributeId&&!tributeURL&&!$('rtrnTributeFile').value;
     $('rtrnTributeCaption').textContent=conf.tributeName||'Roads to Recognition';
     syncCameraButtons();
     $('rtrnSoloQuick').classList.toggle('btn-primary',layout==='solo'&&!photoOnly());
@@ -3974,22 +3980,36 @@ refresh();
     if(conf.layout==='together')Object.assign(conf,{oneX:13,oneY:15,oneSize:73});
     save();syncControls();paintHostLayers();
   });
-  async function loadTribute(id){
-    const item=await window.RTRNMediaLibrary.getItem(id);
-    if(!item){conf.tributeId='';conf.showTribute=false;save();paintHostLayers();return}
-    tributeURL=await window.RTRNMediaLibrary.getPhotoURL(id);
-    $('rtrnTributeImage').src=tributeURL;
+  function clearTribute(){
+    ++tributeGeneration;
+    tributeURL='';
+    conf.tributeId='';conf.showTribute=false;
+    $('rtrnTributeImage').removeAttribute('src');
+    $('rtrnTributeFile').value='';
+    save();syncControls();paintHostLayers();
+  }
+  $('rtrnRemoveTribute').addEventListener('click',clearTribute);
+  $('rtrnTributeImage').addEventListener('load',paintHostLayers);
+  async function loadTribute(id,generation=++tributeGeneration){
+    const url=await window.RTRNMediaLibrary.getPhotoURL(id);
+    if(generation!==tributeGeneration||conf.tributeId!==id)return;
+    if(!url){clearTribute();return}
+    tributeURL=url;
+    $('rtrnTributeImage').src=url;
     paintHostLayers();
   }
   $('rtrnTributeFile').addEventListener('change',async e=>{
     const file=e.target.files?.[0];if(!file)return;
-    if(!file.type.startsWith('image/')){alert('Choose a photo file.');return}
+    if(!file.type.startsWith('image/')){alert('Choose a photo file.');e.target.value='';return}
+    const generation=++tributeGeneration;
+    $('rtrnRemoveTribute').disabled=false;
     try{
       const item=await window.RTRNMediaLibrary.addFile('photo',file);
+      if(generation!==tributeGeneration)return;
       conf.tributeId=item.id;conf.showTribute=true;save();syncControls();
-      await loadTribute(item.id);
-    }catch(err){alert('Could not save this photo on your device: '+err.message)}
-    e.target.value='';
+      await loadTribute(item.id,generation);
+    }catch(err){if(generation===tributeGeneration)alert('Could not save this photo on your device: '+err.message)}
+    finally{if(generation===tributeGeneration){e.target.value='';paintHostLayers()}}
   });
   if(conf.tributeId)loadTribute(conf.tributeId).catch(()=>{});
   window.addEventListener('rtrn-media-updated',e=>{
@@ -4161,8 +4181,15 @@ refresh();
       const b=relativeBox(tribute);
       ctx.fillStyle='#e4b36f';ctx.fillRect(b.x,b.y,b.w,b.h);
       ctx.fillStyle='#1b1831';ctx.fillRect(b.x+4,b.y+4,b.w-8,b.h-8);
-      drawCover($('rtrnTributeImage'),b.x+7,b.y+7,b.w-14,b.h*.78-7);
-      title(conf.tributeName||'Roads to Recognition',b.x+9,b.y+b.h-11,Math.min(20,b.w/10));
+      // Match the preview's actual image area and contain fit, without cutting off faces.
+      const img=$('rtrnTributeImage'),photo=relativeBox(img),caption=relativeBox($('rtrnTributeCaption'));
+      const scale=Math.min(photo.w/img.naturalWidth,photo.h/img.naturalHeight);
+      const w=img.naturalWidth*scale,h=img.naturalHeight*scale;
+      ctx.fillStyle='#221c32';ctx.fillRect(photo.x,photo.y,photo.w,photo.h);
+      ctx.drawImage(img,photo.x+(photo.w-w)/2,photo.y+(photo.h-h)/2,w,h);
+      ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';
+      title(conf.tributeName||'Roads to Recognition',caption.x+caption.w/2,caption.y+caption.h/2,Math.min(20,caption.h*.7), '#fff',800,caption.w);
+      ctx.restore();
     }
     if(!photoOnly())drawHost(firstBox,$('cameraVideo'),$('cameraCanvas'),true);
     // Record the guest ONLY when the guest box is actually visible on Stage.
