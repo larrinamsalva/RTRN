@@ -1226,7 +1226,8 @@ try {
   });
   assert(Math.abs(customPlacement.seat.x-55)<1&&Math.abs(customPlacement.seat.y-37.5)<1,'Click centers selected guest box on the chosen point');
   assert.equal(customPlacement.seat.size,20);assert.equal(customPlacement.seat.height,25);
-  assert.deepEqual(customPlacement.stage,customPlacement.seat,'The actual guest video matches the saved visual placement');
+  // CSS serialization rounds percentages to a few decimal places; require a visual match within 0.01%.
+  for(const key of ['x','y','size','height'])assert(Math.abs(customPlacement.stage[key]-customPlacement.seat[key])<.01,'The actual guest video matches saved placement: '+key);
   await desktop.locator('#rtrnPlacementCount').selectOption('4');
   await desktop.locator('#rtrnPlacementCount').selectOption('5');
   await desktop.locator('#rtrnPlacementDone').click();
@@ -1243,7 +1244,8 @@ try {
   assert(await desktop.locator('#rtrnSeatPlaceholder5').isVisible());
   await desktop.reload();
   await desktop.waitForFunction(()=>document.getElementById('rtrnCustomSeatCount').value==='5'&&!document.getElementById('rtrnSeatPlaceholder5').hidden);
-  assert.deepEqual(await desktop.locator('#rtrnSeatPlaceholder5').evaluate(el=>({x:parseFloat(el.style.left),y:parseFloat(el.style.top),size:parseFloat(el.style.width),height:parseFloat(el.style.height)})),customPlacement.stage,'Visual placement survives reload');
+  const reloadedPlacement=await desktop.locator('#rtrnSeatPlaceholder5').evaluate(el=>({x:parseFloat(el.style.left),y:parseFloat(el.style.top),size:parseFloat(el.style.width),height:parseFloat(el.style.height)}));
+  for(const key of ['x','y','size','height'])assert(Math.abs(reloadedPlacement[key]-customPlacement.stage[key])<.01,'Visual placement survives reload: '+key);
   console.log('Custom scene seating from one to five, fifth camera, solo and saved count passed.');
   // Generate a local talking-guest fixture with both video and audio.
   const guestBytes=Buffer.from(await desktop.evaluate(async()=>{
