@@ -146,6 +146,32 @@ try {
   }
   await page.setViewportSize({width:390,height:844});
   console.log('Phone portrait, landscape and horizontal overflow checks passed.');
+  // A creator's name is private to their browser; reset must retain the original studio.
+  await page.locator('#rtrnBrandOpen').tap();
+  await page.locator('#rtrnBrandName').fill('Sunshine Podcast Network');
+  await page.locator('#rtrnBrandShort').fill('SPN');
+  await page.locator('#rtrnBrandForm button[type=submit]').tap();
+  assert.match(await page.locator('.branding h1').innerText(),/Sunshine Podcast Network/);
+  assert.match(await page.locator('#networkMark .mark').innerText(),/SPN/);
+  assert.equal(await page.locator('#networkMark .network-name').innerText(),'SUNSHINE PODCAST NETWORK');
+  assert.match(await page.locator('#segmentLabel').innerText(),/SUNSHINE PODCAST NETWORK/);
+  await page.waitForFunction(()=>document.querySelector('[data-frame-id="original-podcast-logo"] img')?.naturalWidth>0);
+  assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('rtrn-v1')).studioName),'Sunshine Podcast Network');
+  await page.reload();
+  await page.waitForFunction(()=>document.title.includes('Sunshine Podcast Network'));
+  assert.match(await page.locator('#networkMark .mark').innerText(),/SPN/);
+  const otherContext=await browser.newContext();
+  try {
+    const other=await otherContext.newPage();await other.goto(url);
+    assert.match(await other.locator('.branding h1').innerText(),/RTRN Studio/);
+  }finally{await otherContext.close();}
+  await page.locator('#rtrnBrandOpen').tap();
+  await page.locator('#rtrnBrandReset').tap();
+  assert.match(await page.locator('.branding h1').innerText(),/RTRN Studio/);
+  assert.match(await page.locator('#networkMark .mark').innerText(),/RTRN/);
+  assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('rtrn-v1')).studioName),'');
+  console.log('Custom branding, scene sign, persistence, browser isolation and reset passed.');
+
   assert.equal(await page.locator('details[open]').count(),0,'All expandable sections start closed on mobile');
   await page.locator('#rtrnControlMap > summary').tap();
   assert.equal(await page.locator('#rtrnControlMap [data-control-section]').count(),12);
