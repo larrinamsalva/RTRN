@@ -1208,6 +1208,29 @@ try {
     await desktop.locator('#rtrnCustomSeatCount').selectOption(String(n));
     await desktop.waitForFunction(({seatIds,n})=>seatIds.filter(id=>{const el=document.getElementById(id);return !el.hidden&&getComputedStyle(el).display!=='none'}).length===n,{seatIds,n});
   }
+  // The uploaded-scene placement editor moves the actual video seats.
+  await desktop.locator('#rtrnPlaceSeatBoxes').click();
+  await desktop.locator('#rtrnPlacementDialog').waitFor({state:'visible'});
+  assert.equal(await desktop.locator('#rtrnPlacementBoxes [data-placement-seat]').count(),5);
+  await desktop.locator('#rtrnPlacementSeat').selectOption('5');
+  for(const [id,value] of [['rtrnPlacementWidth','20'],['rtrnPlacementHeight','25']]){
+    await desktop.locator('#'+id).evaluate((input,v)=>{input.value=v;input.dispatchEvent(new Event('input',{bubbles:true}))},value);
+  }
+  const preview=await desktop.locator('#rtrnPlacementPreview').boundingBox();
+  await desktop.locator('#rtrnPlacementPreview').click({position:{x:preview.width*.65,y:preview.height*.5}});
+  const customPlacement=await desktop.evaluate(()=>{
+    const scene=JSON.parse(localStorage.getItem('rtrn-v1')).scene;
+    const seat=JSON.parse(localStorage.getItem('rtrn-cozy-seats-v6'))[scene].seat5;
+    const box=document.getElementById('rtrnSeatPlaceholder5').style;
+    return {scene,seat,stage:{x:parseFloat(box.left),y:parseFloat(box.top),size:parseFloat(box.width),height:parseFloat(box.height)}};
+  });
+  assert(Math.abs(customPlacement.seat.x-55)<1&&Math.abs(customPlacement.seat.y-37.5)<1,'Click centers selected guest box on the chosen point');
+  assert.equal(customPlacement.seat.size,20);assert.equal(customPlacement.seat.height,25);
+  assert.deepEqual(customPlacement.stage,customPlacement.seat,'The actual guest video matches the saved visual placement');
+  await desktop.locator('#rtrnPlacementCount').selectOption('4');
+  await desktop.locator('#rtrnPlacementCount').selectOption('5');
+  await desktop.locator('#rtrnPlacementDone').click();
+  assert.equal(await desktop.locator('#rtrnSeatPlaceholder5').evaluate(el=>parseFloat(el.style.height)),25,'Changing the seat count preserves existing positions');
   await desktop.locator('#rtrnSeatRefresh5').click();
   await desktop.waitForFunction(()=>document.getElementById('rtrnSeatCamera5').options.length>1);
   await desktop.locator('#rtrnSeatCamera5').selectOption({index:1});
@@ -1220,6 +1243,7 @@ try {
   assert(await desktop.locator('#rtrnSeatPlaceholder5').isVisible());
   await desktop.reload();
   await desktop.waitForFunction(()=>document.getElementById('rtrnCustomSeatCount').value==='5'&&!document.getElementById('rtrnSeatPlaceholder5').hidden);
+  assert.deepEqual(await desktop.locator('#rtrnSeatPlaceholder5').evaluate(el=>({x:parseFloat(el.style.left),y:parseFloat(el.style.top),size:parseFloat(el.style.width),height:parseFloat(el.style.height)})),customPlacement.stage,'Visual placement survives reload');
   console.log('Custom scene seating from one to five, fifth camera, solo and saved count passed.');
   // Generate a local talking-guest fixture with both video and audio.
   const guestBytes=Buffer.from(await desktop.evaluate(async()=>{
