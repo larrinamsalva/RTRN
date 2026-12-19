@@ -1457,11 +1457,14 @@ function rtrnStudioMark(){if(!rtrnCustomBrand())return 'RTRN';const explicit=rtr
 function rtrnBrandText(text){return rtrnCustomBrand()?String(text).replace(/ROADS TO RECOGNITION(?: NETWORK)?|\bRTRN\b/gi,match=>match.toUpperCase()==='RTRN'?rtrnStudioMark():rtrnStudioName().toUpperCase()):text;}
 function rtrnRenderBrand(){
 const custom=rtrnCustomBrand(),name=rtrnStudioName(),short=rtrnStudioMark();
+document.querySelector('.branding h1').style.overflowWrap='anywhere';
 document.querySelector('.branding h1').textContent=(custom?name:'RTRN Studio')+' · Show Control Room';
 document.querySelector('.branding p').textContent=name+' · original sets + four cozy lounges · solo and multi-guest shows · recording';
 document.querySelector('.branding .logo').textContent=Array.from(short)[0]||'R';
-document.querySelector('#networkMark .mark').textContent=short+' ✦';
-document.querySelector('#networkMark .network-name').textContent=name.toUpperCase();
+const markNode=document.querySelector('#networkMark .mark');
+const star=document.createElement('span');star.style.fontSize='.67em';star.textContent='✦';
+markNode.replaceChildren(document.createTextNode(short+' '),star);
+const networkName=document.querySelector('#networkMark .network-name');networkName.textContent=name.toUpperCase();networkName.style.maxWidth='220px';networkName.style.overflowWrap='anywhere';
 document.querySelector('.footer strong').textContent=custom?name:'Roads to Recognition';
 document.title=outputMode?short+' • Program Output':(custom?name:'RTRN Studio')+' · Record, Edit and Replay Shows';
 }
@@ -1567,7 +1570,7 @@ function render(){
  el('musicBars').style.display=s.id==='music'?'flex':'none';
  el('fictionTag').hidden=!(s.id==='comedy'||s.fictional);
  el('segmentLabel').textContent=rtrnBrandText(s.label);
- safeText('headlinePreview',state.headline||s.headline);
+ safeText('headlinePreview',!state.headline||state.headline===s.headline?rtrnBrandText(s.headline):state.headline);
  el('lowerThird').style.display=state.banner?'block':'none';
  el('tickerBox').style.display=state.ticker?'flex':'none';
  el('networkMark').style.display=state.mark?'flex':'none';
@@ -4281,7 +4284,7 @@ refresh();
       ctx.fillStyle='#281447ee';ctx.fillRect(bannerX,595,bannerWidth,79);
       ctx.fillStyle='#f4cb87';ctx.fillRect(bannerX,595,6,79);
       title(rtrnBrandText(scene.label),bannerX+20,619,compactGreen?11:16,'#f4cb87',800,driveIn?400:compactGreen?145:isFourPanel()?235:980);
-      title(state.headline||scene.headline,bannerX+20,653,compactGreen?21:28,'#fff',750,driveIn?400:compactGreen?145:isFourPanel()?235:1090);
+      title(!state.headline||state.headline===scene.headline?rtrnBrandText(scene.headline):state.headline,bannerX+20,653,compactGreen?21:28,'#fff',750,driveIn?400:compactGreen?145:isFourPanel()?235:1090);
     }
     if(state.ticker){
       ctx.fillStyle='#102a25dd';ctx.fillRect(0,683,1280,37);
