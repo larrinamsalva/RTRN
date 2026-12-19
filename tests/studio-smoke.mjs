@@ -88,6 +88,44 @@ async function checkQuickControls(p){
   }
 }
 try {
+  // A dedicated context keeps the test portrait out of the main smoke-test library.
+  const portraitContext=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+  try{
+    const p=await portraitContext.newPage();
+    await p.goto(url);
+    await p.locator('#rtrnRecordQuick').waitFor({state:'visible'});
+    await p.evaluate(()=>pickScene('cozy-2'));
+    await p.locator('#rtrnBroadcastTab').evaluate(el=>el.click());
+    await p.locator('#rtrnSeatsFold').evaluate(el=>el.open=true);
+    const remove=p.locator('#rtrnRemoveTribute');
+    assert(await remove.isVisible(),'Guest / tribute photo has a visible remove control');
+    assert(await remove.isDisabled(),'No selected photo to remove');
+    const png=await p.evaluate(()=>{
+      const c=document.createElement('canvas');c.width=120;c.height=240;
+      const x=c.getContext('2d');x.fillStyle='red';x.fillRect(0,0,120,120);
+      x.fillStyle='blue';x.fillRect(0,120,120,120);
+      return c.toDataURL('image/png').split(',')[1];
+    });
+    await p.locator('#rtrnTributeFile').setInputFiles({name:'test-portrait.png',mimeType:'image/png',buffer:Buffer.from(png,'base64')});
+    await p.waitForFunction(()=>{
+      const card=document.getElementById('rtrnTribute'),img=document.getElementById('rtrnTributeImage');
+      return !card.hidden&&img.naturalHeight===240&&parseFloat(card.style.height)>40;
+    });
+    assert.equal(await p.locator('#rtrnTributeImage').evaluate(img=>getComputedStyle(img).objectFit),'contain');
+    const id=await p.evaluate(()=>JSON.parse(localStorage.getItem('rtrn-original-hosts-v5')).tributeId);
+    assert(id,'Photo selection persisted');
+    await remove.click();
+    assert(await p.locator('#rtrnTribute').isHidden(),'Remove immediately hides the stage photo');
+    assert.equal(await p.locator('#rtrnTributeImage').getAttribute('src'),null);
+    assert(!await p.locator('#rtrnShowTribute').isChecked());
+    assert(await remove.isDisabled());
+    assert(await p.evaluate(async id=>!!await window.RTRNMediaLibrary.getItem(id),id),'Removing from stage preserves the library original');
+    await p.reload();
+    await p.locator('#rtrnRecordQuick').waitFor({state:'visible'});
+    assert(await p.locator('#rtrnTribute').isHidden(),'Removed portrait stays removed after refresh');
+    assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem('rtrn-original-hosts-v5')).tributeId),'');
+    console.log('Tribute photo fitting, removal and saved-library preservation passed.');
+  }finally{await portraitContext.close()}
 
   const mobile = await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce',acceptDownloads:true});
   const page = await mobile.newPage();
