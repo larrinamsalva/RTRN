@@ -1014,7 +1014,7 @@ body.output-mode #rtrnMovieControls{display:none!important}
 </div>
 </details>
 <div class="frame-help"><strong>🎞️ Photo &amp; Video Frames — restored</strong> Every original gold frame and cozy-lounge wall frame can show a photo, slideshow or video. First pick the studio scene, then choose "Play video" for the frame you want and upload an MP4/WebM or choose a saved clip. These wall frames are separate from the Host and Guest camera boxes.</div>
-<div class="frame-editor-list" id="wallFrameList"></div>
+<p class="mini" id="wallFrameSceneNote">Photos and media stay with each scene when you switch sets.</p><div class="frame-editor-list" id="wallFrameList"></div>
 <p class="frame-note">Choose Fit Whole Photo to show an entire face, or use Zoom − to make it smaller. All listed picture frames can run saved photo slideshows or local videos. Download a library backup regularly. Download the kit and open in Chrome or Edge. For a guest or tribute, use photos you have permission to show.</p>
 <div aria-live="polite" class="frame-status" id="wallFrameStatus" role="status"></div>
 </div></div>
@@ -3146,7 +3146,7 @@ frameLayout.liveWeather=frameLayout.snow;
 const storeKey='rtrn-wall-pictures-v3';
 let saved={};
 try {saved=JSON.parse(localStorage.getItem(storeKey)||'{}')||{}}catch(e){}
-let lastArt=null;
+let lastArt=null,lastScene=null;
 let libraryPhotos=[], libraryVideos=[];
 const libraryPhotoURLs=new Map(), pendingLibraryURLs=new Set(), libraryVideoURLs=new Map(), pendingVideoURLs=new Set();
 const slideshowIndices=new Map(), slideshowPaused=new Set(), slideElapsed=new Map();
@@ -3165,6 +3165,14 @@ async function loadVideoURL(id){
 }
 async function updateLibraryVideos(){try{libraryVideos=await window.RTRNMediaLibrary.list('video');drawEditor()}catch(e){libraryVideos=[]}}
 function normalizeItem(item){return item&&typeof item==='object'?item:{}}
+// Existing installations can have unscoped frame IDs. Read them as the initial
+// setting for each scene, but write only to a scene-specific key. An empty
+// scoped object is intentional: restoring a frame must not revive a legacy photo.
+function frameKey(sceneId,frameId){return sceneId+'::'+frameId}
+function getFrame(key){return Object.hasOwn(saved,key)?saved[key]:saved[key.slice(key.indexOf('::')+2)]}
+function editFrame(key){if(!Object.hasOwn(saved,key))saved[key]={...normalizeItem(getFrame(key))};return saved[key]}
+function activeFrames(){const {scene,art}=activeArt();return (frameLayout[art]||[]).map(def=>({...def,key:frameKey(scene.id,def.id)}))}
+
 
 function frameURL(item){return item?.libraryId?libraryPhotoURLs.get(item.libraryId):item?.url}
 async function loadLibraryURL(id){
@@ -3200,7 +3208,7 @@ let sync=null;
 try{sync=new BroadcastChannel('rtrn-wall-frame-sync');sync.onmessage=e=>{if(e.data?.kind==='picture-update'){saved=e.data.value;drawFramePhotos();drawEditor();}}}catch(e){}
 function setStatus(message){status.textContent=message}
 function persist(){
- try{localStorage.setItem(storeKey,JSON.stringify(saved));setStatus('✓ Saved on this device.');sync?.postMessage({kind:'picture-update',value:saved});return true}
+ try{localStorage.setItem(storeKey,JSON.stringify(saved));setStatus('✓ Frame saved for this scene on this device.');sync?.postMessage({kind:'picture-update',value:saved});return true}
  catch(e){setStatus('Photo is visible now, but browser storage is full. Try a smaller photo, or keep your original files.');return false}
 }
 function activeArt(){
@@ -3218,7 +3226,7 @@ function drawFramePhotos(){
  const {art}=activeArt();
  const oldVideos=new Map(Array.from(surface.querySelectorAll('video[data-frame-id]')).map(v=>[v.dataset.frameId,v]));
  const activeEls=new Set();
- for(const def of frameLayout[art]||[]){
+ for(const def of activeFrames()){
   // The drive-in uses the movie screen for cameras OR frame media, never both.
   // Keep the saved media intact for photo-only mode, but stop any covered video/audio.
   const blankDriveIn=def.id==='drive-in-movie-screen'&&state.driveInMovieLayout!==0;
@@ -3232,13 +3240,13 @@ function drawFramePhotos(){
    activeEls.add(def.id);
    continue;
   }
-  const item=normalizeItem(saved[def.id]); const mode=largeFrames.has(def.id)?item.mode||'photo':'photo';
+  const item=normalizeItem(getFrame(def.key)); const mode=largeFrames.has(def.id)?item.mode||'photo':'photo';
   let url=null;
   if(mode==='video'){
     url=libraryVideoURLs.get(item.videoId);
     if(!url){loadVideoURL(item.videoId);}
   }else if(mode==='slideshow'){
-    const slideId=currentSlideId(def.id,item);
+    const slideId=currentSlideId(def.key,item);
     url=libraryPhotoURLs.get(slideId);
     if(slideId&&!url)loadLibraryURL(slideId);
   }else{
@@ -3248,8 +3256,10 @@ function drawFramePhotos(){
    if(brandedSign)url=rtrnBrandSignURL();
    const layer=def.table?tableSurface:surface;
   let d=layer.querySelector(`[data-frame-id="${def.id}"]`);
+  if(d&&d.dataset.frameKey!==def.key){d.remove();d=null;}
   if(!url&&!def.table){if(d)d.remove();continue}
   if(!d){d=document.createElement('div');d.className='frame-portrait'+(def.table?' table-photo':'');d.dataset.frameId=def.id;layer.appendChild(d)}
+  d.dataset.frameKey=def.key;
   delete d.dataset.cameraMatte;
   const imgW=art.startsWith('cozy')?828:art==='originalPodcast'||art==='originalLive'?1672:1279, imgH=art.startsWith('cozy')?463:art==='originalPodcast'||art==='originalLive'?941:720;
   const [x,y,w,h]=def.box;
@@ -3309,8 +3319,8 @@ function addBigFrameMediaEditor(card,def,item){
  for(const [key,label] of [['photo','Still picture'],['slideshow','Photo slideshow'],['video','Play video']])modeSelect.add(new Option(label,key));
  modeSelect.value=item.mode||'photo';modeLabel.append(modeSelect);panel.append(modeLabel);
  modeSelect.addEventListener('change',()=>{
-  saved[def.id]={...saved[def.id],mode:modeSelect.value,fit:saved[def.id]?.fit||'contain'};
-  slideshowIndices.set(def.id,0);drawFramePhotos();drawEditor();persist();
+  saved[def.key]={...getFrame(def.key),mode:modeSelect.value,fit:getFrame(def.key)?.fit||'contain'};
+  slideshowIndices.set(def.key,0);drawFramePhotos();drawEditor();persist();
  });
  if(modeSelect.value==='slideshow'){
   const intro=document.createElement('div');intro.className='frame-media-help';intro.textContent='Select saved photos below. They rotate inside the gold/news frame during the show.';panel.append(intro);
@@ -3320,9 +3330,9 @@ function addBigFrameMediaEditor(card,def,item){
   for(const pic of libraryPhotos){
    const label=document.createElement('label');const cb=document.createElement('input');cb.type='checkbox';cb.checked=selected.has(pic.id);
    cb.addEventListener('change',()=>{
-    const ids=new Set(saved[def.id].slides||[]);
+    const ids=new Set(getFrame(def.key).slides||[]);
     if(cb.checked)ids.add(pic.id);else ids.delete(pic.id);
-    saved[def.id].slides=[...ids];slideshowIndices.set(def.id,0);
+    editFrame(def.key).slides=[...ids];slideshowIndices.set(def.key,0);
     if(cb.checked)loadLibraryURL(pic.id);drawFramePhotos();persist();
    });
    const span=document.createElement('span');span.textContent=pic.name;label.append(cb,span);slideList.append(label);
@@ -3330,17 +3340,17 @@ function addBigFrameMediaEditor(card,def,item){
   panel.append(slideList);
   const actions=document.createElement('div');actions.className='frame-media-choices';
   const all=document.createElement('button');all.type='button';all.textContent='Select all';
-  all.addEventListener('click',()=>{saved[def.id].slides=libraryPhotos.map(p=>p.id);slideshowIndices.set(def.id,0);for(const p of libraryPhotos)loadLibraryURL(p.id);drawEditor();drawFramePhotos();persist()});
+  all.addEventListener('click',()=>{editFrame(def.key).slides=libraryPhotos.map(p=>p.id);slideshowIndices.set(def.key,0);for(const p of libraryPhotos)loadLibraryURL(p.id);drawEditor();drawFramePhotos();persist()});
   const clear=document.createElement('button');clear.type='button';clear.textContent='Clear list';
-  clear.addEventListener('click',()=>{saved[def.id].slides=[];slideshowIndices.set(def.id,0);drawEditor();drawFramePhotos();persist()});
-  const toggle=document.createElement('button');toggle.type='button';toggle.textContent=slideshowPaused.has(def.id)?'▶ Play slides':'⏸ Pause slides';
-  toggle.addEventListener('click',()=>{if(slideshowPaused.has(def.id))slideshowPaused.delete(def.id);else slideshowPaused.add(def.id);drawEditor()});
+  clear.addEventListener('click',()=>{editFrame(def.key).slides=[];slideshowIndices.set(def.key,0);drawEditor();drawFramePhotos();persist()});
+  const toggle=document.createElement('button');toggle.type='button';toggle.textContent=slideshowPaused.has(def.key)?'▶ Play slides':'⏸ Pause slides';
+  toggle.addEventListener('click',()=>{if(slideshowPaused.has(def.key))slideshowPaused.delete(def.key);else slideshowPaused.add(def.key);drawEditor()});
   const next=document.createElement('button');next.type='button';next.textContent='⏭ Next photo';
-  next.addEventListener('click',()=>{slideshowIndices.set(def.id,(slideshowIndices.get(def.id)||0)+1);drawFramePhotos();drawEditor()});
+  next.addEventListener('click',()=>{slideshowIndices.set(def.key,(slideshowIndices.get(def.key)||0)+1);drawFramePhotos();drawEditor()});
   actions.append(all,clear,toggle,next);panel.append(actions);
   const duration=document.createElement('label');duration.textContent='Seconds per photo (2–30)';
   const seconds=document.createElement('input');seconds.type='number';seconds.min=2;seconds.max=30;seconds.step=1;seconds.value=item.seconds||5;
-  seconds.addEventListener('change',()=>{saved[def.id].seconds=Math.max(2,Math.min(30,Number(seconds.value)||5));persist()});duration.append(seconds);panel.append(duration);
+  seconds.addEventListener('change',()=>{editFrame(def.key).seconds=Math.max(2,Math.min(30,Number(seconds.value)||5));persist()});duration.append(seconds);panel.append(duration);
   const hint=document.createElement('div');hint.className='frame-media-help';hint.textContent='Slides change automatically. You can pause or skip during a live show.';panel.append(hint);
  }
  if(modeSelect.value==='video'){
@@ -3350,7 +3360,7 @@ function addBigFrameMediaEditor(card,def,item){
    const file=input.files?.[0];if(!file)return;
    setStatus('Saving video to this browser…');
    try{const entry=await window.RTRNMediaLibrary.addFile('video',file);
-      saved[def.id]={...saved[def.id],videoId:entry.id,mode:'video',autoplay:saved[def.id]?.autoplay!==false,loop:saved[def.id]?.loop!==false};
+      saved[def.key]={...getFrame(def.key),videoId:entry.id,mode:'video',autoplay:getFrame(def.key)?.autoplay!==false,loop:getFrame(def.key)?.loop!==false};
       await updateLibraryVideos(); await loadVideoURL(entry.id);drawFramePhotos();drawEditor();persist();setStatus('✓ Video saved to this frame.');
    }catch(e){setStatus('Video could not be saved: '+e.message)}
   });
@@ -3358,7 +3368,7 @@ function addBigFrameMediaEditor(card,def,item){
   const videoSelect=document.createElement('select');videoSelect.add(new Option('Choose saved video…',''));
   for(const v of libraryVideos)videoSelect.add(new Option(v.name,v.id));
   videoSelect.value=item.videoId||'';
-  videoSelect.addEventListener('change',async()=>{if(!videoSelect.value)return;saved[def.id]={...saved[def.id],videoId:videoSelect.value,mode:'video',autoplay:saved[def.id]?.autoplay!==false,loop:saved[def.id]?.loop!==false};await loadVideoURL(videoSelect.value);drawFramePhotos();drawEditor();persist()});
+  videoSelect.addEventListener('change',async()=>{if(!videoSelect.value)return;saved[def.key]={...getFrame(def.key),videoId:videoSelect.value,mode:'video',autoplay:getFrame(def.key)?.autoplay!==false,loop:getFrame(def.key)?.loop!==false};await loadVideoURL(videoSelect.value);drawFramePhotos();drawEditor();persist()});
   selector.append(videoSelect);panel.append(selector);
   const buttons=document.createElement('div');buttons.className='frame-media-choices';
   const play=document.createElement('button');play.type='button';play.textContent='▶ Play';
@@ -3372,7 +3382,7 @@ function addBigFrameMediaEditor(card,def,item){
   const autoplayLabel=document.createElement('label');
   const autoplay=document.createElement('input');autoplay.type='checkbox';autoplay.checked=item.autoplay!==false;
   autoplay.addEventListener('change',()=>{
-    saved[def.id]={...saved[def.id],autoplay:autoplay.checked};
+    saved[def.key]={...getFrame(def.key),autoplay:autoplay.checked};
     drawFramePhotos();persist();
     const v=surface.querySelector(`[data-frame-id="${def.id}"] video`);
     if(v){if(autoplay.checked){v.play().then(()=>setStatus('✓ Auto Play is on for this frame.')).catch(()=>setStatus('Browser blocked autoplay with sound. Turn off video sound or press Play.'))}
@@ -3381,33 +3391,34 @@ function addBigFrameMediaEditor(card,def,item){
   autoplayLabel.append(autoplay,document.createTextNode('▶ Auto Play when frame appears'));
   const loopLabel=document.createElement('label');
   const loop=document.createElement('input');loop.type='checkbox';loop.checked=item.loop!==false;
-  loop.addEventListener('change',()=>{saved[def.id]={...saved[def.id],loop:loop.checked};drawFramePhotos();persist();setStatus(loop.checked?'✓ Video will repeat automatically.':'Video will stop at the end.');});
+  loop.addEventListener('change',()=>{saved[def.key]={...getFrame(def.key),loop:loop.checked};drawFramePhotos();persist();setStatus(loop.checked?'✓ Video will repeat automatically.':'Video will stop at the end.');});
   loopLabel.append(loop,document.createTextNode('🔁 Loop video continuously'));
   options.append(autoplayLabel,loopLabel);panel.append(options);
   const soundLabel=document.createElement('label');soundLabel.style.display='flex';soundLabel.style.alignItems='center';soundLabel.style.gap='6px';
   const sound=document.createElement('input');sound.type='checkbox';sound.style.width='18px';sound.checked=item.sound===true;
-  sound.addEventListener('change',()=>{saved[def.id].sound=sound.checked;drawFramePhotos();persist();if(sound.checked){const v=surface.querySelector(`[data-frame-id="${def.id}"] video`);v?.play().catch(()=>setStatus('Tap Play to start video sound.'))}});
+  sound.addEventListener('change',()=>{editFrame(def.key).sound=sound.checked;drawFramePhotos();persist();if(sound.checked){const v=surface.querySelector(`[data-frame-id="${def.id}"] video`);v?.play().catch(()=>setStatus('Tap Play to start video sound.'))}});
   soundLabel.append(sound,document.createTextNode('Play video sound (default muted)'));panel.append(soundLabel);
   const hint=document.createElement('div');hint.className='frame-media-help';hint.textContent='Auto Play starts a video when its frame appears. Loop repeats it. Sound is off by default because most browsers block automatic sound. Frame videos are saved locally and included in media backups.';panel.append(hint);
  }
  card.append(panel);
 }
 const emptyFramePreview = 'data:image/svg+xml;charset=UTF-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="320" height="240" viewBox="0 0 320 240"><defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#302443"/><stop offset="1" stop-color="#182d29"/></linearGradient></defs><rect width="320" height="240" rx="18" fill="url(#bg)"/><rect x="18" y="18" width="284" height="204" rx="12" fill="none" stroke="#e2c184" stroke-width="5"/><rect x="103" y="46" width="114" height="112" rx="10" fill="none" stroke="#c5adf4" stroke-width="6"/><circle cx="160" cy="82" r="15" fill="#e8d4fb"/><path d="M117 143L144 114L164 132L185 106L204 144" fill="none" stroke="#e8d4fb" stroke-width="5" stroke-linejoin="round"/><text x="160" y="192" fill="#fff4df" text-anchor="middle" font-family="Arial,sans-serif" font-size="19" font-weight="700">Add Photo</text></svg>'); function drawEditor(){
- const {art}=activeArt();
+ const {scene,art}=activeArt();
+ document.getElementById('wallFrameSceneNote').textContent='Editing '+scene.name+' · Photos and media stay with this scene when you switch sets.';
  list.innerHTML='';
  if(!(frameLayout[art]||[]).length){const e=document.createElement('div');e.className='frame-disabled';e.textContent='This background does not contain editable picture frames.';list.append(e);return}
  // Keep the small photo upload controls above the large logo workbench.
- const defs=[...frameLayout[art]].sort((a,b)=>Number(b.table===true)-Number(a.table===true)||Number(a.mainLogo===true)-Number(b.mainLogo===true));
+ const defs=activeFrames().sort((a,b)=>Number(b.table===true)-Number(a.table===true)||Number(a.mainLogo===true)-Number(b.mainLogo===true));
  for(const def of defs){
-  const item=saved[def.id]||{},card=document.createElement('div');card.className='frame-edit-card';card.dataset.frameId=def.id;
+  const item=getFrame(def.key)||{},card=document.createElement('div');card.className='frame-edit-card';card.dataset.frameId=def.id;
   const title=document.createElement('strong');title.textContent='🖼️ '+def.name;card.append(title);
-  if(def.mainLogo){const help=document.createElement('p');help.className='frame-media-help';help.textContent=def.id==='news-big'?'Replace the large Roads to Recognition wall sign in the News Desk and all window/weather scenes. Restore original brings the built-in logo back in all of them.':'Replace the large Roads to Recognition sign in this original studio. Restore original brings the built-in sign back.';card.append(help);}
+  if(def.mainLogo){const help=document.createElement('p');help.className='frame-media-help';help.textContent='Replace this scene’s main sign. Your photo stays with this scene; Restore original only resets this sign.';card.append(help);}
   const row=document.createElement('div');row.className='frame-edit-row';
   const thumb=document.createElement('img');thumb.alt='Preview of '+def.name;thumb.src=frameURL(item)||emptyFramePreview;if(item.libraryId&&!frameURL(item))loadLibraryURL(item.libraryId);
   const actions=document.createElement('div');actions.className='frame-edit-actions';
   const label=document.createElement('label');label.className='upload-label';label.textContent='📁 Choose photo';
   const file=document.createElement('input');file.type='file';file.accept='image/*';file.setAttribute('aria-label','Upload '+def.name);label.append(file);
-  const rm=document.createElement('button');rm.type='button';rm.className='photo-remove';rm.textContent='✖ Restore original';rm.disabled=!(item.url||item.libraryId||(def.mainLogo&&item.mode&&item.mode!=='photo'));
+  const rm=document.createElement('button');rm.type='button';rm.className='photo-remove';rm.textContent='✖ Restore original';rm.disabled=!(item.url||item.libraryId||(item.mode&&item.mode!=='photo'));
   actions.append(label,rm);
   const libLabel=document.createElement('div');libLabel.className='lib-photo-pick-title';libLabel.textContent='Or choose a saved library photo';
   const libSelect=document.createElement('select');libSelect.className='lib-photo-select';libSelect.setAttribute('aria-label','Saved library photos for '+def.name);
@@ -3415,17 +3426,17 @@ const emptyFramePreview = 'data:image/svg+xml;charset=UTF-8,'+encodeURIComponent
   for(const picture of libraryPhotos)libSelect.add(new Option(picture.name,picture.id));
   libSelect.value=item.libraryId||'';
   libSelect.addEventListener('change',async()=>{if(!libSelect.value)return;
-   saved[def.id]={libraryId:libSelect.value,x:50,y:50,zoom:100,fit:'contain',mode:'photo',slides:item.slides||[],videoId:item.videoId||null};
+   saved[def.key]={libraryId:libSelect.value,x:50,y:50,zoom:100,fit:'contain',mode:'photo',slides:item.slides||[],videoId:item.videoId||null};
    await loadLibraryURL(libSelect.value);drawFramePhotos();drawEditor();persist();
   });
   actions.append(libLabel,libSelect);
   row.append(thumb,actions);card.append(row);
-  rm.addEventListener('click',()=>{delete saved[def.id];drawFramePhotos();drawEditor();persist()});
+  rm.addEventListener('click',()=>{saved[def.key]={};drawFramePhotos();drawEditor();persist()});
   file.addEventListener('change',async()=>{
   if(!file.files?.[0])return;
   setStatus('Saving the photo into your library and '+def.name+'…');
   try{const entry=await window.RTRNMediaLibrary.addFile('photo',file.files[0]);
-   saved[def.id]={libraryId:entry.id,x:50,y:50,zoom:100,fit:'contain',mode:'photo',slides:item.slides||[],videoId:item.videoId||null};
+   saved[def.key]={libraryId:entry.id,x:50,y:50,zoom:100,fit:'contain',mode:'photo',slides:item.slides||[],videoId:item.videoId||null};
    await loadLibraryURL(entry.id);drawFramePhotos();drawEditor();persist();
   }catch(e){setStatus('Could not save that picture to the library: '+e.message)}
  });
@@ -3440,7 +3451,7 @@ const emptyFramePreview = 'data:image/svg+xml;charset=UTF-8,'+encodeURIComponent
     previewWindow.style.height=Math.round(def.box[3]*previewScale)+'px';
     previewWindow.setAttribute('role','img');previewWindow.setAttribute('aria-label','Live zoom and position preview for '+def.name);
     const previewClip=document.createElement('div');previewClip.className='frame-photo-preview-clip';previewClip.style.clipPath=def.shape;
-    const previewImg=document.createElement('img');previewImg.alt='Preview of '+def.name;previewImg.src=framePhotoSource(def.id,item)||emptyFramePreview;previewImg.style.objectFit=item.fit==='cover'?'cover':'contain';if(item.mode==='slideshow')previewImg.dataset.slideshowPreview=def.id;
+    const previewImg=document.createElement('img');previewImg.alt='Preview of '+def.name;previewImg.src=framePhotoSource(def.key,item)||emptyFramePreview;previewImg.style.objectFit=item.fit==='cover'?'cover':'contain';if(item.mode==='slideshow')previewImg.dataset.slideshowPreview=def.key;
     previewClip.append(previewImg);previewWindow.append(previewClip);
     photoWorkbench.append(previewTitle,previewWindow);
     const previewHelp=document.createElement('div');previewHelp.className='frame-photo-preview-subtitle';previewHelp.textContent='Watch the face grow or shrink while you tap + or −';
@@ -3448,18 +3459,18 @@ const emptyFramePreview = 'data:image/svg+xml;charset=UTF-8,'+encodeURIComponent
     pos.append(photoWorkbench);
     let zoomLabel,minus,plus,center;
     function updateControls(){
-      const f=saved[def.id]||{zoom:100,x:50,y:50};
+      const f=getFrame(def.key)||{zoom:100,x:50,y:50};
       zoomLabel.textContent=(f.zoom??100)+'%';
       minus.disabled=(f.zoom??100)<=40;
       plus.disabled=(f.zoom??100)>=220;
       center.disabled=(f.x??50)===50&&(f.y??50)===50;
       previewImg.style.transform=framePhotoTransform(f);
       previewImg.style.objectFit=f.fit==='cover'?'cover':'contain';
-      if(f.mode==='slideshow'){const source=framePhotoSource(def.id,f);if(source&&previewImg.src!==source)previewImg.src=source;}
+      if(f.mode==='slideshow'){const source=framePhotoSource(def.key,f);if(source&&previewImg.src!==source)previewImg.src=source;}
     }
     function commit(){drawFramePhotos();persist();updateControls()}
     function move(dx,dy){
-      const f=saved[def.id];
+      const f=editFrame(def.key);
       // Move the photo freely, including when it has been zoomed out smaller.
       f.x=Math.min(100,Math.max(0,(f.x??50)+dx));
       f.y=Math.min(100,Math.max(0,(f.y??50)+dy));
@@ -3471,14 +3482,14 @@ const emptyFramePreview = 'data:image/svg+xml;charset=UTF-8,'+encodeURIComponent
     minus=document.createElement('button');minus.type='button';minus.className='frame-zoom-btn';minus.textContent='−';minus.setAttribute('aria-label','Zoom out in '+def.name);
     zoomLabel=document.createElement('output');zoomLabel.className='frame-zoom-value';
     plus=document.createElement('button');plus.type='button';plus.className='frame-zoom-btn';plus.textContent='+';plus.setAttribute('aria-label','Zoom in in '+def.name);
-    const changeZoom=(delta)=>{const f=saved[def.id];f.zoom=Math.max(40,Math.min(220,(f.zoom??100)+delta));commit()};
+    const changeZoom=(delta)=>{const f=editFrame(def.key);f.zoom=Math.max(40,Math.min(220,(f.zoom??100)+delta));commit()};
     minus.addEventListener('click',()=>changeZoom(-10));plus.addEventListener('click',()=>changeZoom(10));
     zoomRow.append(zoomText,minus,zoomLabel,plus);pos.append(zoomRow);
     const fitRow=document.createElement('div');fitRow.className='frame-fit-row';
     for(const [kind,label] of [['contain','✓ Fit whole photo'],['cover','Fill frame (crop)']]){
       const b=document.createElement('button');b.type='button';b.className='frame-fit-button'+((item.fit||'contain')===kind?' selected':'');b.textContent=label;
       b.setAttribute('aria-label',label+' for '+def.name);
-      b.addEventListener('click',()=>{saved[def.id].fit=kind;drawFramePhotos();drawEditor();persist()});fitRow.append(b);
+      b.addEventListener('click',()=>{editFrame(def.key).fit=kind;drawFramePhotos();drawEditor();persist()});fitRow.append(b);
     }
     pos.append(fitRow);
     const heading=document.createElement('div');heading.className='frame-move-heading';heading.textContent='Move photo with arrows';pos.append(heading);
@@ -3494,7 +3505,7 @@ const emptyFramePreview = 'data:image/svg+xml;charset=UTF-8,'+encodeURIComponent
       const btn=document.createElement('button');btn.type='button';btn.className='frame-direction'+(spec[1]==='Center photo'?' frame-center':'');
       btn.textContent=spec[1]==='Center photo'?'Center':spec[0];
       btn.setAttribute('aria-label',spec[1]+' in '+def.name);
-      if(spec[1]==='Center photo'){center=btn;btn.addEventListener('click',()=>{saved[def.id].x=50;saved[def.id].y=50;commit()})}
+      if(spec[1]==='Center photo'){center=btn;btn.addEventListener('click',()=>{editFrame(def.key).x=50;editFrame(def.key).y=50;commit()})}
       else btn.addEventListener('click',()=>move(spec[2],spec[3]));
       pad.append(btn);
     }
@@ -3507,15 +3518,16 @@ const emptyFramePreview = 'data:image/svg+xml;charset=UTF-8,'+encodeURIComponent
  }
 }
 function refresh(){
- const {art}=activeArt();if(art!==lastArt){lastArt=art;drawEditor();}drawFramePhotos();
+ const {scene,art}=activeArt();if(art!==lastArt||scene.id!==lastScene){lastArt=art;lastScene=scene.id;drawEditor();}drawFramePhotos();
 }
 window.RTRNFrameSlots=()=>frameLayout[activeArt().art]||[];
 window.addEventListener('rtrn-use-library-photo',async e=>{
  const {id,frameId}=e.detail||{};
- if(!frameLayout[activeArt().art]?.some(f=>f.id===frameId)){
+ const def=activeFrames().find(f=>f.id===frameId);
+ if(!def){
   setStatus('Switch to the scene with that wall frame, then try again.');return;
  }
- saved[frameId]={libraryId:id,x:50,y:50,zoom:100,fit:'contain',mode:'photo'};
+ saved[def.key]={libraryId:id,x:50,y:50,zoom:100,fit:'contain',mode:'photo'};
  await loadLibraryURL(id);drawFramePhotos();drawEditor();persist();
  document.getElementById('wallFramesFold').open=true;
 });
@@ -3523,7 +3535,7 @@ window.addEventListener('rtrn-media-updated',e=>{
  const {kind,id}=e.detail||{};if(kind!=='photo')return;
  // If a photo was deleted, restore any frames referencing it.
  window.RTRNMediaLibrary.getItem(id).then(item=>{
-  if(!item){for(const frameId of Object.keys(saved))if(saved[frameId]?.libraryId===id)delete saved[frameId];persist();}
+  if(!item){for(const key of Object.keys(saved)){if(saved[key]?.libraryId===id){if(key.includes('::'))saved[key]={};else delete saved[key];}}persist();}
   updateLibraryPhotos();
  });
 });
@@ -3534,19 +3546,19 @@ let lastSlideTick=Date.now();
 setInterval(()=>{
  const now=Date.now();const delta=Math.min(1000,now-lastSlideTick);lastSlideTick=now;
  const {art}=activeArt();let changed=false;
- for(const def of frameLayout[art]||[]){
-  const item=saved[def.id];if(!item||item.mode!=='slideshow'||slideshowPaused.has(def.id)||!(item.slides?.length>1))continue;
-  const elapsed=(slideElapsed.get(def.id)||0)+delta;
+ for(const def of activeFrames()){
+  const item=getFrame(def.key);if(!item||item.mode!=='slideshow'||slideshowPaused.has(def.key)||!(item.slides?.length>1))continue;
+  const elapsed=(slideElapsed.get(def.key)||0)+delta;
   const duration=Math.max(2,Math.min(30,Number(item.seconds)||5))*1000;
-  if(elapsed>=duration){slideshowIndices.set(def.id,(slideshowIndices.get(def.id)||0)+1);slideElapsed.set(def.id,0);changed=true}
-  else slideElapsed.set(def.id,elapsed);
+  if(elapsed>=duration){slideshowIndices.set(def.key,(slideshowIndices.get(def.key)||0)+1);slideElapsed.set(def.key,0);changed=true}
+  else slideElapsed.set(def.key,elapsed);
  }
  if(changed){drawFramePhotos();updatePreviewSlides()}
 },250);
 function updatePreviewSlides(){
  // Avoid resetting the editor while someone is selecting pictures.
  for(const img of list.querySelectorAll('[data-slideshow-preview]')){
-  const id=img.dataset.slideshowPreview,item=saved[id];if(!item||item.mode!=='slideshow')continue;
+  const id=img.dataset.slideshowPreview,item=getFrame(id);if(!item||item.mode!=='slideshow')continue;
   const url=framePhotoSource(id,item);if(url&&img.src!==url)img.src=url;
  }
 }
