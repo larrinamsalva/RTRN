@@ -1031,6 +1031,37 @@ try {
     await selectFrameScene('news');
     await fp.waitForFunction(()=>document.querySelector('#framePortraits [data-frame-id="news-small"] img')?.naturalWidth>0);
     console.log('Independent frame photos, scene changes during recording, reload and restore passed.');
+    // The creator can also opt in to a single collection for the entire show.
+    await fp.locator('#rtrnPhotoTab').click();
+    await fp.locator('#rtrnCarryPhotos').setChecked(true);
+    await fp.waitForFunction(()=>document.querySelector('#framePortraits [data-frame-id="news-small"]')?.dataset.frameKey==='carry::slot-1');
+    const sharedId=await fp.evaluate(()=>JSON.parse(localStorage.getItem('rtrn-wall-pictures-v3'))['carry::slot-1'].libraryId);
+    assert.equal(sharedId,newsId,'Shared mode starts with the current scene photos');
+    const sharedSrc=await frameImage.getAttribute('src');
+    await fp.locator('#rtrnRecordQuick').click();
+    await fp.waitForFunction(()=>!document.getElementById('rtrnStopRecordQuick').disabled,null,{timeout:15000});
+    await selectFrameScene('window-grandma');
+    await fp.waitForFunction(src=>{const im=document.querySelector('#framePortraits [data-frame-id="news-small"] img');return im?.getAttribute('src')===src&&im.naturalWidth>0},sharedSrc);
+    await selectFrameScene('comedy');
+    await fp.waitForFunction(src=>{const im=document.querySelector('#tablePortraits [data-frame-id="carry-photo-1"] img');return im?.getAttribute('src')===src&&im.naturalWidth>0},sharedSrc);
+    assert(await fp.locator('#rtrnStopRecordQuick').isEnabled(),'The photo strip stays visible without stopping the recording');
+    await fp.locator('#rtrnStopRecordQuick').click();
+    await fp.waitForFunction(()=>document.getElementById('rtrnSaveFeedback').textContent.includes('Show saved in this browser'),null,{timeout:20000});
+    await selectFrameScene('window-grandma');
+    await photoInput.setInputFiles({name:'Replacement shared photo.png',mimeType:'image/png',buffer:photoPNG});
+    await fp.waitForFunction(old=>JSON.parse(localStorage.getItem('rtrn-wall-pictures-v3'))['carry::slot-1'].libraryId!==old,sharedId);
+    const replacement=await fp.evaluate(()=>JSON.parse(localStorage.getItem('rtrn-wall-pictures-v3'))['carry::slot-1'].libraryId);
+    await selectFrameScene('news');
+    await fp.waitForFunction(()=>{const node=document.querySelector('#framePortraits [data-frame-id="news-small"]');return node?.dataset.frameKey==='carry::slot-1'&&node.querySelector('img')?.naturalWidth>0});
+    await fp.reload();
+    await fp.waitForFunction(()=>document.querySelector('#framePortraits [data-frame-id="news-small"]')?.dataset.frameKey==='carry::slot-1');
+    assert.equal(await fp.evaluate(()=>JSON.parse(localStorage.getItem('rtrn-wall-pictures-v3'))['carry::slot-1'].libraryId),replacement);
+    await fp.locator('#rtrnPhotoTab').click();
+    await fp.locator('#rtrnCarryPhotos').setChecked(false);
+    await fp.waitForFunction(()=>document.querySelector('#framePortraits [data-frame-id="news-small"]')?.dataset.frameKey==='news::news-small');
+    assert.equal(await fp.evaluate(()=>JSON.parse(localStorage.getItem('rtrn-wall-pictures-v3'))['news::news-small'].libraryId),newsId);
+    console.log('Shared photos follow scene switches and recording, including frameless scenes, replacement and reload.');
+
   }finally{await frameContext.close();}
 
   for(const id of ['podcast','guest','music','comedy']){
