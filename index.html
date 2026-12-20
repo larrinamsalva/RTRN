@@ -708,6 +708,22 @@ body:not(.output-mode) .rtrn-quick-audio #rtrnQuickStatus{flex:1 1 100%;order:1;
 <body>
 <div class="app">
 <header class="topbar"><div class="branding"><div aria-hidden="true" class="logo">R</div><div><h1>RTRN Studio · Show Control Room</h1><p>Roads to Recognition Network · original sets + four cozy lounges · solo and multi-guest shows · recording</p></div></div><div class="top-actions"><span class="pill"><span class="pulse"></span> Local recording</span><a class="btn" href="https://rtrn-show-workspace.larrina.chatgpt.site" target="_blank" rel="noopener noreferrer">🗂️ Open Show Workspace</a><button class="btn" id="rtrnBrandOpen" type="button">✎ Studio name</button><button class="btn" id="popBtn" title="Open a clean stage in another window">↗ Pop-out output</button><button class="btn btn-primary" id="fullBtn">⛶ Fullscreen stage</button></div></header>
+<dialog id="rtrnPlacementDialog" aria-labelledby="rtrnPlacementHeading" style="width:min(94vw,760px);max-height:92vh;overflow:auto;background:#191a2a;color:#f5efff;border:1px solid #74639b;border-radius:16px;padding:16px;box-sizing:border-box">
+<h2 id="rtrnPlacementHeading" style="margin:0 0 6px">Place video boxes</h2>
+<p class="mini" style="margin:0 0 10px">Choose a seat and tap or click its position on the picture. Adjust width and height. Changes are saved for this scene.</p>
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:10px">
+<div><label for="rtrnPlacementCount">Number of seats</label><select id="rtrnPlacementCount"><option value="1">1 · Host</option><option value="2">2 · Host + guest</option><option value="3">3 people</option><option value="4">4 people</option><option value="5">5 people</option></select></div>
+<div><label for="rtrnPlacementSeat">Box to position</label><select id="rtrnPlacementSeat"></select></div></div>
+<div id="rtrnPlacementPreview" aria-label="Scene picture; choose a video box, then click or tap to place it" style="position:relative;aspect-ratio:16/9;background:#100e1c;border-radius:8px;overflow:hidden;cursor:crosshair;touch-action:pan-y">
+<img id="rtrnPlacementImage" alt="Uploaded scene" draggable="false" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none"/>
+<div id="rtrnPlacementBoxes" aria-hidden="true" style="position:absolute;inset:0;pointer-events:none"></div></div>
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px">
+<div><label for="rtrnPlacementX">Left / right</label><input id="rtrnPlacementX" type="range" min="0" max="100" step=".5" style="width:100%"/></div>
+<div><label for="rtrnPlacementY">Up / down</label><input id="rtrnPlacementY" type="range" min="0" max="100" step=".5" style="width:100%"/></div>
+<div><label for="rtrnPlacementWidth">Width</label><input id="rtrnPlacementWidth" type="range" min="12" max="75" step=".5" style="width:100%"/></div>
+<div><label for="rtrnPlacementHeight">Height</label><input id="rtrnPlacementHeight" type="range" min="10" max="80" step=".5" style="width:100%"/></div></div>
+<p id="rtrnPlacementStatus" role="status" class="mini"></p><button class="btn btn-green" id="rtrnPlacementDone" type="button">Done</button>
+</dialog>
 <dialog id="rtrnBrandDialog" aria-labelledby="rtrnBrandHeading" style="width:min(92vw,480px);max-height:90vh;overflow:auto;background:#191a2a;color:#f5efff;border:1px solid #74639b;border-radius:16px;padding:20px;box-sizing:border-box">
 <form id="rtrnBrandForm"><h2 id="rtrnBrandHeading">Make this studio yours</h2><p>Your name appears on the stage and recordings. Saved in this browser only.</p>
 <label for="rtrnBrandName">Studio name</label><input id="rtrnBrandName" type="text" maxlength="60" required autocomplete="off" style="width:100%;margin:6px 0 12px"/>
@@ -724,7 +740,7 @@ body:not(.output-mode) .rtrn-quick-audio #rtrnQuickStatus{flex:1 1 100%;order:1;
 <input id="newSceneName" maxlength="64" placeholder="Example: My Christmas Studio" type="text"/>
 <label for="newSceneFiles">Choose scene picture(s)</label>
 <input accept="image/png,image/jpeg,image/webp,image/avif" id="newSceneFiles" multiple="" type="file"/>
-<button class="btn btn-green" id="addCustomScenes" type="button">➕ Add to My Scenes</button>
+<button class="btn btn-green" id="addCustomScenes" type="button">➕ Add to My Scenes</button><button class="btn" id="rtrnPlaceSceneBoxes" type="button" disabled>📍 Place video boxes</button><p class="mini">Select your uploaded scene above, then place its video boxes.</p>
 <div aria-live="polite" class="rtrn-scene-status" id="customSceneStatus" role="status">New scenes are stored in this browser on this device. Keep the original image files as backups.</div>
 </div></div><div class="sidebar-note"><strong>Director's shortcuts</strong><br/>1–4 scenes · L Laugh · A Awww · P Clap · C Cheer · N News · D Drum · E Alert · X Fart · B Birds · F fullscreen</div></div></details></aside>
 <main class="center">
@@ -1048,7 +1064,7 @@ body.output-mode #rtrnMovieControls{display:none!important}
 <details class="control-block rtrn-broadcast-fold rtrn-host-controls" id="rtrnSeatsFold"><summary>03 / Host and Guests</summary>
 
 <p>Choose an Original Studio or one of the four Cozy Lounges. Your camera and guest video can sit naturally in the room while keeping the artwork visible.</p>
-<div id="rtrnCustomSeatTools" hidden><label for="rtrnCustomSeatCount">How many seats are in this custom scene?</label><select id="rtrnCustomSeatCount"><option value="1">1 · Host</option><option value="2">2 · Host + 1 guest</option><option value="3">3 · Host + 2 guests</option><option value="4">4 · Host + 3 guests</option><option value="5">5 · Host + 4 guests</option></select><p class="mini">Saved separately for each uploaded background. Adjust the positions to match the chairs.</p></div><label for="rtrnLayout">Who is on camera?</label>
+<div id="rtrnCustomSeatTools" hidden><label for="rtrnCustomSeatCount">How many seats are in this custom scene?</label><select id="rtrnCustomSeatCount"><option value="1">1 · Host</option><option value="2">2 · Host + 1 guest</option><option value="3">3 · Host + 2 guests</option><option value="4">4 · Host + 3 guests</option><option value="5">5 · Host + 4 guests</option></select><p class="mini">Saved separately for each uploaded background. Adjust the positions to match the chairs.</p><button class="btn" id="rtrnPlaceSeatBoxes" type="button">📍 Place video boxes</button></div><label for="rtrnLayout">Who is on camera?</label>
 <select id="rtrnLayout"><option value="solo">Solo: Larrina</option><option value="together">Together: one camera shows both of you</option><option value="duo">Guest mode: one video box per seat</option></select>
 <p class="mini">On one phone, Together is the simplest live interview. Two sources uses a second camera if the browser supports it, or a video file.</p>
 <div class="rtrn-v6-inline"><strong>📨 Invite a phone guest in this scene</strong><p class="mini">Use <b>Invite guest</b> under the stage. Your scene stays open while you share the invitation.</p><button class="btn" id="rtrnOpenGuestTest" type="button">Show guest invitation</button></div><div id="rtrnSecondTools">
@@ -3790,6 +3806,82 @@ refresh();
   window.RTRNSetExtraSeatPosition=(n,key,value)=>{const saved=cozySaved[state.scene]??={};(saved['seat'+n]??={})[key]=Number(value);saveCozy()};
   const saveCozy=()=>{try{localStorage.setItem('rtrn-cozy-seats-v6',JSON.stringify(cozySaved))}catch(_){}};
   
+  // Custom camera geometry is shared by the visual editor, stage and recorder.
+  function customSeatGeometry(n){
+    const saved=cozySaved[state.scene]||{},prefix=n===1?'one':'two',base=customSeat(n);
+    const p=n<=2?{x:saved[prefix+'X'],y:saved[prefix+'Y'],size:saved[prefix+'Size'],height:saved[prefix+'Height']}:saved['seat'+n]||{};
+    const clamp=(v,min,max)=>Math.min(max,Math.max(min,v));
+    const num=(v,d)=>typeof v==='number'&&Number.isFinite(v)?v:d;
+    const size=clamp(num(p.size,base.size),11.5,n<=2?75:45);
+    const legacyTop=clamp(num(p.y,base.y),4,n<=2?58:70);
+    const defaultHeight=n>=3?Math.min(32,94-legacyTop):seatCount()>=3?Math.min(32,91-legacyTop):Math.min(state.cameraMode==='cutout'?73:51,(state.cameraMode==='cutout'?93:91)-legacyTop);
+    const height=clamp(num(p.height,defaultHeight),10,80);
+    return {x:clamp(num(p.x,base.x),0,100-size),y:clamp(num(p.y,legacyTop),0,100-height),size,height};
+  }
+  window.RTRNCustomSeatGeometry=n=>isCustom()?customSeatGeometry(n):null;
+  function applyCustomGeometry(box,n){
+    const p=customSeatGeometry(n);
+    Object.assign(box.style,{left:p.x+'%',top:p.y+'%',width:p.size+'%',height:p.height+'%'});
+  }
+  function saveCustomGeometry(n,p){
+    const saved=cozySaved[state.scene]??={};
+    if(n<=2){const prefix=n===1?'one':'two';Object.assign(saved,{[prefix+'X']:p.x,[prefix+'Y']:p.y,[prefix+'Size']:p.size,[prefix+'Height']:p.height});}
+    else saved['seat'+n]={...(saved['seat'+n]||{}),...p};
+    saveCozy();syncControls();paintHostLayers();window.RTRNDrawExtraSeats?.();
+  }
+  const placement=$('rtrnPlacementDialog'),placementSeat=$('rtrnPlacementSeat'),placementPreview=$('rtrnPlacementPreview');
+  const placementLabel=n=>n===1?'Host':'Guest '+(n-1);
+  function refreshPlacement(){
+    if(!placement.open||!isCustom())return;
+    const count=seatCount(),n=Math.min(count,Number(placementSeat.value)||1),p=customSeatGeometry(n);
+    $('rtrnPlacementCount').value=String(count);
+    if(placementSeat.options.length!==count)placementSeat.replaceChildren(...Array.from({length:count},(_,i)=>new Option(placementLabel(i+1),String(i+1))));
+    placementSeat.value=String(n);
+    $('rtrnPlacementX').value=p.x;$('rtrnPlacementY').value=p.y;
+    $('rtrnPlacementWidth').max=n<=2?'75':'45';$('rtrnPlacementWidth').value=p.size;
+    $('rtrnPlacementHeight').value=p.height;
+    $('rtrnPlacementBoxes').replaceChildren(...Array.from({length:count},(_,i)=>{
+      const seat=i+1,v=customSeatGeometry(seat),box=document.createElement('div');
+      box.dataset.placementSeat=String(seat);box.textContent=placementLabel(seat);
+      Object.assign(box.style,{position:'absolute',left:v.x+'%',top:v.y+'%',width:v.size+'%',height:v.height+'%',boxSizing:'border-box',border:seat===n?'2px solid #9de9b7':'2px dashed #f4cb87',background:seat===n?'#133a3299':'#20163499',color:'#fff',display:'grid',placeItems:'center',fontSize:'clamp(9px,2.5vw,15px)',textAlign:'center',overflow:'hidden'});
+      return box;
+    }));
+    $('rtrnPlacementStatus').textContent=placementLabel(n)+' selected · changes saved on this device';
+  }
+  function openPlacement(){
+    const scene=SCENES.find(s=>s.id===state.scene&&s.custom);
+    if(!scene)return;
+    $('rtrnPlacementImage').src=ART[scene.img];
+    if(seatCount()>1)chooseLayout('duo');
+    placement.showModal();refreshPlacement();
+  }
+  $('rtrnPlaceSceneBoxes').addEventListener('click',openPlacement);
+  $('rtrnPlaceSeatBoxes').addEventListener('click',openPlacement);
+  $('rtrnPlacementDone').addEventListener('click',()=>placement.close());
+  placementSeat.addEventListener('change',refreshPlacement);
+  $('rtrnPlacementCount').addEventListener('change',e=>{
+    $('rtrnCustomSeatCount').value=e.target.value;
+    $('rtrnCustomSeatCount').dispatchEvent(new Event('change',{bubbles:true}));refreshPlacement();
+  });
+  placementPreview.addEventListener('click',e=>{
+    if(!isCustom())return;
+    const n=Number(placementSeat.value)||1,p=customSeatGeometry(n),r=placementPreview.getBoundingClientRect();
+    p.x=Math.max(0,Math.min(100-p.size,(e.clientX-r.left)/r.width*100-p.size/2));
+    p.y=Math.max(0,Math.min(100-p.height,(e.clientY-r.top)/r.height*100-p.height/2));
+    saveCustomGeometry(n,p);refreshPlacement();
+  });
+  for(const [id,key] of [['rtrnPlacementX','x'],['rtrnPlacementY','y'],['rtrnPlacementWidth','size'],['rtrnPlacementHeight','height']]){
+    $(id).addEventListener('input',e=>{
+      if(!isCustom())return;
+      const n=Number(placementSeat.value)||1,p=customSeatGeometry(n);p[key]=Number(e.target.value);
+      p.x=Math.max(0,Math.min(100-p.size,p.x));p.y=Math.max(0,Math.min(100-p.height,p.y));
+      saveCustomGeometry(n,p);refreshPlacement();
+    });
+  }
+  window.addEventListener('storage',e=>{
+    if(!outputMode||!isCustom()||e.key!=='rtrn-cozy-seats-v6')return;
+    try{cozySaved=JSON.parse(e.newValue||'{}');conf.layout=seatCount()>1?'duo':'solo';syncControls();paintHostLayers();window.RTRNDrawExtraSeats?.();}catch(_){}
+  });
   const sourceReady = () => !!secondStream || !!secondFileURL;
   const inRange = (v,lo,hi) => Math.min(hi,Math.max(lo,Number(v)||0));
   const deskWindowClearance=()=>isOriginalDesk()||isWindowScene()||['news','guest'].includes(state.scene);
@@ -3881,7 +3973,7 @@ refresh();
     stage.classList.toggle('rtrn-gold-table-frames',goldTableScene());
     stage.classList.toggle('rtrn-original',original);
     stage.classList.toggle('rtrn-solo-mode',layout!=='duo');
-    stage.classList.toggle('rtrn-solo-video-smaller',layout==='solo'&&!isDance()&&!isProjection()&&(state.scene==='news'||isWindowScene()||!goldTableScene()));
+    stage.classList.toggle('rtrn-solo-video-smaller',layout==='solo'&&!isCustom()&&!isDance()&&!isProjection()&&(state.scene==='news'||isWindowScene()||!goldTableScene()));
     stage.classList.toggle('rtrn-single-host-scene',seatCount()===1);
     desk.style.backgroundImage=original?`url("${ART[(SCENES.find(s=>s.id===state.scene)||{}).img]}")`:'';
     desk.style.clipPath=(isVintage()||isOutdoor()||isCustom()||isDance())?'polygon(0 100%,100% 100%,100% 100%,0 100%)':state.scene==='original-live'
@@ -3903,7 +3995,7 @@ refresh();
       $('rtrnMoviePhoto').textContent=state.scene==='freeway-billboard'?'🖼️ Change billboard photo':state.scene==='freeway-message-board'?'🖼️ Change sign photo':'🖼️ Change screen photo';
     }
     $('rtrnDuoQuick').textContent=({3:'Three people',4:'Four people',5:'Five people'})[count]||'Two people';
-    $('rtrnCustomSeatTools').hidden=!isCustom();$('rtrnCustomSeatCount').value=String(count);
+    $('rtrnCustomSeatTools').hidden=!isCustom();$('rtrnCustomSeatCount').value=String(count);$('rtrnPlaceSceneBoxes').disabled=!isCustom()||!SCENES.some(s=>s.id===state.scene&&s.custom);if(placement.open&&!isCustom())placement.close();
     $('rtrnExtraGuestTools').hidden=!(count>=3&&twoSeatMode);
     for(const n of [3,4,5])$('rtrnGuestTools'+n).hidden=!(twoSeatMode&&n<=count);
     $('rtrnDuoQuick').disabled=singleHostScene;
@@ -3912,14 +4004,14 @@ refresh();
     $('rtrnLayout').value=activeLayout();
     firstBox.hidden=photoOnly();
     if(original) {
-      setBox(firstBox,seat.oneX,seat.oneY,seat.oneSize,cutout);
+      setBox(firstBox,seat.oneX,seat.oneY,seat.oneSize,cutout);if(isCustom())applyCustomGeometry(firstBox,1);
       firstBox.style.display=photoOnly()?'none':'block'; // standby frame also stays visible before Start camera
     }
     const showSecond=original&&twoSeatMode;
     secondBox.hidden=!showSecond;
     secondBox.style.display=showSecond?'block':'none';
     if(showSecond){
-      setBox(secondBox,seat.twoX,seat.twoY,seat.twoSize,cutout);
+      setBox(secondBox,seat.twoX,seat.twoY,seat.twoSize,cutout);if(isCustom())applyCustomGeometry(secondBox,2);
       secondBox.style.display='block';
       secondVideo.style.display=cutout?'none':'block';
       secondCanvas.style.display=cutout?'block':'none';
@@ -3990,7 +4082,7 @@ refresh();
   }
   window.RTRNChooseSceneSeats=id=>{if(Object.hasOwn(PROJECTION_SCREENS,id)){paintHostLayers();syncControls();window.RTRNDrawExtraSeats?.();return}if(id.startsWith('custom-scene-')){chooseLayout(seatCount()>1?'duo':'solo');return}if(['vintage-tea','vintage-man','cozy-2','cozy-3','cozy-4','beach','mountain','creek','mothership-sidewalk','spaceship-cockpit','castle-after-dark','secret-library','rose-courtyard','recognition-comedy-stage','green-room-lounge','friday-night-sports-booth','mount-shasta-lemurian-cave','lemurian-crystal-city','gothic-fireside','midnight-crystal-lounge','rainy-record-loft','thunderstorm-diner','northern-lights-campfire','snowy-cabin-porch','summer-fishing-lake','offroad-ridge-jump','limo-after-dark','white-horses-buggy','clown-car-fire-ring','rubber-duck-car-wash','sidecar-sunday','twilight-taco-stand','retro-ice-cream-parlor','sidewalk-hot-dog-stand','novas-fry-truck','midnight-drive-thru','grocery-checkout','pizza-arcade-ball-pit','retro-burger-counter','high-noon-saloon','abandoned-house','helicopter-lake-tour','petty-court','the-returns-desk','worst-job-interview','bark-speedway','turn-four-speedway','hot-dog-limo','submarine-reef-dive','super-beetle-parade','porch','gazebo','gazebo-branded','purple-haze','midnight','stars','news','guest','window-washers','window-grandma','window-robber','window-sunset','window-weather','window-rain','window-snow','sunset-tribute','window-grandma-robber','window-cart-skateboard'].includes(id))chooseLayout('duo');else if(isDanceScene(id)||['cozy-1','original-podcast','original-live'].includes(id))chooseLayout('solo');};
   $('rtrnLayout').addEventListener('change',e=>chooseLayout(e.target.value));
-  $('rtrnCustomSeatCount').addEventListener('change',e=>{if(!isCustom())return;const count=Number(e.target.value);cozySaved[state.scene]={count};saveCozy();chooseLayout(count>1?'duo':'solo');window.RTRNDrawExtraSeats?.()});
+  $('rtrnCustomSeatCount').addEventListener('change',e=>{if(!isCustom())return;const count=Number(e.target.value);(cozySaved[state.scene]??={}).count=count;saveCozy();chooseLayout(count>1?'duo':'solo');window.RTRNDrawExtraSeats?.()});
   $('rtrnSoloQuick').addEventListener('click',()=>chooseLayout('solo'));
   $('rtrnDuoQuick').addEventListener('click',()=>chooseLayout('duo'));
   $('rtrnPodcastQuick').addEventListener('click',()=>pickScene('original-podcast'));
@@ -5034,6 +5126,7 @@ refresh();
    for(const item of seats){
      const pos=window.RTRNExtraSeatPosition(item.n),size=Math.min(45,Math.max(11.5,pos.size));
       item.wrap.hidden=!active(item);Object.assign(item.wrap.style,{left:Math.min(100-size,pos.x)+'%',top:pos.y+'%',width:size+'%',height:Math.min(window.RTRNPanelSeatHeight?.(size)??(['midnight','stars'].includes(state.scene)?Math.min(24,size*1.4):['gazebo','gazebo-branded'].includes(state.scene)?25*size/18:['cozy-3','cozy-4'].includes(state.scene)?Math.min(36,size*1.65):32),94-pos.y)+'%'});
+      const custom=window.RTRNCustomSeatGeometry?.(item.n);if(custom)Object.assign(item.wrap.style,{left:custom.x+'%',top:custom.y+'%',width:custom.size+'%',height:custom.height+'%'});
       window.RTRNClearSeatOverlays?.(item.wrap,pos.y);
       for(const [key,suffix] of [['x','X'],['y','Y'],['size','Size']]){const input=$('rtrnSeat'+suffix+item.n);input.value=pos[key];input.disabled=Object.hasOwn(PROJECTION_SCREENS,state.scene);}
      if(!active(item)&&(item.stream||item.url))stopSeat(item);
