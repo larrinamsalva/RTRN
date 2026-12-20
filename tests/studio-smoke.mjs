@@ -981,6 +981,58 @@ try {
     },id,{timeout:10000});
   }
   console.log('All '+ids.length+' built-in scenes loaded in Chromium.');
+  // Shared artwork must not share a creator's picture choices between scene IDs.
+  const frameContext=await browser.newContext({viewport:{width:1100,height:800}});
+  try{
+    const fp=await frameContext.newPage();await fp.goto(url);
+    const selectFrameScene=async id=>{
+      await fp.evaluate(id=>pickScene(id),id);
+      await fp.waitForFunction(id=>JSON.parse(localStorage.getItem('rtrn-v1')).scene===id,id);
+      await fp.waitForFunction(()=>{const image=document.getElementById('stageBackgroundImage');return image.complete&&image.naturalWidth>0});
+    };
+    const photoInput=fp.locator('#wallFrameList [data-frame-id="news-small"] input[type=file]');
+    const photoPNG=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jR2sAAAAASUVORK5CYII=','base64');
+    const frameImage=fp.locator('#framePortraits [data-frame-id="news-small"] img');
+    const assign=async (scene,name)=>{
+      await selectFrameScene(scene);
+      await photoInput.setInputFiles({name,mimeType:'image/png',buffer:photoPNG});
+      await fp.waitForFunction(scene=>{const item=JSON.parse(localStorage.getItem('rtrn-wall-pictures-v3')||'{}')[scene+'::news-small'];const img=document.querySelector('#framePortraits [data-frame-id="news-small"] img');return item?.libraryId&&img?.complete&&img.naturalWidth>0},scene);
+      return await fp.evaluate(scene=>JSON.parse(localStorage.getItem('rtrn-wall-pictures-v3'))[scene+'::news-small'].libraryId,scene);
+    };
+    const newsId=await assign('news','News photo.png');
+    const grandmaId=await assign('window-grandma','Grandma photo.png');
+    assert.notEqual(newsId,grandmaId);
+    await selectFrameScene('news');
+    await fp.waitForFunction(()=>document.querySelector('#framePortraits [data-frame-id="news-small"]')?.dataset.frameKey==='news::news-small');
+    await fp.locator('#rtrnBroadcastTab').click();
+    await fp.locator('#rtrnRecordingFold > summary').click();
+    await fp.locator('#rtrnSilentRecording').setChecked(true);
+    await fp.locator('#rtrnRecordQuick').click();
+    await fp.waitForFunction(()=>!document.getElementById('rtrnStopRecordQuick').disabled,null,{timeout:15000});
+    await selectFrameScene('window-grandma');
+    await fp.waitForFunction(()=>document.querySelector('#framePortraits [data-frame-id="news-small"]')?.dataset.frameKey==='window-grandma::news-small');
+    await fp.waitForFunction(()=>{const img=document.querySelector('#framePortraits [data-frame-id="news-small"] img');return img?.complete&&img.naturalWidth>0});
+    await selectFrameScene('news');
+    await fp.waitForFunction(()=>document.querySelector('#framePortraits [data-frame-id="news-small"]')?.dataset.frameKey==='news::news-small');
+    assert(await fp.locator('#rtrnStopRecordQuick').isEnabled(),'Recording continues while switching prepared scenes');
+    await fp.locator('#rtrnStopRecordQuick').click();
+    await fp.waitForFunction(()=>document.getElementById('rtrnSaveFeedback').textContent.includes('Show saved in this browser'),null,{timeout:20000});
+    await fp.reload();
+    await fp.waitForFunction(()=>{const box=document.querySelector('#framePortraits [data-frame-id="news-small"]');return box?.dataset.frameKey==='news::news-small'&&box.querySelector('img')?.naturalWidth>0});
+    await selectFrameScene('window-grandma');
+    await fp.waitForFunction(()=>document.querySelector('#framePortraits [data-frame-id="news-small"]')?.dataset.frameKey==='window-grandma::news-small');
+    const saved=await fp.evaluate(()=>JSON.parse(localStorage.getItem('rtrn-wall-pictures-v3')));
+    assert.equal(saved['news::news-small'].libraryId,newsId);
+    assert.equal(saved['window-grandma::news-small'].libraryId,grandmaId);
+    // Restore one slot; the other must stay independent.
+    await fp.locator('#rtrnPhotoTab').click();
+    await fp.locator('#wallFrameList [data-frame-id="news-small"] .photo-remove').click();
+    await fp.waitForFunction(()=>!document.querySelector('#framePortraits [data-frame-id="news-small"] img'));
+    await selectFrameScene('news');
+    await fp.waitForFunction(()=>document.querySelector('#framePortraits [data-frame-id="news-small"] img')?.naturalWidth>0);
+    console.log('Independent frame photos, scene changes during recording, reload and restore passed.');
+  }finally{await frameContext.close();}
+
   for(const id of ['podcast','guest','music','comedy']){
     await chooseScene(desktop,id);
     await desktop.waitForFunction(id=>{const image=document.getElementById('stageBackgroundImage');return document.querySelector('[data-scene="'+id+'"]').classList.contains('active')&&image?.complete&&image.naturalWidth>0},id);
