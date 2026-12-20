@@ -1014,7 +1014,7 @@ body.output-mode #rtrnMovieControls{display:none!important}
 </div>
 </details>
 <div class="frame-help"><strong>🎞️ Photo &amp; Video Frames — restored</strong> Every original gold frame and cozy-lounge wall frame can show a photo, slideshow or video. First pick the studio scene, then choose "Play video" for the frame you want and upload an MP4/WebM or choose a saved clip. These wall frames are separate from the Host and Guest camera boxes.</div>
-<p class="mini" id="wallFrameSceneNote">Photos and media stay with each scene when you switch sets.</p><div class="frame-editor-list" id="wallFrameList"></div>
+<div class="switch-line"><label for="rtrnCarryPhotos">Keep photos across scenes</label><input type="checkbox" id="rtrnCarryPhotos"/></div><p class="mini">Turn on before changing sets to carry the current scene’s pictures throughout the show. Turn off to return to separate scene photos.</p><button class="btn" id="rtrnCarryUseScene" type="button" hidden>Use this scene’s saved photos instead</button><p class="mini" id="wallFrameSceneNote">Photos and media stay with each scene when you switch sets.</p><div class="frame-editor-list" id="wallFrameList"></div>
 <p class="frame-note">Choose Fit Whole Photo to show an entire face, or use Zoom − to make it smaller. All listed picture frames can run saved photo slideshows or local videos. Download a library backup regularly. Download the kit and open in Chrome or Edge. For a guest or tribute, use photos you have permission to show.</p>
 <div aria-live="polite" class="frame-status" id="wallFrameStatus" role="status"></div>
 </div></div>
@@ -2885,7 +2885,7 @@ async function renameMedia(item){const next=prompt('Rename '+item.kind+':',item.
 async function deleteMedia(item){if(!confirm('Delete "'+item.name+'" from this device? Make a backup first if you need it.'))return;try{await remove(item.id);if(currentId===item.id){stopMusic(false,false);$('musicPlayer').removeAttribute('src');$('musicPlayer').load();currentId=null;$('nowPlaying').textContent='No music selected';if(musicURL)URL.revokeObjectURL(musicURL);musicURL=null;}await refresh();status('Deleted '+item.name+'.')}catch(e){status('Could not delete: '+e.message,true)}}
 async function downloadMedia(item){try{const record=await getItem(item.id);if(!record)throw new Error('File not found.');saveFile(record.blob,record.name);status('Downloading '+record.name)}catch(e){status(e.message,true)}}
 async function refresh(){try{const [m,p]=await Promise.all([list('music'),list('photo')]);music=m;photos=p;renderMusic();renderPhotos();window.dispatchEvent(new CustomEvent('rtrn-library-list-ready',{detail:{photos:p}}));}catch(e){status('Cannot access saved media: '+e.message+'. Try Chrome or Edge outside private browsing.',true)}}
-const sceneStatus=$('sceneStatus');if(sceneStatus)new MutationObserver(()=>renderFrameTargets()).observe(sceneStatus,{childList:true,characterData:true,subtree:true});
+const sceneStatus=$('sceneStatus');if(sceneStatus)new MutationObserver(()=>renderFrameTargets()).observe(sceneStatus,{childList:true,characterData:true,subtree:true});window.addEventListener('rtrn-frame-targets-changed',renderFrameTargets);
 /* Portable ZIP backups, using uncompressed ZIP entries so it works offline without dependencies. */
 const encoder=new TextEncoder(), decoder=new TextDecoder();
 const crcTable=new Uint32Array(256);
@@ -3146,7 +3146,7 @@ frameLayout.liveWeather=frameLayout.snow;
 const storeKey='rtrn-wall-pictures-v3';
 let saved={};
 try {saved=JSON.parse(localStorage.getItem(storeKey)||'{}')||{}}catch(e){}
-let lastArt=null,lastScene=null;
+let lastArt=null,lastScene=null,lastFrameSignature='';
 let libraryPhotos=[], libraryVideos=[];
 const libraryPhotoURLs=new Map(), pendingLibraryURLs=new Set(), libraryVideoURLs=new Map(), pendingVideoURLs=new Set();
 const slideshowIndices=new Map(), slideshowPaused=new Set(), slideElapsed=new Map();
@@ -3169,9 +3169,38 @@ function normalizeItem(item){return item&&typeof item==='object'?item:{}}
 // setting for each scene, but write only to a scene-specific key. An empty
 // scoped object is intentional: restoring a frame must not revive a legacy photo.
 function frameKey(sceneId,frameId){return sceneId+'::'+frameId}
-function getFrame(key){return Object.hasOwn(saved,key)?saved[key]:saved[key.slice(key.indexOf('::')+2)]}
+function getFrame(key){return Object.hasOwn(saved,key)?saved[key]:key.startsWith('carry::')?undefined:saved[key.slice(key.indexOf('::')+2)]}
 function editFrame(key){if(!Object.hasOwn(saved,key))saved[key]={...normalizeItem(getFrame(key))};return saved[key]}
-function activeFrames(){const {scene,art}=activeArt();return (frameLayout[art]||[]).map(def=>({...def,key:frameKey(scene.id,def.id)}))}
+function carryingPhotos(){return saved['carry::enabled']===true}
+function carryKey(index){return 'carry::slot-'+index}
+function ownFrames(){const {scene,art}=activeArt();return (frameLayout[art]||[]).map(def=>({...def,key:frameKey(scene.id,def.id)}))}
+function hasStillPhoto(item){return !!(item&&(item.libraryId||item.url)&&(item.mode===undefined||item.mode==='photo'))}
+function seedCarryPhotos(){
+ const source=ownFrames().map(def=>normalizeItem(getFrame(def.key)));
+ for(const key of Object.keys(saved))if(/^carry::slot-\d+$/.test(key))delete saved[key];
+ source.forEach((item,index)=>{if(hasStillPhoto(item))saved[carryKey(index)]={...item,mode:'photo'}});
+ saved['carry::initialized']=true;
+}
+function activeFrames(){
+ const native=ownFrames();if(!carryingPhotos())return native;
+ const slots=new Set(native.map((_,i)=>i));
+ for(const key of Object.keys(saved)){const m=key.match(/^carry::slot-(\d+)$/);if(m&&hasStillPhoto(saved[key]))slots.add(Number(m[1]));}
+ if(!slots.size)slots.add(0);
+ const result=[],overflow=[];
+ for(const index of [...slots].sort((a,b)=>a-b)){
+  const def=native[index],key=carryKey(index),projection=def&&projectionScreenFrame(def.id);
+  if(def&&(!projection||state[projection.layout]===0))result.push({...def,key});
+  else{
+   // The drive-in still needs its blank screen matte when cameras occupy it.
+   if(def?.id==='drive-in-movie-screen')result.push({...def,key:'carry::blocked',blocked:true});
+   overflow.push({index,key});
+  }
+ }
+ const width=Math.min(14,78/Math.max(1,overflow.length)),gap=1.2,start=(100-(overflow.length*width+Math.max(0,overflow.length-1)*gap))/2;
+ overflow.forEach(({index,key},i)=>result.push({id:'carry-photo-'+index,key,name:'Carried photo '+(index+1),carryOverflow:true,table:true,percent:true,box:[start+i*(width+gap),12,width,Math.min(18,width*1.24)],shape:'inset(0 round 2px)'}));
+ return result;
+}
+
 
 
 function frameURL(item){return item?.libraryId?libraryPhotoURLs.get(item.libraryId):item?.url}
@@ -3205,10 +3234,10 @@ const status=document.getElementById('wallFrameStatus');
 
 const surface=document.getElementById('framePortraits'),tableSurface=document.getElementById('tablePortraits');
 let sync=null;
-try{sync=new BroadcastChannel('rtrn-wall-frame-sync');sync.onmessage=e=>{if(e.data?.kind==='picture-update'){saved=e.data.value;drawFramePhotos();drawEditor();}}}catch(e){}
+try{sync=new BroadcastChannel('rtrn-wall-frame-sync');sync.onmessage=e=>{if(e.data?.kind==='picture-update'){saved=e.data.value;drawFramePhotos();drawEditor();window.dispatchEvent(new Event('rtrn-frame-targets-changed'));}}}catch(e){}
 function setStatus(message){status.textContent=message}
 function persist(){
- try{localStorage.setItem(storeKey,JSON.stringify(saved));setStatus('✓ Frame saved for this scene on this device.');sync?.postMessage({kind:'picture-update',value:saved});return true}
+ try{localStorage.setItem(storeKey,JSON.stringify(saved));setStatus(carryingPhotos()?'✓ Photo saved across scenes on this device.':'✓ Frame saved for this scene on this device.');sync?.postMessage({kind:'picture-update',value:saved});return true}
  catch(e){setStatus('Photo is visible now, but browser storage is full. Try a smaller photo, or keep your original files.');return false}
 }
 function activeArt(){
@@ -3240,7 +3269,7 @@ function drawFramePhotos(){
    activeEls.add(def.id);
    continue;
   }
-  const item=normalizeItem(getFrame(def.key)); const mode=largeFrames.has(def.id)?item.mode||'photo':'photo';
+  const item=normalizeItem(getFrame(def.key)); const mode=!carryingPhotos()&&largeFrames.has(def.id)?item.mode||'photo':'photo';
   let url=null;
   if(mode==='video'){
     url=libraryVideoURLs.get(item.videoId);
@@ -3257,7 +3286,7 @@ function drawFramePhotos(){
    const layer=def.table?tableSurface:surface;
   let d=layer.querySelector(`[data-frame-id="${def.id}"]`);
   if(d&&d.dataset.frameKey!==def.key){d.remove();d=null;}
-  if(!url&&!def.table){if(d)d.remove();continue}
+  if(!url&&(!def.table||def.carryOverflow)){if(d)d.remove();continue}
   if(!d){d=document.createElement('div');d.className='frame-portrait'+(def.table?' table-photo':'');d.dataset.frameId=def.id;layer.appendChild(d)}
   d.dataset.frameKey=def.key;
   delete d.dataset.cameraMatte;
@@ -3404,15 +3433,16 @@ function addBigFrameMediaEditor(card,def,item){
 }
 const emptyFramePreview = 'data:image/svg+xml;charset=UTF-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="320" height="240" viewBox="0 0 320 240"><defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#302443"/><stop offset="1" stop-color="#182d29"/></linearGradient></defs><rect width="320" height="240" rx="18" fill="url(#bg)"/><rect x="18" y="18" width="284" height="204" rx="12" fill="none" stroke="#e2c184" stroke-width="5"/><rect x="103" y="46" width="114" height="112" rx="10" fill="none" stroke="#c5adf4" stroke-width="6"/><circle cx="160" cy="82" r="15" fill="#e8d4fb"/><path d="M117 143L144 114L164 132L185 106L204 144" fill="none" stroke="#e8d4fb" stroke-width="5" stroke-linejoin="round"/><text x="160" y="192" fill="#fff4df" text-anchor="middle" font-family="Arial,sans-serif" font-size="19" font-weight="700">Add Photo</text></svg>'); function drawEditor(){
  const {scene,art}=activeArt();
- document.getElementById('wallFrameSceneNote').textContent='Editing '+scene.name+' · Photos and media stay with this scene when you switch sets.';
+ document.getElementById('rtrnCarryPhotos').checked=carryingPhotos();document.getElementById('rtrnCarryUseScene').hidden=!carryingPhotos();
+ document.getElementById('wallFrameSceneNote').textContent=carryingPhotos()?'Shared photos · '+scene.name+' · edits follow you across scenes. Extra pictures appear in a small strip.':'Editing '+scene.name+' · Photos and media stay with this scene when you switch sets.';
  list.innerHTML='';
- if(!(frameLayout[art]||[]).length){const e=document.createElement('div');e.className='frame-disabled';e.textContent='This background does not contain editable picture frames.';list.append(e);return}
+ if(!activeFrames().some(def=>!def.blocked)){const e=document.createElement('div');e.className='frame-disabled';e.textContent='This background does not contain editable picture frames.';list.append(e);return}
  // Keep the small photo upload controls above the large logo workbench.
- const defs=activeFrames().sort((a,b)=>Number(b.table===true)-Number(a.table===true)||Number(a.mainLogo===true)-Number(b.mainLogo===true));
+ const defs=activeFrames().filter(def=>!def.blocked).sort((a,b)=>Number(b.table===true)-Number(a.table===true)||Number(a.mainLogo===true)-Number(b.mainLogo===true));
  for(const def of defs){
   const item=getFrame(def.key)||{},card=document.createElement('div');card.className='frame-edit-card';card.dataset.frameId=def.id;
   const title=document.createElement('strong');title.textContent='🖼️ '+def.name;card.append(title);
-  if(def.mainLogo){const help=document.createElement('p');help.className='frame-media-help';help.textContent='Replace this scene’s main sign. Your photo stays with this scene; Restore original only resets this sign.';card.append(help);}
+  if(def.mainLogo){const help=document.createElement('p');help.className='frame-media-help';help.textContent=carryingPhotos()?'This shared photo follows you across sets. Restore original clears it from the shared collection.':'Replace this scene’s main sign. Your photo stays with this scene; Restore original only resets this sign.';card.append(help);}
   const row=document.createElement('div');row.className='frame-edit-row';
   const thumb=document.createElement('img');thumb.alt='Preview of '+def.name;thumb.src=frameURL(item)||emptyFramePreview;if(item.libraryId&&!frameURL(item))loadLibraryURL(item.libraryId);
   const actions=document.createElement('div');actions.className='frame-edit-actions';
@@ -3513,17 +3543,28 @@ const emptyFramePreview = 'data:image/svg+xml;charset=UTF-8,'+encodeURIComponent
     const tip=document.createElement('div');tip.className='frame-move-tip';tip.textContent='Use Fit whole photo to keep heads visible. Zoom can go down to 40%. Center resets the position.';
     pos.append(tip);card.append(pos);updateControls();
   }
-  if(!def.table)addBigFrameMediaEditor(card,def,item);
+  if(!carryingPhotos()&&!def.table)addBigFrameMediaEditor(card,def,item);
   list.append(card);
  }
 }
 function refresh(){
- const {scene,art}=activeArt();if(art!==lastArt||scene.id!==lastScene){lastArt=art;lastScene=scene.id;drawEditor();}drawFramePhotos();
+ const {scene,art}=activeArt();const signature=activeFrames().map(def=>def.id+':'+def.key).join('|');if(art!==lastArt||scene.id!==lastScene||signature!==lastFrameSignature){lastArt=art;lastScene=scene.id;lastFrameSignature=signature;drawEditor();window.dispatchEvent(new Event('rtrn-frame-targets-changed'));}drawFramePhotos();
 }
-window.RTRNFrameSlots=()=>frameLayout[activeArt().art]||[];
+window.RTRNFrameSlots=()=>activeFrames().filter(def=>!def.blocked);
+function refreshCarryControls(){
+ drawEditor();drawFramePhotos();window.dispatchEvent(new Event('rtrn-frame-targets-changed'));persist();
+}
+document.getElementById('rtrnCarryPhotos').addEventListener('change',e=>{
+ if(e.target.checked&&!saved['carry::initialized'])seedCarryPhotos();
+ saved['carry::enabled']=e.target.checked;refreshCarryControls();
+});
+document.getElementById('rtrnCarryUseScene').addEventListener('click',()=>{
+ if(!confirm('Replace the shared collection with this scene’s saved still photos? Individual scene photos will not change.'))return;
+ seedCarryPhotos();refreshCarryControls();
+});
 window.addEventListener('rtrn-use-library-photo',async e=>{
  const {id,frameId}=e.detail||{};
- const def=activeFrames().find(f=>f.id===frameId);
+ const def=activeFrames().find(f=>!f.blocked&&f.id===frameId);
  if(!def){
   setStatus('Switch to the scene with that wall frame, then try again.');return;
  }
@@ -3546,6 +3587,7 @@ let lastSlideTick=Date.now();
 setInterval(()=>{
  const now=Date.now();const delta=Math.min(1000,now-lastSlideTick);lastSlideTick=now;
  const {art}=activeArt();let changed=false;
+ if(carryingPhotos())return;
  for(const def of activeFrames()){
   const item=getFrame(def.key);if(!item||item.mode!=='slideshow'||slideshowPaused.has(def.key)||!(item.slides?.length>1))continue;
   const elapsed=(slideElapsed.get(def.key)||0)+delta;
