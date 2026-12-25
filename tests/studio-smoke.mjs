@@ -71,6 +71,7 @@ async function checkQuickControls(p){
   ]);
   assert(record&&camera&&mixer&&stage,'Top controls and compact mixer are available');
   assert(stopRecord&&stopCamera,'Stop controls are visible');
+  for(const box of [record,stopRecord,camera,stopCamera])assert(box.width>=44&&box.width<=84&&box.height>=44&&box.height<=48,'Each start/stop control is a compact independent touch-sized box');
   assert(Math.abs(record.y-stopRecord.y)<2&&stopRecord.x>=record.x+record.width-2,'Start and stop recording are adjacent');
   assert(Math.abs(camera.y-stopCamera.y)<2&&stopCamera.x>=camera.x+camera.width-2,'Start and stop camera are adjacent');
   assert(record.y>=stage.y+stage.height-2&&record.y-stage.y-stage.height<30,'Start controls immediately below the preview');
