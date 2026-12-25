@@ -60,9 +60,18 @@ try{
    if(name==='desktop'&&process.env.RTRN_SCREEN_PREVIEWS)await page.locator('#stage').screenshot({path:process.env.RTRN_SCREEN_PREVIEWS+'/'+spec.id+'-solo.png'});
    for(let n=2;n<=spec.limit;n++){await layout.selectOption(String(n));await fit(page,n);}
    if(name==='desktop'&&process.env.RTRN_SCREEN_PREVIEWS)await page.locator('#stage').screenshot({path:process.env.RTRN_SCREEN_PREVIEWS+'/'+spec.id+'-group.png'});
-   await page.locator('#rtrnSoloQuick').click();await fit(page,1);
-   if(spec.limit>1){await page.locator('#rtrnDuoQuick').click();await fit(page,spec.limit);}
-   else assert(await page.locator('#rtrnDuoQuick').isDisabled(),'Overpass supports only one camera');
+   const quick=page.locator('#rtrnSeatQuick');
+   if(spec.limit>1){
+    await quick.selectOption('1');await fit(page,1);
+    await quick.selectOption(String(spec.limit));await fit(page,spec.limit);
+   }else{
+    assert.equal(await quick.inputValue(),'1','Overpass is already Solo');
+    assert(await quick.isDisabled(),'Overpass supports only one camera');
+    await fit(page,1);
+   }
+   await layout.selectOption('0');await fit(page,0);
+   assert(await quick.isEnabled(),'Photo-only can return to camera mode even on a one-seat screen');
+   await quick.selectOption('1');await fit(page,1);
    await layout.selectOption('0');await fit(page,0);
    await page.locator('#rtrnMoviePhoto').click();
    const png=await page.evaluate(()=>{

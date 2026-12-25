@@ -64,6 +64,7 @@ async function chooseScene(p,id,touch=false){
   if(!await category.evaluate(node=>node.open))await category.locator(':scope > summary').click();
   if(touch)await button.tap();else await button.click();
 }
+async function chooseAllSeats(p){const selector=p.locator('#rtrnSeatQuick');const max=await selector.evaluate(el=>Math.max(...Array.from(el.options).filter(o=>!o.disabled).map(o=>Number(o.value))));await selector.selectOption(String(max));}
 async function checkQuickControls(p){
   const bounds=async selector=>await p.locator(selector).boundingBox();
   const [stage,record,stopRecord,camera,stopCamera,mixer]=await Promise.all([
@@ -75,7 +76,8 @@ async function checkQuickControls(p){
   assert(Math.abs(record.y-stopRecord.y)<2&&stopRecord.x>=record.x+record.width-2,'Start and stop recording are adjacent');
   assert(Math.abs(camera.y-stopCamera.y)<2&&stopCamera.x>=camera.x+camera.width-2,'Start and stop camera are adjacent');
   assert(record.y>=stage.y+stage.height-2&&record.y-stage.y-stage.height<30,'Start controls immediately below the preview');
-  assert(mixer.y>=record.y+record.height&&mixer.y>=camera.y+camera.height,'Start controls are above the mixer');
+  assert(mixer.y>=record.y-2&&mixer.y>=camera.y-2,'Mixer shares the compact control strip or wraps below it');
+  const seatPicker=await bounds('.rtrn-seat-picker');assert(seatPicker&&seatPicker.height>=44&&seatPicker.height<=48&&seatPicker.y>=camera.y-2,'Seat selector sits beside or directly below the camera pair');
   assert.equal(await p.locator('.rtrn-audio-mix input[type="range"]').count(),0,'No sliders in the quick mixer');
   for(const id of ['rtrnVoiceMinus','rtrnVoicePlus','rtrnMusicMinus','rtrnMusicPlus']){
     const b=await bounds('#'+id);
@@ -187,10 +189,10 @@ try {
   assert.equal(await page.locator('details[open]').count(),0,'All expandable sections start closed on mobile');
   await page.locator('#rtrnControlMap > summary').tap();
   assert.equal(await page.locator('#rtrnControlMap [data-control-section]').count(),12);
-  assert(await page.locator('#rtrnDuoQuick').isDisabled(),'Original podcast is a one-seat scene');
+  assert(await page.locator('#rtrnSeatQuick').isDisabled(),'Original podcast is a one-seat scene');
   await page.locator('[data-control-section="interview"]').tap();
   assert.match(await page.locator('#sceneStatus').textContent(),/Guest Interview Desk Set/);
-  assert(await page.locator('#rtrnDuoQuick').isEnabled(),'The interview shortcut selects guest seating');
+  assert(await page.locator('#rtrnSeatQuick').isEnabled(),'The interview shortcut selects guest seating');
   await page.waitForFunction(()=>{
     const host=document.getElementById('cameraBox'),guest=document.getElementById('rtrnSecondBox');
     const a=host.getBoundingClientRect(),b=guest.getBoundingClientRect(),banner=document.getElementById('lowerThird').getBoundingClientRect();
@@ -620,7 +622,7 @@ try {
   // The original desk, news and window sets also keep their visible cameras above overlays.
   for(const [id,count] of [['original-podcast',1],['original-live',1],['news',2],['window-washers',2],['window-grandma',2],['window-robber',2],['window-sunset',2],['window-rain',2],['window-snow',2],['sunset-tribute',2],['window-grandma-robber',2],['window-cart-skateboard',2],['window-weather',2]]){
     await chooseScene(page,id,true);
-    if(count===2)await page.locator('#rtrnDuoQuick').click();
+    if(count===2)await chooseAllSeats(page);
     await page.waitForFunction(count=>{
       const stage=document.getElementById('stage').getBoundingClientRect();
       const banner=document.getElementById('lowerThird').getBoundingClientRect();
@@ -637,7 +639,7 @@ try {
   // All guest seats share the same mobile and recording banner clearance.
   for(const [id,count] of [['cozy-2',2],['cozy-3',3],['cozy-4',4]]){
     await chooseScene(page,id,true);
-    await page.locator('#rtrnDuoQuick').click();
+    await chooseAllSeats(page);
     await page.waitForFunction(count=>{
       const stage=document.getElementById('stage').getBoundingClientRect();
       const banner=document.getElementById('lowerThird').getBoundingClientRect();
@@ -662,7 +664,7 @@ try {
   // Outdoor and lounge backgrounds retain every guest seat above preview/recording overlays.
   for(const [id,count] of [['beach',2],['mountain',2],['porch',2],['gazebo',3],['gazebo-branded',3],['purple-haze',2],['midnight',4],['stars',4]]){
     await chooseScene(page,id,true);
-    await page.locator('#rtrnDuoQuick').click();
+    await chooseAllSeats(page);
     await page.waitForFunction(count=>{
       const stage=document.getElementById('stage').getBoundingClientRect();
       const banner=document.getElementById('lowerThird').getBoundingClientRect();
@@ -712,8 +714,8 @@ try {
       const solo=(await geometry(['cameraBox'])).cameraBox;
       assert.equal(solo.width,width,'Solo dance width for '+id);
       assert.equal(solo.left+solo.width/2,50,'Solo framing remains centered');
-      assert(await p.locator('#rtrnDuoQuick').isEnabled());
-      await p.locator('#rtrnDuoQuick').click();
+      assert(await p.locator('#rtrnSeatQuick').isEnabled());
+      await chooseAllSeats(p);
       await p.waitForFunction(()=>{
         const stage=document.getElementById('stage').getBoundingClientRect();
         const host=document.getElementById('cameraBox').getBoundingClientRect();
@@ -736,7 +738,7 @@ try {
       assert.equal(await p.locator('#rtrnSecondBox').evaluate(el=>getComputedStyle(el).borderTopWidth),'0px');
       await p.locator('#cameraMode').evaluate(el=>{el.value='frame';el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}))});
       await p.waitForFunction(()=>!document.getElementById('cameraBox').classList.contains('cutout'));
-      await p.locator('#rtrnSoloQuick').click();
+      await p.locator('#rtrnSeatQuick').selectOption('1');
       await p.waitForFunction(()=>{const s=document.getElementById('stage').getBoundingClientRect(),h=document.getElementById('cameraBox').getBoundingClientRect();return document.getElementById('rtrnSecondBox').hidden&&Math.abs(h.left+h.width/2-s.left-s.width/2)<2});
     }
   }
@@ -745,7 +747,7 @@ try {
   // Rotate/resize the preview and exercise headline/ticker independently on a narrow phone.
   for(const [scene,count] of [['vintage-tea',2],['dance-retro',2],['stars',4]]){
     await chooseScene(page,scene,true);
-    await page.locator('#rtrnDuoQuick').click();
+    await chooseAllSeats(page);
     for(const [width,height] of [[320,640],[844,390],[390,844]]){
       await page.setViewportSize({width,height});
       for(const [banner,ticker] of [[true,true],[false,true],[true,false],[false,false],[true,true]]){
@@ -1005,10 +1007,19 @@ try {
   const sortedSeats=roundBounds.sort((a,b)=>a.x-b.x);
   for(let i=1;i<sortedSeats.length;i++)assert(sortedSeats[i-1].x+sortedSeats[i-1].width<=sortedSeats[i].x+1,'Round Table seats must not overlap');
   assert(await desktop.locator('#rtrnGuestTools5').evaluate(el=>!el.hidden),'Fourth guest has source controls');
-  await desktop.locator('#rtrnSoloQuick').click();
+  await desktop.locator('#rtrnSeatQuick').selectOption('1');
   for(const id of roundSeatIds.slice(1))assert(!await desktop.locator('#'+id).isVisible(),'Solo hides '+id);
-  await desktop.locator('#rtrnDuoQuick').click();
+  await chooseAllSeats(desktop);
   for(const id of roundSeatIds)assert(await desktop.locator('#'+id).isVisible(),'Five people restores '+id);
+  for(const n of [2,3,4,5,1]){
+    await desktop.locator('#rtrnSeatQuick').selectOption(String(n));
+    assert.equal(await desktop.evaluate(()=>window.RTRNVisibleSeatCount()),n);
+    for(let i=0;i<roundSeatIds.length;i++)assert.equal(await desktop.locator('#'+roundSeatIds[i]).isVisible(),i<n,'Exact round-table seat count '+n);
+  }
+  await desktop.locator('#rtrnSeatUp').click();assert.equal(await desktop.locator('#rtrnSeatQuick').inputValue(),'2');
+  await desktop.locator('#rtrnSeatDown').click();assert.equal(await desktop.locator('#rtrnSeatQuick').inputValue(),'1');
+  assert(await desktop.locator('#rtrnSeatDown').isDisabled());
+  await desktop.locator('#rtrnSeatQuick').selectOption('5');assert(await desktop.locator('#rtrnSeatUp').isDisabled());
   await chooseScene(desktop,'original-podcast');
   // Shared artwork must not share a creator's picture choices between scene IDs.
   const frameContext=await browser.newContext({viewport:{width:1100,height:800}});
@@ -1160,9 +1171,9 @@ try {
     assert(await desktop.locator('#cameraBox').isVisible(),'Host seat missing: '+id);
     const host=await desktop.locator('#cameraBox').boundingBox(),guest=await desktop.locator('#rtrnSecondBox').boundingBox();
     assert(host.x+host.width<guest.x,'Host and guest overlap: '+id);
-    await desktop.locator('#rtrnSoloQuick').click();
+    await desktop.locator('#rtrnSeatQuick').selectOption('1');
     assert(!(await desktop.locator('#rtrnSecondBox').isVisible()),'Solo must hide guest: '+id);
-    await desktop.locator('#rtrnDuoQuick').click();
+    await chooseAllSeats(desktop);
     assert(await desktop.locator('#rtrnSecondBox').isVisible(),'Duo must restore guest: '+id);
   }
   await desktop.locator('#weatherSelect').selectOption('snow');
@@ -1200,9 +1211,9 @@ try {
   assert(await desktop.locator('#rtrnSecondBox').isVisible());
   assert(await desktop.locator('#rtrnSeatPlaceholder4').isHidden());
   assert(await desktop.locator('#rtrnSeatPlaceholder5').isHidden());
-  await desktop.locator('#rtrnSoloQuick').click();
+  await desktop.locator('#rtrnSeatQuick').selectOption('1');
   assert(await desktop.locator('#rtrnSeatPlaceholder3').isHidden());
-  await desktop.locator('#rtrnDuoQuick').click();
+  await chooseAllSeats(desktop);
   assert(await desktop.locator('#rtrnSeatPlaceholder3').isVisible());
   }
   for(const [id,count,frames] of [['purple-haze',2,2],['midnight',4,3],['stars',4,4]]){
@@ -1213,16 +1224,16 @@ try {
     await desktop.waitForFunction(n=>document.querySelectorAll('#tablePortraits .table-photo').length===n,frames);
     const boxes=await Promise.all(seatIds.slice(0,count).map(id=>desktop.locator('#'+id).boundingBox()));
     for(let i=1;i<boxes.length;i++)assert(boxes[i-1].x+boxes[i-1].width<boxes[i].x,'Overlapping seats: '+id);
-    await desktop.locator('#rtrnSoloQuick').click();
+    await desktop.locator('#rtrnSeatQuick').selectOption('1');
     for(const seat of seatIds.slice(1))assert(await desktop.locator('#'+seat).isHidden(),'Solo must hide '+seat);
-    await desktop.locator('#rtrnDuoQuick').click();
+    await chooseAllSeats(desktop);
     await desktop.waitForFunction(({seatIds,count})=>seatIds.filter(id=>{const el=document.getElementById(id);return !el.hidden&&getComputedStyle(el).display!=='none'}).length===count,{seatIds,count});
   }
   for(const id of ['beach','mountain','creek','porch']){
     await chooseScene(desktop,id);
-    await desktop.locator('#rtrnDuoQuick').click();
+    await chooseAllSeats(desktop);
     assert(await desktop.locator('#rtrnSecondBox').isVisible());
-    await desktop.locator('#rtrnSoloQuick').click();
+    await desktop.locator('#rtrnSeatQuick').selectOption('1');
     assert(!(await desktop.locator('#rtrnSecondBox').isVisible()));
   }
   for(const [id,count] of [['cozy-1',1],['cozy-2',2],['cozy-3',3],['cozy-4',4],['beach',2],['mountain',2],['porch',2],['gazebo',3],['gazebo-branded',3],['original-podcast',1],['original-live',1],['news',2]]){
@@ -1241,9 +1252,9 @@ try {
   assert(await desktop.locator('#rtrnSeatPlaceholder3').isVisible(),'Three-seat sofa must show its middle guest');
   assert(await desktop.locator('#rtrnSeatPlaceholder4').isHidden(),'Three-seat sofa must not show a fourth guest');
   assert(await desktop.locator('#stage').evaluate(el=>el.classList.contains('rtrn-portrait-seats')),'Cozy 3 portrait frames must be enabled');
-  await desktop.locator('#rtrnSoloQuick').click();
+  await desktop.locator('#rtrnSeatQuick').selectOption('1');
   assert(await desktop.locator('#rtrnSeatPlaceholder3').isHidden(),'Solo must hide the middle guest');
-  await desktop.locator('#rtrnDuoQuick').click();
+  await chooseAllSeats(desktop);
   assert(await desktop.locator('#rtrnSeatPlaceholder3').isVisible(),'Guest mode must restore the middle guest');
   await chooseScene(desktop,'cozy-4');
   assert(await desktop.locator('#stage').evaluate(el=>el.classList.contains('rtrn-portrait-seats')),'Cozy 4 portrait frames must be enabled');
@@ -1276,10 +1287,10 @@ try {
   assert.equal(restored.saved.twoY,46,'The migration must retain custom guest placement');
   await savedPlacementContext.close();
 
-  await desktop.locator('#rtrnSoloQuick').click();
+  await desktop.locator('#rtrnSeatQuick').selectOption('1');
   assert(!(await desktop.locator('#rtrnSecondBox').isVisible()));
   assert(!(await desktop.locator('#rtrnSeatPlaceholder3').isVisible()));
-  await desktop.locator('#rtrnDuoQuick').click();
+  await chooseAllSeats(desktop);
   assert(await desktop.locator('#rtrnSeatPlaceholder4').isVisible());
   for(const n of [3,4]){
     assert.equal(await desktop.locator('#rtrnSeatPlaceholder'+n+' video').count(),1,'Every seat has a video element');
@@ -1296,10 +1307,10 @@ try {
     await desktop.locator('#rtrnSeatStop'+n).click();
     assert(await desktop.locator('#rtrnSeatVideo'+n).isHidden());
   }
-  await desktop.locator('#rtrnSoloQuick').click();
+  await desktop.locator('#rtrnSeatQuick').selectOption('1');
   assert(await desktop.locator('#rtrnSeatPlaceholder3').isHidden());
   assert(await desktop.locator('#rtrnSeatPlaceholder4').isHidden());
-  await desktop.locator('#rtrnDuoQuick').click();
+  await chooseAllSeats(desktop);
   assert(await desktop.locator('#rtrnSeatPlaceholder3').isVisible());
   assert(await desktop.locator('#rtrnSeatPlaceholder4').isVisible());
   await desktop.locator('#rtrnPhotoTab').click();
@@ -1349,10 +1360,10 @@ try {
   await desktop.locator('#rtrnSeatCamera5').selectOption({index:1});
   await desktop.locator('#rtrnSeatStart5').click();
   await desktop.waitForFunction(()=>{const v=document.getElementById('rtrnSeatVideo5');return !v.hidden&&v.readyState>=2},{},{timeout:15000});
-  await desktop.locator('#rtrnSoloQuick').click();
+  await desktop.locator('#rtrnSeatQuick').selectOption('1');
   assert(await desktop.locator('#rtrnSeatPlaceholder5').isHidden());
   assert(await desktop.locator('#rtrnSeatVideo5').evaluate(v=>!v.srcObject));
-  await desktop.locator('#rtrnDuoQuick').click();
+  await chooseAllSeats(desktop);
   assert(await desktop.locator('#rtrnSeatPlaceholder5').isVisible());
   await desktop.reload();
   await desktop.waitForFunction(()=>document.getElementById('rtrnCustomSeatCount').value==='5'&&!document.getElementById('rtrnSeatPlaceholder5').hidden);
@@ -1433,9 +1444,9 @@ try {
   await desktop.locator('#rtrnInterviewSave').click();
   await desktop.waitForFunction(()=>document.getElementById('rtrnInterviewProjectStatus').textContent==='Saved interview: Comedy interview');
   assert.equal(await desktop.locator('#rtrnInterviewProjects').inputValue(),'Comedy interview');
-  await desktop.locator('#rtrnSoloQuick').click();
+  await desktop.locator('#rtrnSeatQuick').selectOption('1');
   await desktop.waitForFunction(()=>document.getElementById('rtrnInterviewFold').hidden&&document.getElementById('rtrnSeatVideo5').paused&&document.getElementById('rtrnSecondVideo').paused);
-  await desktop.locator('#rtrnDuoQuick').click();
+  await chooseAllSeats(desktop);
   await desktop.locator('#rtrnInterviewSeat').selectOption('2');
   await desktop.locator('#rtrnInterviewMode').selectOption('live');
   assert(await desktop.locator('#rtrnInterviewLive').isVisible(),'Live guest mode remains available');
@@ -1462,7 +1473,7 @@ try {
   await desktop.reload();
   await desktop.locator('#sceneFold > summary').click();
   await chooseScene(desktop,'cozy-2');
-  await desktop.locator('#rtrnDuoQuick').click();
+  await chooseAllSeats(desktop);
   await desktop.locator('#rtrnInterviewFold > summary').click();
   await desktop.locator('#rtrnInterviewProjects option[value="Comedy interview"]').waitFor({state:'attached'});
   await desktop.locator('#rtrnInterviewProjects').selectOption('Comedy interview');

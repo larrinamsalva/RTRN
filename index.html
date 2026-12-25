@@ -611,12 +611,16 @@ body:not(.output-mode){touch-action:pan-y pinch-zoom}
 body.output-mode .rtrn-audio-mix{display:none!important}
 /* Match the compact microphone controls without changing recording handlers. */
 .rtrn-record-top{gap:4px}
-.rtrn-action-pairs{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:4px;min-width:0}
+.rtrn-control-strip{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:flex-start;gap:4px;min-width:0}
+.rtrn-control-strip .rtrn-action-pairs,.rtrn-control-strip .rtrn-quick-audio{display:contents}
+.rtrn-seat-picker{display:flex;flex:0 0 auto;align-items:center;gap:2px;max-width:100%;height:44px}
+.rtrn-record-top .rtrn-seat-picker .btn{width:44px;min-width:44px;height:44px;min-height:44px;padding:0;font-size:18px;line-height:1}
+.rtrn-seat-picker select{width:88px;min-width:0;height:44px;padding:2px 3px;font-size:12px;font-weight:800;border-color:#76568c;border-radius:9px;background:#241733}
  .rtrn-action-pair{display:flex;align-items:stretch;gap:4px;max-width:100%;flex:0 0 auto}
  .rtrn-record-top .rtrn-action-pair > .btn{flex:0 0 76px;width:76px;min-width:44px;max-width:76px;min-height:44px;height:44px;padding:2px 3px;font-size:12px;line-height:1.15;text-align:center;white-space:normal;overflow-wrap:normal}
 @media(min-width:900px){.rtrn-record-top{grid-template-columns:repeat(6,minmax(0,1fr))}}
 /* Compact quick audio controls, directly beside the recording mic toggle. */
-.rtrn-quick-audio{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:flex-start;gap:4px;min-width:0}
+.rtrn-quick-audio{min-width:0}
  .rtrn-record-top .rtrn-quick-audio #rtrnMicQuick{flex:0 0 76px;width:76px;max-width:76px;min-width:44px;height:44px;min-height:44px;padding:2px 3px;font-size:12px;line-height:1.15;text-align:center;white-space:normal}
  .rtrn-quick-audio .rtrn-audio-mix{display:flex;flex:0 1 268px;flex-wrap:wrap;align-items:flex-start;min-width:0;max-width:min(100%,268px);margin:0;gap:4px}
  .rtrn-quick-audio .rtrn-mix-channel{display:grid;grid-template-rows:auto 1fr;justify-items:center;gap:1px;padding:2px;min-width:0}
@@ -646,7 +650,7 @@ body.output-mode .rtrn-camera-zoom,body.output-mode .rtrn-camera-position{displa
 body.output-mode .rtrn-production{display:none!important}
 /* Keep show layout and invitation shortcuts beside the music mixer. */
 .rtrn-record-top .rtrn-quick-audio .rtrn-quickbar{display:flex;flex:1 1 264px;flex-wrap:wrap;align-items:stretch;gap:4px;width:auto;min-width:min(100%,264px);margin:0}
-.rtrn-record-top .rtrn-quick-audio .rtrn-quickbar .btn{flex:1 1 84px;min-width:0;min-height:44px;padding:3px 8px;font-size:12px;line-height:1.2;white-space:normal}
+.rtrn-record-top .rtrn-quick-audio .rtrn-quickbar .btn{flex:0 1 84px;min-width:0;min-height:44px;padding:3px 8px;font-size:12px;line-height:1.2;white-space:normal}
 body:not(.output-mode) .rtrn-quick-audio #rtrnQuickStatus{flex:1 1 100%;order:1;font-size:12px;margin:0;padding:2px 0}
 
 
@@ -757,15 +761,14 @@ body:not(.output-mode) .rtrn-quick-audio #rtrnQuickStatus{flex:1 1 100%;order:1;
 <div class="camera-box" id="cameraBox"><video autoplay="" id="cameraVideo" muted="" playsinline=""></video><canvas id="cameraCanvas"></canvas><img class="rtrn-seat-portrait" id="rtrnHostPortrait" alt="Host portrait" hidden><div class="rtrn-camera-standby" id="rtrnHostSeatStandby"><span>🎥</span><strong>HOST CAMERA</strong><small>Press Start camera</small></div></div>
 <div class="camera-box" hidden="" id="rtrnSecondBox"><video autoplay="" id="rtrnSecondVideo" muted="" playsinline=""></video><canvas id="rtrnSecondCanvas"></canvas><img class="rtrn-seat-portrait" id="rtrnSecondPortrait" alt="Guest portrait" hidden><div class="rtrn-camera-standby" id="rtrnSecondSeatStandby"><span>🎥</span><strong>SECOND PERSON</strong><small>Start second camera or select video</small></div></div>
 <div id="rtrnRemoteGuestBox" aria-label="Live phone guest" hidden><video id="rtrnRemoteGuestVideo" autoplay muted playsinline></video></div><audio id="rtrnRemoteGuestAudio" autoplay></audio><div class="rtrn-cozy-seat" hidden="" id="rtrnSeatPlaceholder3"><video autoplay playsinline muted hidden id="rtrnSeatVideo3"></video><img alt="Guest 2 photo" hidden="" id="rtrnSeatPhoto3"/><span>🎥<small>GUEST 2 VIDEO</small></span></div><div class="rtrn-cozy-seat" hidden="" id="rtrnSeatPlaceholder4"><video autoplay playsinline muted hidden id="rtrnSeatVideo4"></video><img alt="Guest 3 photo" hidden="" id="rtrnSeatPhoto4"/><span>🎥<small>GUEST 3 VIDEO</small></span></div><div class="rtrn-cozy-seat" hidden id="rtrnSeatPlaceholder5"><video autoplay playsinline muted hidden id="rtrnSeatVideo5"></video><img alt="Guest 4 photo" hidden id="rtrnSeatPhoto5"/><span>🎥<small>GUEST 4 VIDEO</small></span></div><div aria-hidden="true" class="rtrn-original-desk" id="rtrnOriginalDesk"></div>
-<div class="stage-foot"><div class="lowerthird" id="lowerThird"><div class="eyebrow" id="segmentLabel">ROADS TO RECOGNITION · LIVE</div><div class="headline" id="headlinePreview">Real people. Real stories. Real impact.</div></div><div class="ticker" id="tickerBox"><span id="tickerText">KINDNESS • COMPASSION • COURAGE • COMMUNITY • EVERYDAY HEROES ✨</span></div></div></div></div><div class="rtrn-record-top" aria-label="Recording and camera controls"><div class="rtrn-action-pairs" aria-label="Recording, camera and music shortcuts"><div class="rtrn-action-pair" role="group" aria-label="Recording"><button class="btn btn-primary" id="rtrnRecordQuick" type="button" aria-label="Start recording" title="Start recording">● Start rec</button><button class="btn btn-danger" id="rtrnStopRecordQuick" type="button" aria-label="Stop and save recording" title="Stop and save recording" disabled>■ Stop &amp; save</button></div><div class="rtrn-action-pair" role="group" aria-label="Camera"><button class="btn btn-green" id="rtrnCameraQuick" type="button" aria-label="Start camera" title="Start camera">📷 Start cam</button><button class="btn btn-danger" id="rtrnCameraStopQuick" type="button" aria-label="Stop camera" title="Stop camera" disabled>■ Stop cam</button></div><div class="rtrn-action-pair" role="group" aria-label="Music"><button class="btn" id="rtrnMusicQuick" type="button" aria-label="Play music" title="Play music">▶ Play music</button><button class="btn" id="rtrnStopMusicQuick" type="button" aria-label="Stop music" title="Stop music">■ Stop music</button></div></div><div class="rtrn-quick-audio" role="group" aria-label="Quick microphone, volume and camera framing controls"><button class="btn" id="rtrnMicQuick" type="button" aria-pressed="false">🎙 Stop mic</button><div class="rtrn-audio-mix" aria-label="Audio mixer"><div class="rtrn-mix-channel" role="group" aria-label="Voice volume"><span class="rtrn-mix-label" aria-hidden="true">Voice</span><div class="rtrn-volume-step"><button class="btn" type="button" id="rtrnVoiceMinus" aria-label="Decrease voice volume">−</button><output id="rtrnVoiceLevel">100%</output><button class="btn" type="button" id="rtrnVoicePlus" aria-label="Increase voice volume">+</button></div></div><div class="rtrn-mix-channel" role="group" aria-label="Music volume"><span class="rtrn-mix-label" aria-hidden="true">Music</span><div class="rtrn-volume-step"><button class="btn" type="button" id="rtrnMusicMinus" aria-label="Decrease music volume">−</button><output id="rtrnMusicLevel">50%</output><button class="btn" type="button" id="rtrnMusicPlus" aria-label="Increase music volume">+</button></div></div></div><div class="rtrn-mix-channel rtrn-camera-zoom" role="group" aria-label="Host camera zoom"><span class="rtrn-mix-label" aria-hidden="true">Zoom</span><div class="rtrn-volume-step"><button class="btn" type="button" id="rtrnCameraZoomMinus" aria-label="Zoom host camera out">−</button><output id="rtrnCameraZoomLevel" aria-live="polite">100%</output><button class="btn" type="button" id="rtrnCameraZoomPlus" aria-label="Zoom host camera in">+</button></div></div><div class="rtrn-mix-channel rtrn-camera-position" role="group" aria-label="Host camera position"><span class="rtrn-mix-label">Position <output id="rtrnCameraPositionLevel" aria-live="polite">0%, 0%</output></span><div class="rtrn-camera-position-buttons"><button class="btn" type="button" id="rtrnCameraLeft" aria-label="Move host camera left">←</button><button class="btn" type="button" id="rtrnCameraRight" aria-label="Move host camera right">→</button><button class="btn" type="button" id="rtrnCameraUp" aria-label="Move host camera up">↑</button><button class="btn" type="button" id="rtrnCameraDown" aria-label="Move host camera down">↓</button><button class="btn" type="button" id="rtrnCameraReset" aria-label="Reset host camera position and zoom" title="Reset position and zoom">↺</button></div></div><div role="group" aria-label="Show controls" class="rtrn-quickbar">
-<button class="btn" id="rtrnSoloQuick" type="button">Solo</button>
-<button class="btn" id="rtrnDuoQuick" type="button">Guest seats</button><button class="btn" id="rtrnInviteQuick" type="button" aria-controls="rtrnLiveGuestTools" aria-expanded="false">📨 Invite guest</button>
+<div class="stage-foot"><div class="lowerthird" id="lowerThird"><div class="eyebrow" id="segmentLabel">ROADS TO RECOGNITION · LIVE</div><div class="headline" id="headlinePreview">Real people. Real stories. Real impact.</div></div><div class="ticker" id="tickerBox"><span id="tickerText">KINDNESS • COMPASSION • COURAGE • COMMUNITY • EVERYDAY HEROES ✨</span></div></div></div></div><div class="rtrn-record-top" aria-label="Recording and camera controls"><div class="rtrn-control-strip"><div class="rtrn-action-pairs" aria-label="Recording, camera and music shortcuts"><div class="rtrn-action-pair" role="group" aria-label="Recording"><button class="btn btn-primary" id="rtrnRecordQuick" type="button" aria-label="Start recording" title="Start recording">● Start rec</button><button class="btn btn-danger" id="rtrnStopRecordQuick" type="button" aria-label="Stop and save recording" title="Stop and save recording" disabled>■ Stop &amp; save</button></div><div class="rtrn-action-pair" role="group" aria-label="Camera"><button class="btn btn-green" id="rtrnCameraQuick" type="button" aria-label="Start camera" title="Start camera">📷 Start cam</button><button class="btn btn-danger" id="rtrnCameraStopQuick" type="button" aria-label="Stop camera" title="Stop camera" disabled>■ Stop cam</button></div><div class="rtrn-seat-picker" role="group" aria-label="Choose number of video seats"><button class="btn" id="rtrnSeatDown" type="button" aria-label="Fewer seats" title="Fewer seats">↓</button><select id="rtrnSeatQuick" aria-label="Number of video seats" title="Choose 1–5 seats (depending on scene)"><option value="0" hidden disabled>Photo only</option><option value="1">Solo (1)</option><option value="2">2 seats</option><option value="3">3 seats</option><option value="4">4 seats</option><option value="5">5 seats</option></select><button class="btn" id="rtrnSeatUp" type="button" aria-label="More seats" title="More seats">↑</button></div><div class="rtrn-action-pair" role="group" aria-label="Music"><button class="btn" id="rtrnMusicQuick" type="button" aria-label="Play music" title="Play music">▶ Play music</button><button class="btn" id="rtrnStopMusicQuick" type="button" aria-label="Stop music" title="Stop music">■ Stop music</button></div></div><div class="rtrn-quick-audio" role="group" aria-label="Quick microphone, volume and camera framing controls"><button class="btn" id="rtrnMicQuick" type="button" aria-pressed="false">🎙 Stop mic</button><div class="rtrn-audio-mix" aria-label="Audio mixer"><div class="rtrn-mix-channel" role="group" aria-label="Voice volume"><span class="rtrn-mix-label" aria-hidden="true">Voice</span><div class="rtrn-volume-step"><button class="btn" type="button" id="rtrnVoiceMinus" aria-label="Decrease voice volume">−</button><output id="rtrnVoiceLevel">100%</output><button class="btn" type="button" id="rtrnVoicePlus" aria-label="Increase voice volume">+</button></div></div><div class="rtrn-mix-channel" role="group" aria-label="Music volume"><span class="rtrn-mix-label" aria-hidden="true">Music</span><div class="rtrn-volume-step"><button class="btn" type="button" id="rtrnMusicMinus" aria-label="Decrease music volume">−</button><output id="rtrnMusicLevel">50%</output><button class="btn" type="button" id="rtrnMusicPlus" aria-label="Increase music volume">+</button></div></div></div><div class="rtrn-mix-channel rtrn-camera-zoom" role="group" aria-label="Host camera zoom"><span class="rtrn-mix-label" aria-hidden="true">Zoom</span><div class="rtrn-volume-step"><button class="btn" type="button" id="rtrnCameraZoomMinus" aria-label="Zoom host camera out">−</button><output id="rtrnCameraZoomLevel" aria-live="polite">100%</output><button class="btn" type="button" id="rtrnCameraZoomPlus" aria-label="Zoom host camera in">+</button></div></div><div class="rtrn-mix-channel rtrn-camera-position" role="group" aria-label="Host camera position"><span class="rtrn-mix-label">Position <output id="rtrnCameraPositionLevel" aria-live="polite">0%, 0%</output></span><div class="rtrn-camera-position-buttons"><button class="btn" type="button" id="rtrnCameraLeft" aria-label="Move host camera left">←</button><button class="btn" type="button" id="rtrnCameraRight" aria-label="Move host camera right">→</button><button class="btn" type="button" id="rtrnCameraUp" aria-label="Move host camera up">↑</button><button class="btn" type="button" id="rtrnCameraDown" aria-label="Move host camera down">↓</button><button class="btn" type="button" id="rtrnCameraReset" aria-label="Reset host camera position and zoom" title="Reset position and zoom">↺</button></div></div><div role="group" aria-label="Show controls" class="rtrn-quickbar">
+<button class="btn" id="rtrnInviteQuick" type="button" aria-controls="rtrnLiveGuestTools" aria-expanded="false">📨 Invite guest</button>
 
 <button class="btn" id="rtrnPodcastQuick" type="button">Podcast set</button>
 <button class="btn" id="rtrnLiveQuick" type="button">Live set</button>
 <button class="btn" id="rtrnBleepQuick" type="button">🔇 Bleep words</button>
 <span aria-live="polite" id="rtrnQuickStatus" role="status">Ready to record.</span>
-</div></div>
+</div></div></div>
 <section class="rtrn-production" id="rtrnProductionDashboard" aria-label="Production dashboard">
   <span id="rtrnProductionPhase" data-state="idle">Ready</span><span id="rtrnProductionTime" aria-label="Elapsed recording time">00:00:00</span>
   <span id="rtrnProductionCamera" data-state="off">Camera off</span>
@@ -2584,16 +2587,14 @@ render();setInterval(()=>{const t=el('clockText');if(t)t.textContent=`${state.li
   const [id,area,mobileTarget]=sections[key]||[];
   const node=document.getElementById(id);if(!node)return;
   if(id==='rtrnInterviewFold'&&node.hidden){
-   const guestSeats=document.getElementById('rtrnDuoQuick');
-   // A one-seat studio disables Guest seats. The interview shortcut must
-   // choose a two-seat scene before asking that control to reveal the tools.
-   if(guestSeats.disabled)pickScene('guest');
-   guestSeats.click();
+   // Select a two-seat scene when the current background is solo-only.
+   if((window.RTRNQuickSeatLimit?.()||1)<2)pickScene('guest');
+   window.RTRNSelectQuickSeats?.(Math.max(2,window.RTRNVisibleSeatCount?.()||1));
   }
   if(matchMedia('(max-width:800px)').matches){
    document.querySelector('#mobileDock [data-mobile-target="'+mobileTarget+'"]').click();
   }else if(area)window.rtrnShowArea?.(area);
-  if(node.hidden){document.getElementById('rtrnControlMapStatus').textContent='Choose Guest seats to open the interview controls.';return}
+  if(node.hidden){document.getElementById('rtrnControlMapStatus').textContent='Choose at least 2 seats to open the interview controls.';return}
   document.getElementById('rtrnControlMapStatus').textContent='Opened '+label+'.';
   for(let parent=node;parent;parent=parent.parentElement)if(parent.tagName==='DETAILS')parent.open=true;
   requestAnimationFrame(()=>requestAnimationFrame(()=>{
@@ -3827,7 +3828,7 @@ refresh();
   const groupSize=()=>{const screen=projectionScreen(),count=state[screen.group];return validProjectionCount(count,2)?count:screen.limit};
   const movieLayout=()=>{const screen=projectionScreen();if(!screen)return 1;const count=state[screen.layout];return validProjectionCount(count,0)?count:1};
   const photoOnly=()=>isProjection()&&movieLayout()===0;
-  const activeLayout=()=>isProjection()?(movieLayout()>1?'duo':'solo'):conf.layout;
+  const activeLayout=()=>isProjection()?(movieLayout()>1?'duo':'solo'):outputMode&&state.quickSeatLayout?.scene===state.scene?state.quickSeatLayout.layout:conf.layout;
   const moviePositions={
     1:[[22,14.4,56,48.4]],
     2:[[22.25,25.25,26.9,26.9],[50.85,25.25,26.9,26.9]],
@@ -3852,6 +3853,10 @@ refresh();
     return [left,y+(h-rows*size-(rows-1)*gap)/2+row*(size+gap),size,size];
   };
   const seatCount=()=>isProjection()?groupSize():state.scene==='medieval-round-table'?5:isCustom()?Math.max(1,Math.min(5,Number(cozySaved[state.scene]?.count)||1)):['cozy-3','gazebo','gazebo-branded'].includes(state.scene)?3:(isFourPanel()||['cozy-4','midnight','stars'].includes(state.scene))?4:['cozy-1','original-podcast','original-live'].includes(state.scene)?1:hasSceneSeats()?2:1;
+  const quickSeatLimit=()=>isProjection()?projectionScreen().limit:isCustom()?5:seatCount();
+  const visibleSeatCount=()=>photoOnly()?0:activeLayout()!=='duo'?1:isProjection()?movieLayout():isCustom()?seatCount():Math.min(seatCount(),Math.max(2,Number(state.quickSeatCounts?.[state.scene])||seatCount()));
+  window.RTRNQuickSeatLimit=quickSeatLimit;
+  window.RTRNVisibleSeatCount=visibleSeatCount;
   const customSeat=(n)=>{const count=seatCount(),width=Math.min(32,Math.floor(84/count));return {x:Math.round((100/count)*(n-.5)-width/2),y:32,size:width}};
   try{if(localStorage.getItem('rtrn-realistic-beach-seat-layout-v1')!=='1'){delete cozySaved.beach;localStorage.setItem('rtrn-cozy-seats-v6',JSON.stringify(cozySaved));localStorage.setItem('rtrn-realistic-beach-seat-layout-v1','1')}}catch(_){}
   try{if(localStorage.getItem('rtrn-realistic-mountain-seat-layout-v1')!=='1'){delete cozySaved.mountain;localStorage.setItem('rtrn-cozy-seats-v6',JSON.stringify(cozySaved));localStorage.setItem('rtrn-realistic-mountain-seat-layout-v1','1')}}catch(_){}
@@ -4052,7 +4057,7 @@ refresh();
     // The layout buttons own guest visibility. A two-chair background must
     // NOT automatically show a second video box when the user selects Solo.
     const twoSeatMode = !singleHostScene && layout==='duo';
-    const count=seatCount();
+    const count=visibleSeatCount();
     $('rtrnMovieControls').hidden=!isProjection();
     if(isProjection()){
       const select=$('rtrnMovieLayout'),screen=projectionScreen();
@@ -4061,11 +4066,9 @@ refresh();
       select.labels[0].textContent=['movie-theater','drive-in-movie'].includes(state.scene)?'Movie screen layout':state.scene==='freeway-billboard'?'Billboard layout':state.scene==='freeway-message-board'?'Overpass sign layout':'TV screen layout';
       $('rtrnMoviePhoto').textContent=state.scene==='freeway-billboard'?'🖼️ Change billboard photo':state.scene==='freeway-message-board'?'🖼️ Change sign photo':'🖼️ Change screen photo';
     }
-    $('rtrnDuoQuick').textContent=({3:'Three people',4:'Four people',5:'Five people'})[count]||'Two people';
-    $('rtrnCustomSeatTools').hidden=!isCustom();$('rtrnCustomSeatCount').value=String(count);$('rtrnPlaceSceneBoxes').disabled=!isCustom()||!SCENES.some(s=>s.id===state.scene&&s.custom);if(placement.open&&!isCustom())placement.close();
+    $('rtrnCustomSeatTools').hidden=!isCustom();$('rtrnCustomSeatCount').value=String(seatCount());$('rtrnPlaceSceneBoxes').disabled=!isCustom()||!SCENES.some(s=>s.id===state.scene&&s.custom);if(placement.open&&!isCustom())placement.close();
     $('rtrnExtraGuestTools').hidden=!(count>=3&&twoSeatMode);
     for(const n of [3,4,5])$('rtrnGuestTools'+n).hidden=!(twoSeatMode&&n<=count);
-    $('rtrnDuoQuick').disabled=singleHostScene;
     $('rtrnSecondTools').hidden=!twoSeatMode;
     $('rtrnTwoPosition').hidden=!twoSeatMode;
     $('rtrnLayout').value=activeLayout();
@@ -4105,10 +4108,13 @@ refresh();
     $('rtrnRemoveTribute').disabled=!conf.tributeId&&!tributeURL&&!$('rtrnTributeFile').value;
     $('rtrnTributeCaption').textContent=conf.tributeName||(rtrnCustomBrand()?rtrnStudioName():'Roads to Recognition');
     syncCameraButtons();
-    $('rtrnSoloQuick').classList.toggle('btn-primary',layout==='solo'&&!photoOnly());
-    $('rtrnDuoQuick').classList.toggle('btn-primary',layout!=='solo');
-    $('rtrnSoloQuick').setAttribute('aria-pressed',String(layout==='solo'&&!photoOnly()));
-    $('rtrnDuoQuick').setAttribute('aria-pressed',String(layout==='duo'||layout==='together'));
+    const quick=$('rtrnSeatQuick'),limit=quickSeatLimit();
+    for(const option of quick.options){const n=Number(option.value);option.disabled=n===0||n>limit;}
+    quick.value=String(count);
+    // Photo-only on a single-seat screen can still return to Solo.
+    quick.disabled=limit===1&&count===1;
+    $('rtrnSeatDown').disabled=count<=1;
+    $('rtrnSeatUp').disabled=count>=limit;
     $('rtrnPodcastQuick').classList.toggle('btn-primary',state.scene==='original-podcast');
     $('rtrnLiveQuick').classList.toggle('btn-primary',state.scene==='original-live');
   }
@@ -4135,23 +4141,43 @@ refresh();
     $('rtrnPhotoTab').click();$('wallFramesFold').open=true;
     $('wallFramesFold').scrollIntoView({block:'start'});
   });
-  function chooseLayout(layout){
-    if(isProjection()){setMovieLayout(layout==='duo'?groupSize():1);return;}
+  function chooseLayout(layout,requestedCount){
+    if(isProjection()){setMovieLayout(layout==='duo'?(requestedCount||groupSize()):1);return;}
     if(isDance()&&layout!=='duo')layout='solo';
-    // Repaint even if the active button is tapped again: restore the correct
-    // seat visibility after switching a studio scene or returning to this tab.
-    if(layout===conf.layout){syncControls();paintHostLayers();return;}
-    conf.layout=layout;
-    if(layout==='together')Object.assign(conf,{oneX:13,oneY:15,oneSize:73});
-    if(layout==='solo')Object.assign(conf,{oneX:23,oneY:22,oneSize:36});
-    if(layout==='duo')Object.assign(conf,{oneX:23,oneY:22,oneSize:36,twoX:50,twoY:22,twoSize:34});
-    save();syncControls();paintHostLayers();
+    if(layout!==conf.layout){
+      conf.layout=layout;
+      if(layout==='together')Object.assign(conf,{oneX:13,oneY:15,oneSize:73});
+      if(layout==='solo')Object.assign(conf,{oneX:23,oneY:22,oneSize:36});
+      if(layout==='duo')Object.assign(conf,{oneX:23,oneY:22,oneSize:36,twoX:50,twoY:22,twoSize:34});
+      save();
+    }
+    if(!outputMode){
+      const patch={quickSeatLayout:{scene:state.scene,layout}};
+      if(Number.isInteger(requestedCount)&&requestedCount>1&&!isCustom())patch.quickSeatCounts={...state.quickSeatCounts,[state.scene]:requestedCount};
+      if(patch.quickSeatCounts||state.quickSeatLayout?.scene!==state.scene||state.quickSeatLayout?.layout!==layout)setState(patch);
+    }
+    syncControls();paintHostLayers();window.RTRNDrawExtraSeats?.();
   }
+  function selectQuickSeats(value){
+    const n=Number(value);
+    if(!Number.isInteger(n)||n<1||n>quickSeatLimit()){paintHostLayers();return;}
+    if(n===1)chooseLayout('solo');
+    else{
+      if(isCustom()){(cozySaved[state.scene]??={}).count=n;saveCozy();}
+      chooseLayout('duo',n);
+    }
+    // Also notify when the control guide selects seats programmatically, before
+    // it checks whether the interview panel is visible and opens its details.
+    $('rtrnSeatQuick').dispatchEvent(new Event('rtrn-seat-change'));
+  }
+  window.RTRNSelectQuickSeats=selectQuickSeats;
   window.RTRNChooseSceneSeats=id=>{if(Object.hasOwn(PROJECTION_SCREENS,id)){paintHostLayers();syncControls();window.RTRNDrawExtraSeats?.();return}if(id.startsWith('custom-scene-')){chooseLayout(seatCount()>1?'duo':'solo');return}if(['vintage-tea','vintage-man','cozy-2','cozy-3','cozy-4','beach','mountain','creek','mothership-sidewalk','spaceship-cockpit','castle-after-dark','medieval-round-table','secret-library','rose-courtyard','recognition-comedy-stage','green-room-lounge','friday-night-sports-booth','mount-shasta-lemurian-cave','lemurian-crystal-city','gothic-fireside','midnight-crystal-lounge','rainy-record-loft','thunderstorm-diner','northern-lights-campfire','snowy-cabin-porch','summer-fishing-lake','offroad-ridge-jump','limo-after-dark','white-horses-buggy','clown-car-fire-ring','rubber-duck-car-wash','sidecar-sunday','twilight-taco-stand','retro-ice-cream-parlor','sidewalk-hot-dog-stand','novas-fry-truck','midnight-drive-thru','grocery-checkout','pizza-arcade-ball-pit','retro-burger-counter','high-noon-saloon','abandoned-house','helicopter-lake-tour','petty-court','the-returns-desk','worst-job-interview','bark-speedway','turn-four-speedway','hot-dog-limo','submarine-reef-dive','super-beetle-parade','porch','gazebo','gazebo-branded','purple-haze','midnight','stars','news','guest','window-washers','window-grandma','window-robber','window-sunset','window-weather','window-rain','window-snow','sunset-tribute','window-grandma-robber','window-cart-skateboard'].includes(id))chooseLayout('duo');else if(isDanceScene(id)||['cozy-1','original-podcast','original-live'].includes(id))chooseLayout('solo');};
   $('rtrnLayout').addEventListener('change',e=>chooseLayout(e.target.value));
   $('rtrnCustomSeatCount').addEventListener('change',e=>{if(!isCustom())return;const count=Number(e.target.value);(cozySaved[state.scene]??={}).count=count;saveCozy();chooseLayout(count>1?'duo':'solo');window.RTRNDrawExtraSeats?.()});
-  $('rtrnSoloQuick').addEventListener('click',()=>chooseLayout('solo'));
-  $('rtrnDuoQuick').addEventListener('click',()=>chooseLayout('duo'));
+  $('rtrnSeatQuick').addEventListener('change',e=>selectQuickSeats(e.target.value));
+  for(const [id,step] of [['rtrnSeatDown',-1],['rtrnSeatUp',1]])$(id).addEventListener('click',()=>{
+    selectQuickSeats(Math.max(1,visibleSeatCount()+step));
+  });
   $('rtrnPodcastQuick').addEventListener('click',()=>pickScene('original-podcast'));
   $('rtrnLiveQuick').addEventListener('click',()=>pickScene('original-live'));
   $('rtrnMusicQuick').addEventListener('click',()=>{
@@ -4413,7 +4439,7 @@ refresh();
       for(let i=0;i<3;i++){const x=((now+i*.31)%1)*1400-80,y=170+i*67+Math.sin(now*18+i)*22;
         ctx.font='55px system-ui,sans-serif';ctx.fillText('🕊️',x,y);}
     }
-    if(seatCount()>=3){
+    if(visibleSeatCount()>=3){
       for(const id of ['rtrnSeatPlaceholder3','rtrnSeatPlaceholder4','rtrnSeatPlaceholder5']){
         const wrap=$(id),pic=wrap?.querySelector('img'),video=wrap?.querySelector('video');if(!wrap||wrap.hidden)continue;
         const b=relativeBox(wrap);ctx.fillStyle='#352648';ctx.fillRect(b.x,b.y,b.w,b.h);
@@ -5159,7 +5185,7 @@ refresh();
  $('rtrnRefreshCameras')?.addEventListener('click',refreshCameras);
  const scene=$('sceneStatus'),stage=$('stage');
  const seats=[3,4,5].map((n,i)=>({n,wrap:$('rtrnSeatPlaceholder'+n),img:$('rtrnSeatPhoto'+n),video:$('rtrnSeatVideo'+n),file:$('rtrnSeatFile'+n),select:$('rtrnSeatCamera'+n),clip:$('rtrnSeatClip'+n),stream:null,url:'',generation:0,css:{left:i?'77%':'55%',top:'32%',width:'17%',height:'32%'}}));
- const active=item=>window.RTRNSeatCount()>=item.n&&$('rtrnLayout').value==='duo';
+ const active=item=>window.RTRNVisibleSeatCount()>=item.n&&$('rtrnLayout').value==='duo';
  function seatStatus(item,message){$('rtrnSeatStatus'+item.n).textContent=message}
  function updateSeat(item){
    item.video.hidden=!(item.stream||item.url);
@@ -5207,7 +5233,7 @@ refresh();
  }
  window.RTRNDrawExtraSeats=drawSeats;
  new MutationObserver(drawSeats).observe(scene,{childList:true,subtree:true});
- for(const id of ['rtrnSoloQuick','rtrnDuoQuick'])$(id)?.addEventListener('click',drawSeats);
+ $('rtrnSeatQuick').addEventListener('change',drawSeats);
  $('rtrnLayout')?.addEventListener('change',drawSeats);
  seats.forEach(item=>{
    for(const [key,suffix] of [['x','X'],['y','Y'],['size','Size']])$('rtrnSeat'+suffix+item.n).addEventListener('input',e=>{window.RTRNSetExtraSeatPosition(item.n,key,e.target.value);drawSeats()});
@@ -5381,7 +5407,7 @@ refresh();
  });
  fold.addEventListener('toggle',()=>{if(fold.open&&!projectBusy)listProjects().catch(err=>{projectStatus.textContent='Saved interviews unavailable: '+err.message})});
 
- const available=n=>$('rtrnLayout').value==='duo'&&window.RTRNSeatCount()>=n;
+ const available=n=>$('rtrnLayout').value==='duo'&&window.RTRNVisibleSeatCount()>=n;
  let rehearsing=false;
  window.RTRNInterviewRehearsalActive=()=>rehearsing;
  const rehearsalStatus=$('rtrnInterviewRehearsalStatus');
@@ -5502,7 +5528,8 @@ refresh();
    listening(seat);
  })}
  window.addEventListener('rtrn-guest-manual',e=>{const n=e.detail.seat;invalidate(n);states.get(n).mode='live';say(n,'Using existing guest source.');refresh()});
- for(const id of ['rtrnSoloQuick','rtrnDuoQuick','rtrnLayout','rtrnCustomSeatCount','rtrnMovieLayout'])$(id).addEventListener(['rtrnLayout','rtrnCustomSeatCount','rtrnMovieLayout'].includes(id)?'change':'click',syncSeats);
+ for(const id of ['rtrnLayout','rtrnCustomSeatCount','rtrnMovieLayout'])$(id).addEventListener('change',syncSeats);
+  $('rtrnSeatQuick').addEventListener('rtrn-seat-change',syncSeats);
  new MutationObserver(syncSeats).observe($('sceneStatus'),{childList:true,subtree:true});
  window.addEventListener('pagehide',()=>{for(const n of states.keys())if(states.get(n).phase!=='off'){invalidate(n);sources[n].stop()}});
  syncSeats();

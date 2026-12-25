@@ -54,8 +54,8 @@ try {
    await layout(page).selectOption(String(n));await checkSeats(page,n);
   }
   if(device==='desktop'&&process.env.RTRN_MOVIE_PREVIEWS)await page.locator('#stage').screenshot({path:process.env.RTRN_MOVIE_PREVIEWS+'/four.png'});
-  await page.locator('#rtrnSoloQuick').click();await checkSeats(page,1);
-  await page.locator('#rtrnDuoQuick').click();await checkSeats(page,4);
+  await page.locator('#rtrnSeatQuick').selectOption('1');await checkSeats(page,1);
+  await page.locator('#rtrnSeatQuick').selectOption('4');await checkSeats(page,4);
   await layout(page).selectOption('0');await checkSeats(page,0);
   await page.locator('#rtrnMoviePhoto').click();
   assert.equal(await page.locator('#wallFramesFold').evaluate(n=>n.open),true);
