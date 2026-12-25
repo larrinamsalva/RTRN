@@ -84,6 +84,15 @@ async function checkQuickControls(p){
   }
   const zoom=await bounds('.rtrn-camera-zoom');
   assert(zoom,'Camera zoom is visible alongside the mixer');
+  const mic=await bounds('#rtrnMicQuick');
+  assert(mic&&mic.width>=44&&mic.width<=84&&mic.height>=44&&mic.height<=48,'Mic toggle matches the compact shortcut size');
+  for(const selector of ['[aria-label="Voice volume"]','[aria-label="Music volume"]','.rtrn-camera-zoom']){
+    const tile=await bounds(selector);
+    assert(tile&&tile.width>=128&&tile.width<=136&&tile.height>=44&&tile.height<=48,'Compact mixer tile: '+selector);
+    const controls=p.locator(selector+' .rtrn-volume-step');
+    const minus=await controls.locator('button').first().boundingBox(),plus=await controls.locator('button').last().boundingBox(),level=await controls.locator('output').boundingBox();
+    assert(minus&&plus&&level&&minus.x+minus.width<=level.x+1&&level.x+level.width<=plus.x+1,'Volume readout fits between two separate touch targets: '+selector);
+  }
   for(const id of ['rtrnCameraZoomMinus','rtrnCameraZoomPlus']){
     const b=await bounds('#'+id);
     assert(b&&b.width>=44&&b.height>=44,'Camera zoom has touch-sized buttons');
