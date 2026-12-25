@@ -4160,9 +4160,14 @@ refresh();
   function selectQuickSeats(value){
     const n=Number(value);
     if(!Number.isInteger(n)||n<1||n>quickSeatLimit()){paintHostLayers();return;}
-    if(n===1){chooseLayout('solo');return;}
-    if(isCustom()){(cozySaved[state.scene]??={}).count=n;saveCozy();}
-    chooseLayout('duo',n);
+    if(n===1)chooseLayout('solo');
+    else{
+      if(isCustom()){(cozySaved[state.scene]??={}).count=n;saveCozy();}
+      chooseLayout('duo',n);
+    }
+    // Also notify when the control guide selects seats programmatically, before
+    // it checks whether the interview panel is visible and opens its details.
+    $('rtrnSeatQuick').dispatchEvent(new Event('rtrn-seat-change'));
   }
   window.RTRNSelectQuickSeats=selectQuickSeats;
   window.RTRNChooseSceneSeats=id=>{if(Object.hasOwn(PROJECTION_SCREENS,id)){paintHostLayers();syncControls();window.RTRNDrawExtraSeats?.();return}if(id.startsWith('custom-scene-')){chooseLayout(seatCount()>1?'duo':'solo');return}if(['vintage-tea','vintage-man','cozy-2','cozy-3','cozy-4','beach','mountain','creek','mothership-sidewalk','spaceship-cockpit','castle-after-dark','medieval-round-table','secret-library','rose-courtyard','recognition-comedy-stage','green-room-lounge','friday-night-sports-booth','mount-shasta-lemurian-cave','lemurian-crystal-city','gothic-fireside','midnight-crystal-lounge','rainy-record-loft','thunderstorm-diner','northern-lights-campfire','snowy-cabin-porch','summer-fishing-lake','offroad-ridge-jump','limo-after-dark','white-horses-buggy','clown-car-fire-ring','rubber-duck-car-wash','sidecar-sunday','twilight-taco-stand','retro-ice-cream-parlor','sidewalk-hot-dog-stand','novas-fry-truck','midnight-drive-thru','grocery-checkout','pizza-arcade-ball-pit','retro-burger-counter','high-noon-saloon','abandoned-house','helicopter-lake-tour','petty-court','the-returns-desk','worst-job-interview','bark-speedway','turn-four-speedway','hot-dog-limo','submarine-reef-dive','super-beetle-parade','porch','gazebo','gazebo-branded','purple-haze','midnight','stars','news','guest','window-washers','window-grandma','window-robber','window-sunset','window-weather','window-rain','window-snow','sunset-tribute','window-grandma-robber','window-cart-skateboard'].includes(id))chooseLayout('duo');else if(isDanceScene(id)||['cozy-1','original-podcast','original-live'].includes(id))chooseLayout('solo');};
@@ -4171,7 +4176,6 @@ refresh();
   $('rtrnSeatQuick').addEventListener('change',e=>selectQuickSeats(e.target.value));
   for(const [id,step] of [['rtrnSeatDown',-1],['rtrnSeatUp',1]])$(id).addEventListener('click',()=>{
     selectQuickSeats(Math.max(1,visibleSeatCount()+step));
-    $('rtrnSeatQuick').dispatchEvent(new Event('rtrn-seat-change'));
   });
   $('rtrnPodcastQuick').addEventListener('click',()=>pickScene('original-podcast'));
   $('rtrnLiveQuick').addEventListener('click',()=>pickScene('original-live'));
@@ -5523,7 +5527,7 @@ refresh();
    listening(seat);
  })}
  window.addEventListener('rtrn-guest-manual',e=>{const n=e.detail.seat;invalidate(n);states.get(n).mode='live';say(n,'Using existing guest source.');refresh()});
- for(const id of ['rtrnSeatQuick','rtrnLayout','rtrnCustomSeatCount','rtrnMovieLayout'])$(id).addEventListener('change',syncSeats);
+ for(const id of ['rtrnLayout','rtrnCustomSeatCount','rtrnMovieLayout'])$(id).addEventListener('change',syncSeats);
   $('rtrnSeatQuick').addEventListener('rtrn-seat-change',syncSeats);
  new MutationObserver(syncSeats).observe($('sceneStatus'),{childList:true,subtree:true});
  window.addEventListener('pagehide',()=>{for(const n of states.keys())if(states.get(n).phase!=='off'){invalidate(n);sources[n].stop()}});
