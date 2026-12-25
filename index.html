@@ -4111,7 +4111,8 @@ refresh();
     const quick=$('rtrnSeatQuick'),limit=quickSeatLimit();
     for(const option of quick.options){const n=Number(option.value);option.disabled=n===0||n>limit;}
     quick.value=String(count);
-    quick.disabled=limit===1;
+    // Photo-only on a single-seat screen can still return to Solo.
+    quick.disabled=limit===1&&count===1;
     $('rtrnSeatDown').disabled=count<=1;
     $('rtrnSeatUp').disabled=count>=limit;
     $('rtrnPodcastQuick').classList.toggle('btn-primary',state.scene==='original-podcast');
