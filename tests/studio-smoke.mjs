@@ -35,7 +35,7 @@ const danceAssets = [
   ['dance-zero-gravity-party','dance-zero-gravity-party.jpg']
 ];
 const vintageAssets=new Map();
-for(const filename of ['drive-in-movie.jpg','times-square.jpg','freeway-billboard.jpg', 'freeway-message-board.jpg','movie-theater.jpg','vintage_tea_room.jpg','vintage_good_old_days.jpg','creekside-conversation.jpg','mothership-sidewalk.jpg','spaceship-cockpit.jpg','castle-after-dark.jpg','secret-library.jpg','rose-courtyard.jpg','recognition-comedy-stage.jpg','green-room-lounge.jpg','gothic-fireside.jpg','mount-shasta-lemurian-cave.jpg','lemurian-crystal-city.jpg','friday-night-sports-booth.jpg','midnight-crystal-lounge.jpg','rainy-record-loft.jpg','snowy-cabin-porch.jpg','thunderstorm-diner.jpg','northern-lights-campfire.jpg','summer-fishing-lake.jpg','offroad-ridge-jump.jpg','limo-after-dark.jpg','white-horses-buggy.jpg','super-beetle-parade.jpg','clown-car-fire-ring.jpg','rubber-duck-car-wash.jpg','sidecar-sunday.jpg','helicopter-lake-tour.jpg','submarine-reef-dive.jpg','abandoned-house.jpg','grocery-checkout.jpg','turn-four-speedway.jpg','bark-speedway.jpg','petty-court.jpg','the-returns-desk.jpg','worst-job-interview.jpg','hot-dog-limo.jpg','pizza-arcade-ball-pit.jpg','retro-burger-counter.jpg','midnight-drive-thru.jpg','novas-fry-truck.jpg','twilight-taco-stand.jpg','retro-ice-cream-parlor.jpg','sidewalk-hot-dog-stand.jpg','high-noon-saloon.jpg',...danceAssets.map(([,filename])=>filename)])vintageAssets.set('/'+filename,await readFile(new URL('../'+filename,import.meta.url)));
+for(const filename of ['drive-in-movie.jpg','times-square.jpg','freeway-billboard.jpg', 'freeway-message-board.jpg','movie-theater.jpg','vintage_tea_room.jpg','vintage_good_old_days.jpg','creekside-conversation.jpg','mothership-sidewalk.jpg','spaceship-cockpit.jpg','castle-after-dark.jpg','medieval-round-table.jpg','secret-library.jpg','rose-courtyard.jpg','recognition-comedy-stage.jpg','green-room-lounge.jpg','gothic-fireside.jpg','mount-shasta-lemurian-cave.jpg','lemurian-crystal-city.jpg','friday-night-sports-booth.jpg','midnight-crystal-lounge.jpg','rainy-record-loft.jpg','snowy-cabin-porch.jpg','thunderstorm-diner.jpg','northern-lights-campfire.jpg','summer-fishing-lake.jpg','offroad-ridge-jump.jpg','limo-after-dark.jpg','white-horses-buggy.jpg','super-beetle-parade.jpg','clown-car-fire-ring.jpg','rubber-duck-car-wash.jpg','sidecar-sunday.jpg','helicopter-lake-tour.jpg','submarine-reef-dive.jpg','abandoned-house.jpg','grocery-checkout.jpg','turn-four-speedway.jpg','bark-speedway.jpg','petty-court.jpg','the-returns-desk.jpg','worst-job-interview.jpg','hot-dog-limo.jpg','pizza-arcade-ball-pit.jpg','retro-burger-counter.jpg','midnight-drive-thru.jpg','novas-fry-truck.jpg','twilight-taco-stand.jpg','retro-ice-cream-parlor.jpg','sidewalk-hot-dog-stand.jpg','high-noon-saloon.jpg',...danceAssets.map(([,filename])=>filename)])vintageAssets.set('/'+filename,await readFile(new URL('../'+filename,import.meta.url)));
 const guestScript = await readFile(new URL('../rtrn-live-guest.js', import.meta.url));
 const bundledCrowdAssets=new Map();
 for(const name of ['laugh','aww','clap','cheer-concert'])bundledCrowdAssets.set('/sounds/'+name+'.mp3',await readFile(new URL('../sounds/'+name+'.mp3',import.meta.url)));
@@ -66,11 +66,13 @@ async function chooseScene(p,id,touch=false){
 }
 async function checkQuickControls(p){
   const bounds=async selector=>await p.locator(selector).boundingBox();
-  const [stage,record,camera,mixer]=await Promise.all([
-    bounds('.stage-shell'),bounds('#rtrnRecordQuick'),bounds('#rtrnCameraQuick'),bounds('.rtrn-audio-mix')
+  const [stage,record,stopRecord,camera,stopCamera,mixer]=await Promise.all([
+    bounds('.stage-shell'),bounds('#rtrnRecordQuick'),bounds('#rtrnStopRecordQuick'),bounds('#rtrnCameraQuick'),bounds('#rtrnCameraStopQuick'),bounds('.rtrn-audio-mix')
   ]);
   assert(record&&camera&&mixer&&stage,'Top controls and compact mixer are available');
-  assert(Math.abs(record.y-camera.y)<2,'Start recording and Start camera share the first row');
+  assert(stopRecord&&stopCamera,'Stop controls are visible');
+  assert(Math.abs(record.y-stopRecord.y)<2&&stopRecord.x>=record.x+record.width-2,'Start and stop recording are adjacent');
+  assert(Math.abs(camera.y-stopCamera.y)<2&&stopCamera.x>=camera.x+camera.width-2,'Start and stop camera are adjacent');
   assert(record.y>=stage.y+stage.height-2&&record.y-stage.y-stage.height<30,'Start controls immediately below the preview');
   assert(mixer.y>=record.y+record.height&&mixer.y>=camera.y+camera.height,'Start controls are above the mixer');
   assert.equal(await p.locator('.rtrn-audio-mix input[type="range"]').count(),0,'No sliders in the quick mixer');
@@ -384,6 +386,7 @@ try {
   await startButton.tap();
   await page.waitForFunction(()=>document.getElementById('rtrnSaveFeedback').textContent.includes('Test recording permission denied')&&!document.getElementById('rtrnRecordQuick').disabled);
   assert(await stopButton.isDisabled(),'Refused microphone permission does not start a recording');
+  assert.match(await page.locator('#clockText').textContent(),/OFF AIR/);
   assert(await page.locator('#rtrnAudioInput').isEnabled(),'Microphone selection unlocks after recording failure');
   await page.evaluate(()=>{navigator.mediaDevices.getUserMedia=window.RTRNTestGetUserMedia;delete window.RTRNTestGetUserMedia;});
   console.log('Mobile camera and microphone refusal/retry checks passed.');
@@ -401,6 +404,8 @@ try {
   await stopButton.waitFor({state:'visible'});
   await page.waitForFunction(()=>!document.getElementById('rtrnStopRecordQuick').disabled,{},{timeout:15000});
   assert(await startButton.isDisabled());
+  assert.match(await page.locator('#clockText').textContent(),/ON AIR/);
+  assert(await page.locator('.clock-bug').evaluate(el=>el.classList.contains('rtrn-on-air')));
   await page.waitForFunction(()=>document.getElementById('rtrnHDStatus').dataset.backend==='rust-wasm',null,{timeout:10000});
   assert(await page.locator('#rtrnHDEnabled').isDisabled(),'Enhanced engine cannot be switched during a recording');
   assert(await page.locator('#rtrnRecordingQuality').isDisabled(),'Recording quality locks while recording');
@@ -434,6 +439,7 @@ try {
   assert.equal(await page.locator('#rtrnMusicLevel').textContent(),'50%','Voice buttons must not change music');
   await page.waitForTimeout(1300);
   await stopButton.tap();
+  assert.match(await page.locator('#clockText').textContent(),/OFF AIR/);
   await page.waitForFunction(()=>!document.getElementById('rtrnRecordQuick').disabled,{},{timeout:15000});
   assert(await stopButton.isDisabled());
   assert(await page.locator('#rtrnRecordingQuality').isEnabled(),'Recording quality unlocks after save');
@@ -972,7 +978,7 @@ try {
   await checkDance(desktop);
   const ids=await desktop.locator('#sceneList [data-scene]').evaluateAll(nodes=>nodes.map(n=>n.dataset.scene));
   assert.equal(ids.filter(id=>id.startsWith('holiday-')).length,0);
-  for(const id of ['original-podcast','original-live','news','podcast','guest','music','comedy','cozy-1','cozy-2','cozy-3','cozy-4','window-washers','window-grandma','window-robber','window-sunset','window-weather','window-rain','window-snow','sunset-tribute','window-grandma-robber','window-cart-skateboard','beach','mountain','creek','mothership-sidewalk','spaceship-cockpit','castle-after-dark','secret-library','rose-courtyard','recognition-comedy-stage','green-room-lounge','gothic-fireside','midnight-crystal-lounge','rainy-record-loft','snowy-cabin-porch','thunderstorm-diner','northern-lights-campfire','summer-fishing-lake','offroad-ridge-jump','limo-after-dark','white-horses-buggy','super-beetle-parade','clown-car-fire-ring','rubber-duck-car-wash','sidecar-sunday','drive-in-movie','times-square','freeway-billboard','movie-theater','petty-court','the-returns-desk','worst-job-interview','bark-speedway','turn-four-speedway','hot-dog-limo','twilight-taco-stand','retro-ice-cream-parlor','sidewalk-hot-dog-stand','novas-fry-truck','midnight-drive-thru','grocery-checkout','pizza-arcade-ball-pit','retro-burger-counter','high-noon-saloon','abandoned-house','submarine-reef-dive','helicopter-lake-tour','porch','gazebo','gazebo-branded','purple-haze','midnight','stars','vintage-tea','vintage-man',...danceAssets.map(([id])=>id)])assert(ids.includes(id),'Missing '+id);
+  for(const id of ['original-podcast','original-live','news','podcast','guest','music','comedy','cozy-1','cozy-2','cozy-3','cozy-4','window-washers','window-grandma','window-robber','window-sunset','window-weather','window-rain','window-snow','sunset-tribute','window-grandma-robber','window-cart-skateboard','beach','mountain','creek','mothership-sidewalk','spaceship-cockpit','castle-after-dark','medieval-round-table','secret-library','rose-courtyard','recognition-comedy-stage','green-room-lounge','gothic-fireside','midnight-crystal-lounge','rainy-record-loft','snowy-cabin-porch','thunderstorm-diner','northern-lights-campfire','summer-fishing-lake','offroad-ridge-jump','limo-after-dark','white-horses-buggy','super-beetle-parade','clown-car-fire-ring','rubber-duck-car-wash','sidecar-sunday','drive-in-movie','times-square','freeway-billboard','movie-theater','petty-court','the-returns-desk','worst-job-interview','bark-speedway','turn-four-speedway','hot-dog-limo','twilight-taco-stand','retro-ice-cream-parlor','sidewalk-hot-dog-stand','novas-fry-truck','midnight-drive-thru','grocery-checkout','pizza-arcade-ball-pit','retro-burger-counter','high-noon-saloon','abandoned-house','submarine-reef-dive','helicopter-lake-tour','porch','gazebo','gazebo-branded','purple-haze','midnight','stars','vintage-tea','vintage-man',...danceAssets.map(([id])=>id)])assert(ids.includes(id),'Missing '+id);
   for(const id of ids){
     await chooseScene(desktop,id);
     await desktop.waitForFunction(id=>{
@@ -981,6 +987,19 @@ try {
     },id,{timeout:10000});
   }
   console.log('All '+ids.length+' built-in scenes loaded in Chromium.');
+  await chooseScene(desktop,'medieval-round-table');
+  await desktop.waitForFunction(()=>window.RTRNSeatCount()===5&&document.getElementById('stageBackgroundImage').naturalWidth>0);
+  const roundSeatIds=['cameraBox','rtrnSecondBox','rtrnSeatPlaceholder3','rtrnSeatPlaceholder4','rtrnSeatPlaceholder5'];
+  for(const id of roundSeatIds)assert(await desktop.locator('#'+id).isVisible(),'Round Table seat visible: '+id);
+  const roundBounds=await Promise.all(roundSeatIds.map(id=>desktop.locator('#'+id).boundingBox()));
+  const sortedSeats=roundBounds.sort((a,b)=>a.x-b.x);
+  for(let i=1;i<sortedSeats.length;i++)assert(sortedSeats[i-1].x+sortedSeats[i-1].width<=sortedSeats[i].x+1,'Round Table seats must not overlap');
+  assert(await desktop.locator('#rtrnGuestTools5').evaluate(el=>!el.hidden),'Fourth guest has source controls');
+  await desktop.locator('#rtrnSoloQuick').click();
+  for(const id of roundSeatIds.slice(1))assert(!await desktop.locator('#'+id).isVisible(),'Solo hides '+id);
+  await desktop.locator('#rtrnDuoQuick').click();
+  for(const id of roundSeatIds)assert(await desktop.locator('#'+id).isVisible(),'Five people restores '+id);
+  await chooseScene(desktop,'original-podcast');
   // Shared artwork must not share a creator's picture choices between scene IDs.
   const frameContext=await browser.newContext({viewport:{width:1100,height:800}});
   try{
