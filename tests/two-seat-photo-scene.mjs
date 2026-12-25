@@ -64,7 +64,7 @@ export async function checkTwoSeatScene(spec) {
         if(seatIds.length===4)assert(await page.locator('#rtrnSeatPlaceholder5').isHidden());
       };
       await checkSeats();
-      if(seatIds.length===4)assert.equal(await page.locator('#rtrnDuoQuick').textContent(),'Four people');
+      if(seatIds.length===4)assert.equal(await page.locator('#rtrnSeatQuick').inputValue(),'4');
       const initial=await placement(page);
       const separate=seats=>seats.every((seat,i)=>i===0||seats[i-1].right<seat.left);
       assert(separate(initial.seats));
@@ -79,9 +79,9 @@ export async function checkTwoSeatScene(spec) {
       assert(!initial.overflow);
       if(spec.tableClearance)assert(initial.banner.right<spec.tableClearance);
       if(!mobile&&spec.imagePreview)await page.locator('#stage').screenshot({path:spec.imagePreview});
-      await page.locator('#rtrnSoloQuick').click();
+      await page.locator('#rtrnSeatQuick').selectOption('1');
       await checkSeats(false);
-      await page.locator('#rtrnDuoQuick').click();
+      await page.locator('#rtrnSeatQuick').selectOption(String(seatIds.length));
       await checkSeats();
       await page.locator('#rtrnPhotoTab').click();
       await opened(page.locator('#wallFramesFold'));
