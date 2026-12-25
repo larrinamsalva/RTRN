@@ -1304,6 +1304,14 @@ ART.lastFiveSurvivors=new URL('last-five-survivors.jpg',location.href).href;
 ART.judgmentDayCouncil=new URL('judgment-day-council.jpg',location.href).href;
 ART.rvParkCommittee=new URL('rv-park-committee.jpg',location.href).href;
 ART.pirateCaptainsCouncil=new URL('pirate-captains-council.jpg',location.href).href;
+ART.djNeonNightclub=new URL('dj-neon-nightclub.jpg',location.href).href;
+ART.djBeachSunset=new URL('dj-beach-sunset.jpg',location.href).href;
+ART.djRooftopSkyline=new URL('dj-rooftop-skyline.jpg',location.href).href;
+ART.djRetroDisco=new URL('dj-retro-disco.jpg',location.href).href;
+ART.djWarehouseRave=new URL('dj-warehouse-rave.jpg',location.href).href;
+ART.djFestivalMainstage=new URL('dj-festival-mainstage.jpg',location.href).href;
+ART.djSpaceStation=new URL('dj-space-station.jpg',location.href).href;
+ART.djCountryBarn=new URL('dj-country-barn.jpg',location.href).href;
 ART.spaceship=new URL('spaceship-cockpit.jpg',location.href).href;
 ART.mothership=new URL('mothership-sidewalk.jpg',location.href).href;
 ART.creek=new URL('creekside-conversation.jpg',location.href).href;
@@ -1493,6 +1501,14 @@ const SCENES=[
 {id:'judgment-day-council',name:'Judgment Day',desc:'Celestial council with gold thrones in the clouds · host and four guest video seats',img:'judgmentDayCouncil',label:'RTRN • JUDGMENT DAY',headline:'Stories from around the table.',group:'Five-Seat Studios',fictional:false},
 {id:'rv-park-committee',name:'RV Park Committee',desc:'Campground picnic table and folding chairs · host and four guest video seats',img:'rvParkCommittee',label:'RTRN • RV PARK COMMITTEE',headline:'Stories from around the table.',group:'Five-Seat Studios',fictional:false},
 {id:'pirate-captains-council',name:'Pirate Captain\'s Council',desc:'Lantern-lit captain\'s cabin and treasure map · host and four guest video seats',img:'pirateCaptainsCouncil',label:'RTRN • PIRATE CAPTAIN\'S COUNCIL',headline:'Stories from around the table.',group:'Five-Seat Studios',fictional:false},
+{id:'dj-neon-nightclub',name:'Neon Nightclub DJ Party',desc:'Violet and cyan nightclub lasers · five individual DJ mixer video positions',img:'djNeonNightclub',label:'RTRN • NEON NIGHTCLUB DJ PARTY',headline:'Live from the DJ booth.',group:'DJ Party Studios',fictional:false},
+{id:'dj-beach-sunset',name:'Beach Sunset DJ Party',desc:'Tropical sunset and beach party lights · five individual DJ mixer video positions',img:'djBeachSunset',label:'RTRN • BEACH SUNSET DJ PARTY',headline:'Live from the DJ booth.',group:'DJ Party Studios',fictional:false},
+{id:'dj-rooftop-skyline',name:'Rooftop Skyline DJ Party',desc:'City skyline and rooftop dance party · five individual DJ mixer video positions',img:'djRooftopSkyline',label:'RTRN • ROOFTOP SKYLINE DJ PARTY',headline:'Live from the DJ booth.',group:'DJ Party Studios',fictional:false},
+{id:'dj-retro-disco',name:'Retro Disco DJ Party',desc:'Mirror balls and rainbow disco lights · five individual DJ mixer video positions',img:'djRetroDisco',label:'RTRN • RETRO DISCO DJ PARTY',headline:'Live from the DJ booth.',group:'DJ Party Studios',fictional:false},
+{id:'dj-warehouse-rave',name:'Underground Warehouse DJ Party',desc:'Industrial rave with laser lights · five individual DJ mixer video positions',img:'djWarehouseRave',label:'RTRN • UNDERGROUND WAREHOUSE DJ PARTY',headline:'Live from the DJ booth.',group:'DJ Party Studios',fictional:false},
+{id:'dj-festival-mainstage',name:'Festival Mainstage DJ Party',desc:'Outdoor music festival and concert lights · five individual DJ mixer video positions',img:'djFestivalMainstage',label:'RTRN • FESTIVAL MAINSTAGE DJ PARTY',headline:'Live from the DJ booth.',group:'DJ Party Studios',fictional:false},
+{id:'dj-space-station',name:'Zero-Gravity DJ Party',desc:'Futuristic space club above Earth · five individual DJ mixer video positions',img:'djSpaceStation',label:'RTRN • ZERO-GRAVITY DJ PARTY',headline:'Live from the DJ booth.',group:'DJ Party Studios',fictional:false},
+{id:'dj-country-barn',name:'Country Barn DJ Party',desc:'Rustic barn dance and string lights · five individual DJ mixer video positions',img:'djCountryBarn',label:'RTRN • COUNTRY BARN DJ PARTY',headline:'Live from the DJ booth.',group:'DJ Party Studios',fictional:false},
 {id:'castle-after-dark',name:'Castle After Dark',desc:'Moonlit waterfall · two velvet armchairs · four editable gold photo frames',img:'castle',label:'RTRN • CASTLE AFTER DARK',headline:'Stories by candlelight.',group:'Specialty Studios',fictional:false},
 {id:'spaceship-cockpit',name:'Spaceship Cockpit',desc:'Ringed planet view · two captain’s chairs · five editable photo panels',img:'spaceship',label:'RTRN • LIVE FROM ORBIT',headline:'Welcome aboard.',group:'Specialty Studios',fictional:false},
 {id:'mothership-sidewalk',name:'Mothership Sidewalk · Fan Set (21+)',desc:'Waiting outside the comedy club · two seats · two wall photo signs · fictional fan recreation',img:'mothership',label:'RTRN • UNOFFICIAL COMEDY FAN SET',headline:'Waiting for the show.',group:'🌙 After Dark Studios',fictional:false},
@@ -1562,10 +1578,11 @@ let outputWindow=null,stream=null,camTimer=0,lastCamDraw=0,flashTimer=null;
 const sceneList=el('sceneList');
 const sceneSearch=el('rtrnSceneSearch'),sceneFavoritesOnly=el('rtrnSceneFavoritesOnly');
 const sceneUserOpenCategories=new Set();
-const SCENE_CATEGORIES=['News Casting Studios','Five-Seat Studios','Cozy Studios','Outdoor Studios','Car Scenes','Fast Food','Dance Floors','Specialty Studios','Weather Studios','Comedy & Animated Scenes','My Custom Scenes','Other Studios'];
+const SCENE_CATEGORIES=['News Casting Studios','Five-Seat Studios','DJ Party Studios','Cozy Studios','Outdoor Studios','Car Scenes','Fast Food','Dance Floors','Specialty Studios','Weather Studios','Comedy & Animated Scenes','My Custom Scenes','Other Studios'];
 const SCENE_CATEGORY_IDS={
  'News Casting Studios':['original-podcast','original-live','news','friday-night-sports-booth','podcast','guest'],
  'Five-Seat Studios':['medieval-round-table','office-boardroom','public-town-hall','space-mission-council','country-backwoods-meeting','garden-council-meeting','midnight-rooftop-meeting','private-jet-meeting','viking-council','secret-bunker-meeting','underwater-council','wild-west-roundtable','millionaire-yacht-meeting','enchanted-forest-council','luxury-train-meeting','redneck-garage-council','grandmas-kitchen-council','alien-earth-committee','clown-boardroom','last-five-survivors','judgment-day-council','rv-park-committee','pirate-captains-council'],
+ 'DJ Party Studios':['dj-neon-nightclub','dj-beach-sunset','dj-rooftop-skyline','dj-retro-disco','dj-warehouse-rave','dj-festival-mainstage','dj-space-station','dj-country-barn'],
  'Cozy Studios':['rainy-record-loft','gothic-fireside','midnight-crystal-lounge','cozy-1','cozy-2','cozy-3','cozy-4'],
  'Outdoor Studios':['rose-courtyard','beach','mountain','creek','porch','gazebo','gazebo-branded','purple-haze','stars'],
  'Car Scenes':['limo-after-dark','offroad-ridge-jump','white-horses-buggy','super-beetle-parade','clown-car-fire-ring','rubber-duck-car-wash','sidecar-sunday','helicopter-lake-tour','bark-speedway','turn-four-speedway','hot-dog-limo','submarine-reef-dive'],
@@ -1575,7 +1592,7 @@ const SCENE_CATEGORY_IDS={
  'Weather Studios':['thunderstorm-diner','northern-lights-campfire','summer-fishing-lake','snowy-cabin-porch','window-sunset','window-weather','window-rain','window-snow'],
  'Comedy & Animated Scenes':['petty-court','the-returns-desk','worst-job-interview','recognition-comedy-stage','comedy','window-washers','window-grandma','window-robber','window-grandma-robber','window-cart-skateboard']
 };
-const isFiveSeatScene=id=>SCENE_CATEGORY_IDS['Five-Seat Studios'].includes(id);
+const isFiveSeatScene=id=>SCENE_CATEGORY_IDS['Five-Seat Studios'].includes(id)||SCENE_CATEGORY_IDS['DJ Party Studios'].includes(id);
 function sceneCategory(s){
  if(s.custom)return 'My Custom Scenes';
  return SCENE_CATEGORIES.find(category=>SCENE_CATEGORY_IDS[category]?.includes(s.id))||'Other Studios';
@@ -3790,6 +3807,14 @@ refresh();
     'judgment-day-council':[{x:43.25,y:38,size:13.5},{x:4.75,y:38,size:13.5},{x:23.85,y:38,size:13.5},{x:62.75,y:38,size:13.5},{x:82.25,y:38,size:13.5}],
     'rv-park-committee':[{x:43.25,y:39,size:13.5},{x:4.75,y:39,size:13.5},{x:23.85,y:39,size:13.5},{x:62.75,y:39,size:13.5},{x:82.25,y:39,size:13.5}],
     'pirate-captains-council':[{x:43.25,y:39,size:13.5},{x:4.75,y:39,size:13.5},{x:23.85,y:39,size:13.5},{x:62.75,y:39,size:13.5},{x:82.25,y:39,size:13.5}],
+    'dj-neon-nightclub':[{x:43.25,y:34.5,size:13.5},{x:4.25,y:34.5,size:13.5},{x:23.75,y:34.5,size:13.5},{x:62.75,y:34.5,size:13.5},{x:82.25,y:34.5,size:13.5}],
+    'dj-beach-sunset':[{x:43.25,y:40,size:13.5},{x:4.25,y:40,size:13.5},{x:23.75,y:40,size:13.5},{x:62.75,y:40,size:13.5},{x:82.25,y:40,size:13.5}],
+    'dj-rooftop-skyline':[{x:43.25,y:39,size:13.5},{x:4.25,y:39,size:13.5},{x:23.75,y:39,size:13.5},{x:62.75,y:39,size:13.5},{x:82.25,y:39,size:13.5}],
+    'dj-retro-disco':[{x:43.25,y:33.5,size:13.5},{x:4.25,y:33.5,size:13.5},{x:23.75,y:33.5,size:13.5},{x:62.75,y:33.5,size:13.5},{x:82.25,y:33.5,size:13.5}],
+    'dj-warehouse-rave':[{x:43.25,y:34.5,size:13.5},{x:4.25,y:34.5,size:13.5},{x:23.75,y:34.5,size:13.5},{x:62.75,y:34.5,size:13.5},{x:82.25,y:34.5,size:13.5}],
+    'dj-festival-mainstage':[{x:43.25,y:38,size:13.5},{x:4.25,y:38,size:13.5},{x:23.75,y:38,size:13.5},{x:62.75,y:38,size:13.5},{x:82.25,y:38,size:13.5}],
+    'dj-space-station':[{x:43.25,y:39.5,size:13.5},{x:4.25,y:39.5,size:13.5},{x:23.75,y:39.5,size:13.5},{x:62.75,y:39.5,size:13.5},{x:82.25,y:39.5,size:13.5}],
+    'dj-country-barn':[{x:43.25,y:35.5,size:13.5},{x:4.25,y:35.5,size:13.5},{x:23.75,y:35.5,size:13.5},{x:62.75,y:35.5,size:13.5},{x:82.25,y:35.5,size:13.5}],
     'secret-library':[{x:8.85,y:43.7,size:14.8},{x:31.1,y:43.7,size:14.8},{x:53.725,y:43.7,size:14.8},{x:76.35,y:43.7,size:14.8}],
     'rainy-record-loft':[{x:16.875,y:43.6,size:15},{x:34.25,y:43.6,size:15},{x:51.625,y:43.6,size:15},{x:68.875,y:43.6,size:15}],
     'midnight-crystal-lounge':[{x:18.6,y:41.2,size:14.8},{x:34.725,y:41.2,size:14.8},{x:50.725,y:41.2,size:14.8},{x:66.725,y:41.2,size:14.8}],
