@@ -695,7 +695,20 @@ body:not(.output-mode) .rtrn-quick-audio #rtrnQuickStatus{flex:1 1 100%;order:1;
 .clock-bug.rtrn-on-air{background:#8b1832;color:#fff;border-color:#ff5575;box-shadow:0 0 14px #ff355c99}
 .clock-bug:not(.rtrn-on-air) .live-dot{animation:none;box-shadow:none}
 </style>
-</head>
+
+<style>
+/* Stage Director: independently light the background and live/seat video layers. */
+#stage #stageBackgroundImage,#stage #rtrnOriginalDesk{filter:var(--rtrn-backdrop-light,none)}
+#stage #cameraVideo,#stage #cameraCanvas,#stage #rtrnSecondVideo,#stage #rtrnSecondCanvas,#stage #rtrnRemoteGuestVideo,#stage #rtrnSeatVideo3,#stage #rtrnSeatVideo4,#stage #rtrnSeatVideo5{filter:var(--rtrn-video-light,none)}
+.rtrn-stage-director[hidden]{display:none!important}
+.rtrn-stage-director{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:6px 8px;background:#241733;border:1px solid #76568c;border-radius:10px;min-width:0}
+.rtrn-stage-director .rtrn-light-control{display:grid;gap:2px;justify-items:center;min-width:0}
+.rtrn-stage-director .rtrn-light-control>span{font-size:11px;font-weight:800;color:#e9d6f5;line-height:1.2}
+.rtrn-stage-director .rtrn-light-step{display:flex;gap:2px;align-items:center}
+.rtrn-stage-director .rtrn-light-step button{min-width:44px;min-height:44px;height:44px;padding:2px 6px}
+.rtrn-stage-director .rtrn-light-step output{font-size:12px;font-weight:800;min-width:40px;text-align:center;color:#fff1cf;font-variant-numeric:tabular-nums}
+.rtrn-stage-director .mini{flex:1 1 160px;margin:0;color:#e9d6f5}
+</style></head>
 <style id="rtrn-scene-catalog-styles">
 .scene-catalog-tools{display:flex;align-items:end;gap:12px;flex-wrap:wrap;margin-bottom:14px}
 .scene-catalog-search{flex:1 1 230px;margin:0}.scene-catalog-search input{min-height:44px}
@@ -764,11 +777,17 @@ body:not(.output-mode) .rtrn-quick-audio #rtrnQuickStatus{flex:1 1 100%;order:1;
 <div class="stage-foot"><div class="lowerthird" id="lowerThird"><div class="eyebrow" id="segmentLabel">ROADS TO RECOGNITION · LIVE</div><div class="headline" id="headlinePreview">Real people. Real stories. Real impact.</div></div><div class="ticker" id="tickerBox"><span id="tickerText">KINDNESS • COMPASSION • COURAGE • COMMUNITY • EVERYDAY HEROES ✨</span></div></div></div></div><div class="rtrn-record-top" aria-label="Recording and camera controls"><div class="rtrn-control-strip"><div class="rtrn-action-pairs" aria-label="Recording, camera and music shortcuts"><div class="rtrn-action-pair" role="group" aria-label="Recording"><button class="btn btn-primary" id="rtrnRecordQuick" type="button" aria-label="Start recording" title="Start recording">● Start rec</button><button class="btn btn-danger" id="rtrnStopRecordQuick" type="button" aria-label="Stop and save recording" title="Stop and save recording" disabled>■ Stop &amp; save</button></div><div class="rtrn-action-pair" role="group" aria-label="Camera"><button class="btn btn-green" id="rtrnCameraQuick" type="button" aria-label="Start camera" title="Start camera">📷 Start cam</button><button class="btn btn-danger" id="rtrnCameraStopQuick" type="button" aria-label="Stop camera" title="Stop camera" disabled>■ Stop cam</button></div><div class="rtrn-seat-picker" role="group" aria-label="Choose number of video seats"><button class="btn" id="rtrnSeatDown" type="button" aria-label="Fewer seats" title="Fewer seats">↓</button><select id="rtrnSeatQuick" aria-label="Number of video seats" title="Choose 1–5 seats (depending on scene)"><option value="0" hidden disabled>Photo only</option><option value="1">Solo (1)</option><option value="2">2 seats</option><option value="3">3 seats</option><option value="4">4 seats</option><option value="5">5 seats</option></select><button class="btn" id="rtrnSeatUp" type="button" aria-label="More seats" title="More seats">↑</button></div><div class="rtrn-action-pair" role="group" aria-label="Music"><button class="btn" id="rtrnMusicQuick" type="button" aria-label="Play music" title="Play music">▶ Play music</button><button class="btn" id="rtrnStopMusicQuick" type="button" aria-label="Stop music" title="Stop music">■ Stop music</button></div></div><div class="rtrn-quick-audio" role="group" aria-label="Quick microphone, volume and camera framing controls"><button class="btn" id="rtrnMicQuick" type="button" aria-pressed="false">🎙 Stop mic</button><div class="rtrn-audio-mix" aria-label="Audio mixer"><div class="rtrn-mix-channel" role="group" aria-label="Voice volume"><span class="rtrn-mix-label" aria-hidden="true">Voice</span><div class="rtrn-volume-step"><button class="btn" type="button" id="rtrnVoiceMinus" aria-label="Decrease voice volume">−</button><output id="rtrnVoiceLevel">100%</output><button class="btn" type="button" id="rtrnVoicePlus" aria-label="Increase voice volume">+</button></div></div><div class="rtrn-mix-channel" role="group" aria-label="Music volume"><span class="rtrn-mix-label" aria-hidden="true">Music</span><div class="rtrn-volume-step"><button class="btn" type="button" id="rtrnMusicMinus" aria-label="Decrease music volume">−</button><output id="rtrnMusicLevel">50%</output><button class="btn" type="button" id="rtrnMusicPlus" aria-label="Increase music volume">+</button></div></div></div><div class="rtrn-mix-channel rtrn-camera-zoom" role="group" aria-label="Host camera zoom"><span class="rtrn-mix-label" aria-hidden="true">Zoom</span><div class="rtrn-volume-step"><button class="btn" type="button" id="rtrnCameraZoomMinus" aria-label="Zoom host camera out">−</button><output id="rtrnCameraZoomLevel" aria-live="polite">100%</output><button class="btn" type="button" id="rtrnCameraZoomPlus" aria-label="Zoom host camera in">+</button></div></div><div class="rtrn-mix-channel rtrn-camera-position" role="group" aria-label="Host camera position"><span class="rtrn-mix-label">Position <output id="rtrnCameraPositionLevel" aria-live="polite">0%, 0%</output></span><div class="rtrn-camera-position-buttons"><button class="btn" type="button" id="rtrnCameraLeft" aria-label="Move host camera left">←</button><button class="btn" type="button" id="rtrnCameraRight" aria-label="Move host camera right">→</button><button class="btn" type="button" id="rtrnCameraUp" aria-label="Move host camera up">↑</button><button class="btn" type="button" id="rtrnCameraDown" aria-label="Move host camera down">↓</button><button class="btn" type="button" id="rtrnCameraReset" aria-label="Reset host camera position and zoom" title="Reset position and zoom">↺</button></div></div><div role="group" aria-label="Show controls" class="rtrn-quickbar">
 <button class="btn" id="rtrnInviteQuick" type="button" aria-controls="rtrnLiveGuestTools" aria-expanded="false">📨 Invite guest</button>
 
+<button class="btn" id="rtrnStageDirectorQuick" type="button" aria-controls="rtrnStageDirector" aria-expanded="false">☀ Stage Director</button>
 <button class="btn" id="rtrnPodcastQuick" type="button">Podcast set</button>
 <button class="btn" id="rtrnLiveQuick" type="button">Live set</button>
 <button class="btn" id="rtrnBleepQuick" type="button">🔇 Bleep words</button>
 <span aria-live="polite" id="rtrnQuickStatus" role="status">Ready to record.</span>
 </div></div></div>
+
+<div id="rtrnStageDirector" class="rtrn-stage-director" hidden aria-label="Stage Director brightness">
+<div class="rtrn-light-control" role="group" aria-label="Backdrop brightness"><span>Backdrop brightness</span><div class="rtrn-light-step"><button type="button" class="btn" id="rtrnBackdropLightMinus" aria-label="Decrease backdrop brightness">−</button><output id="rtrnBackdropLight" aria-live="polite">100%</output><button type="button" class="btn" id="rtrnBackdropLightPlus" aria-label="Increase backdrop brightness">+</button></div></div>
+<div class="rtrn-light-control" role="group" aria-label="Camera and guest video brightness"><span>Camera brightness</span><div class="rtrn-light-step"><button type="button" class="btn" id="rtrnVideoLightMinus" aria-label="Decrease camera brightness">−</button><output id="rtrnVideoLight" aria-live="polite">100%</output><button type="button" class="btn" id="rtrnVideoLightPlus" aria-label="Increase camera brightness">+</button></div></div>
+<button class="btn" id="rtrnLightReset" type="button" title="Return both brightness levels to 100%">↺ Reset lighting</button><p class="mini" id="rtrnLightStatus">Adjust brightness separately for the scene and video. The preview and new recordings match; photos, text and audio remain unchanged.</p></div>
 <section class="rtrn-production" id="rtrnProductionDashboard" aria-label="Production dashboard">
   <span id="rtrnProductionPhase" data-state="idle">Ready</span><span id="rtrnProductionTime" aria-label="Elapsed recording time">00:00:00</span>
   <span id="rtrnProductionCamera" data-state="off">Camera off</span>
@@ -1537,7 +1556,7 @@ const SCENES=[
 {"id":"dance-midnight-swing-club","name":"Dance Floor 15 · Midnight Swing Club","desc":"Art Deco speakeasy with brass and candlelight · solo or two full-body dancers · green screen supported","img":"danceSwing","label":"RTRN • MIDNIGHT SWING CLUB","headline":"Swing into the night.","group":"💃 Dance Floor Studios","fictional":false},
 {"id":"dance-zero-gravity-party","name":"Dance Floor 16 · Zero-Gravity Dance Party","desc":"Moon base dance floor with an alien DJ · solo or two full-body dancers · green screen supported","img":"danceZeroGravity","label":"RTRN • ZERO-GRAVITY DANCE PARTY","headline":"This beat has no gravity.","group":"💃 Dance Floor Studios","fictional":false}
 ];
-const defaults={studioName:'',studioShort:'',catchphrase:'Kindness gets the spotlight. Laughter sneaks through the window!',scene:'original-podcast',headline:'Stories worth sharing.',host:'Larrina',banner:true,ticker:true,live:false,mark:true,cameraMode:'frame',cameraSize:28,keyThreshold:46,script:'',cameraEnabled:false,ambient:true,quietWindow:false,autoGags:false,soundEnabled:true,effectVolume:55,newsText:'PIGEON PATROL DEMANDS OVERTIME IN BREADCRUMBS!',guestName:'Guest',guestPhotoId:''};
+const defaults={studioName:'',studioShort:'',catchphrase:'Kindness gets the spotlight. Laughter sneaks through the window!',scene:'original-podcast',headline:'Stories worth sharing.',host:'Larrina',banner:true,ticker:true,live:false,mark:true,cameraMode:'frame',cameraSize:28,keyThreshold:46,script:'',cameraEnabled:false,ambient:true,quietWindow:false,autoGags:false,soundEnabled:true,effectVolume:55,newsText:'PIGEON PATROL DEMANDS OVERTIME IN BREADCRUMBS!',guestName:'Guest',guestPhotoId:'',stageBackdropBrightness:100,stageVideoBrightness:100};
 const el=id=>document.getElementById(id);
 const RTRN_DEFAULT_STUDIO_NAME='Roads to Recognition Network';
 function rtrnCleanBrand(value,max){return typeof value==='string'?value.trim().replace(/\s+/g,' ').slice(0,max):'';}
@@ -1571,6 +1590,22 @@ const url=canvas.toDataURL('image/png');rtrnBrandSignCache={key,url};return url;
 const outputMode=new URLSearchParams(location.search).get('output')==='1';
 let state={...defaults,weatherMode:'live',weatherData:null};try{let saved=JSON.parse(localStorage.getItem('rtrn-v1')||'{}');state={...state,...saved,cameraEnabled:false,live:false};}catch(e){}
 if(/^holiday-/.test(state.scene))state.scene='window-sunset';
+const rtrnStageLightSupported=(()=>{try{return 'filter' in document.createElement('canvas').getContext('2d')}catch(_){return false}})();
+function rtrnStageLightValue(kind){const value=kind==='backdrop'?state.stageBackdropBrightness:state.stageVideoBrightness;return rtrnStageLightSupported&&typeof value==='number'&&Number.isFinite(value)?Math.max(50,Math.min(160,Math.round(value))):100}
+function rtrnStageLightFilter(kind){const value=rtrnStageLightValue(kind);return value===100?'none':'brightness('+value+'%)'}
+function rtrnApplyStageDirector(){
+ const stage=el('stage'),backdrop=rtrnStageLightValue('backdrop'),video=rtrnStageLightValue('video');
+ stage.style.setProperty('--rtrn-backdrop-light',rtrnStageLightFilter('backdrop'));
+ stage.style.setProperty('--rtrn-video-light',rtrnStageLightFilter('video'));
+ el('rtrnBackdropLight').textContent=backdrop+'%';el('rtrnVideoLight').textContent=video+'%';
+ for(const [id,disabled] of [['rtrnBackdropLightMinus',backdrop<=50],['rtrnBackdropLightPlus',backdrop>=160],['rtrnVideoLightMinus',video<=50],['rtrnVideoLightPlus',video>=160],['rtrnLightReset',false]])el(id).disabled=!rtrnStageLightSupported||disabled;
+ if(!rtrnStageLightSupported)el('rtrnLightStatus').textContent='This browser cannot apply lighting to recordings. Use a supported browser; lighting stays neutral.';
+}
+function rtrnSetStageLight(backdrop,video){
+ if(!rtrnStageLightSupported)return;
+ state={...state,stageBackdropBrightness:Math.max(50,Math.min(160,Math.round(backdrop))),stageVideoBrightness:Math.max(50,Math.min(160,Math.round(video)))};
+ rtrnApplyStageDirector();send();
+}
 let channel=null;try{channel=new BroadcastChannel('rtrn-studio-sync')}catch(e){}
 let outputWindow=null,stream=null,camTimer=0,lastCamDraw=0,flashTimer=null;
  const outputMessageOrigin=location.origin==='null'?'*':location.origin;
@@ -1649,6 +1684,7 @@ function safeText(target,value){el(target).textContent=value}
 el('stageBackgroundImage').addEventListener('error',()=>{el('stageBackgroundImage').style.visibility='hidden';el('stageBackgroundError').hidden=false;el('stageBackgroundError').style.display='grid';});
 el('stageBackgroundImage').addEventListener('load',()=>{el('stageBackgroundImage').style.visibility='visible';el('stageBackgroundError').hidden=true;el('stageBackgroundError').style.display='none';});
 function render(){
+ rtrnApplyStageDirector();
  rtrnRenderBrand();
  SCENES.find(x=>x.id==='gazebo-branded').img=rtrnCustomBrand()?'gazebo':'gazeboBranded';
  syncRtrnCameraFraming();
@@ -1799,6 +1835,13 @@ el("rtrnCameraRight").addEventListener("click",()=>setRtrnCameraFraming(rtrnCame
 el("rtrnCameraUp").addEventListener("click",()=>setRtrnCameraFraming(rtrnCameraZoom,rtrnCameraX,rtrnCameraY-5));
 el("rtrnCameraDown").addEventListener("click",()=>setRtrnCameraFraming(rtrnCameraZoom,rtrnCameraX,rtrnCameraY+5));
 el("rtrnCameraReset").addEventListener("click",()=>setRtrnCameraFraming(100,0,0));
+el('rtrnStageDirectorQuick').addEventListener('click',()=>{const p=el('rtrnStageDirector');p.hidden=!p.hidden;el('rtrnStageDirectorQuick').setAttribute('aria-expanded',String(!p.hidden))});
+el('rtrnBackdropLightMinus').addEventListener('click',()=>rtrnSetStageLight(rtrnStageLightValue('backdrop')-10,rtrnStageLightValue('video')));
+el('rtrnBackdropLightPlus').addEventListener('click',()=>rtrnSetStageLight(rtrnStageLightValue('backdrop')+10,rtrnStageLightValue('video')));
+el('rtrnVideoLightMinus').addEventListener('click',()=>rtrnSetStageLight(rtrnStageLightValue('backdrop'),rtrnStageLightValue('video')-10));
+el('rtrnVideoLightPlus').addEventListener('click',()=>rtrnSetStageLight(rtrnStageLightValue('backdrop'),rtrnStageLightValue('video')+10));
+el('rtrnLightReset').addEventListener('click',()=>rtrnSetStageLight(100,100));
+
 function drawCamera(t){if(!stream)return;camTimer=requestAnimationFrame(drawCamera);if(state.cameraMode!=='cutout'||t-lastCamDraw<50)return;lastCamDraw=t;
  const vid=el('cameraVideo'),canvas=el('cameraCanvas');if(!vid.videoWidth||!vid.videoHeight)return;
  const dance=state.scene.startsWith('dance-');const ratio=vid.videoWidth/vid.videoHeight;const w=dance?Math.max(1,Math.round(480*Math.min(1,ratio))):360,h=dance?Math.max(1,Math.round(480/Math.max(1,ratio))):270;if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.clearRect(0,0,w,h);ctx.save();ctx.translate(w*rtrnCameraX/100,h*rtrnCameraY/100);ctx.translate(w,0);ctx.scale(-1,1);const z=rtrnCameraZoom/100;if(z<=1){const dw=w*z,dh=h*z;ctx.drawImage(vid,(w-dw)/2,(h-dh)/2,dw,dh);}else{const sw=vid.videoWidth/z,sh=vid.videoHeight/z;ctx.drawImage(vid,(vid.videoWidth-sw)/2,(vid.videoHeight-sh)/2,sw,sh,0,0,w,h);}ctx.restore();
@@ -4427,6 +4470,7 @@ refresh();
     const scale=Math.max(dw/iw,dh/ih),sw=dw/scale,sh=dh/scale;
     ctx.drawImage(img,(iw-sw)/2,(ih-sh)/2,sw,sh,dx,dy,dw,dh);
   }
+  function drawLitCover(source,x,y,w,h,kind){ctx.save();try{if(rtrnStageLightSupported)ctx.filter=rtrnStageLightFilter(kind);drawCover(source,x,y,w,h)}finally{ctx.restore()}}
   function relativeBox(node){
     const b=node.getBoundingClientRect(),s=stage.getBoundingClientRect();
     return {x:(b.left-s.left)/s.width*1280,y:(b.top-s.top)/s.height*720,
@@ -4477,7 +4521,8 @@ refresh();
     if(box===firstBox&&!isKey)ctx.translate(b.w*rtrnCameraX/100,b.h*rtrnCameraY/100);
     if(mirror&&!isKey){ctx.translate(b.x*2+b.w,0);ctx.scale(-1,1)}
     if(box===firstBox&&!isKey&&rtrnCameraZoom!==100){const z=rtrnCameraZoom/100;ctx.translate(b.x+b.w/2,b.y+b.h/2);ctx.scale(z,z);ctx.translate(-b.x-b.w/2,-b.y-b.h/2);}
-    // The keyed host canvas already contains the zoomed and positioned camera pixels.
+    // The keyed host canvas already contains the zoomed and positioned camera pixels. Apply lighting after keying.
+    if(rtrnStageLightSupported)ctx.filter=rtrnStageLightFilter('video');
     try{if(isDance()){const sw=source.videoWidth||source.width,sh=source.videoHeight||source.height;if(sw&&sh){const scale=b.h/sh,w=sw*scale,h=b.h;ctx.beginPath();ctx.rect(b.x,b.y,b.w,b.h);ctx.clip();ctx.drawImage(source,b.x+(b.w-w)/2,b.y,w,h);}}else drawCover(source,b.x,b.y,b.w,b.h)}catch(_){}
     ctx.restore();
     if(!isKey){ctx.strokeStyle='#efc88b';ctx.lineWidth=4;ctx.strokeRect(b.x,b.y,b.w,b.h)}
@@ -4494,7 +4539,7 @@ refresh();
     const stageImage=$('stageBackgroundImage'),artURL=ART[scene.img];
     const bg=stageImage?.complete&&stageImage.naturalWidth&&stageImage.getAttribute('src')===artURL?stageImage:cachedImage(artURL);
     ctx.fillStyle='#241635';ctx.fillRect(0,0,1280,720);
-    if(bg)drawCover(bg,0,0,1280,720);
+    if(bg)drawLitCover(bg,0,0,1280,720,'backdrop');
     for(const node of document.querySelectorAll('#framePortraits .frame-portrait'))drawFrameNode(node);
     const tribute=$('rtrnTribute');
     if(!tribute.hidden&&$('rtrnTributeImage').complete&&$('rtrnTributeImage').naturalWidth){
@@ -4519,7 +4564,7 @@ refresh();
     // A second pass of the untouched original photograph puts the real desk in front of the hosts.
     if(isOriginal()&&bg&&!isCozy()&&!isCustom()&&!isDance()){
       ctx.save();ctx.beginPath();ctx.rect(0,(state.scene==='original-live'?.65:isCozy()?.72:.69)*720,1280,720);
-      ctx.clip();drawCover(bg,0,0,1280,720);ctx.restore();
+      ctx.clip();drawLitCover(bg,0,0,1280,720,'backdrop');ctx.restore();
     }
     for(const node of document.querySelectorAll('#tablePortraits .table-photo')){
       const b=relativeBox(node);ctx.fillStyle='#25192e';ctx.fillRect(b.x,b.y,b.w,b.h);
@@ -4536,7 +4581,7 @@ refresh();
       for(const id of ['rtrnSeatPlaceholder3','rtrnSeatPlaceholder4','rtrnSeatPlaceholder5']){
         const wrap=$(id),pic=wrap?.querySelector('img'),video=wrap?.querySelector('video');if(!wrap||wrap.hidden)continue;
         const b=relativeBox(wrap);ctx.fillStyle='#352648';ctx.fillRect(b.x,b.y,b.w,b.h);
-        if(video&&!video.hidden&&video.readyState>=2)drawCover(video,b.x,b.y,b.w,b.h);
+        if(video&&!video.hidden&&video.readyState>=2)drawLitCover(video,b.x,b.y,b.w,b.h,'video');
         else if(pic&&!pic.hidden&&pic.complete&&pic.naturalWidth)drawCover(pic,b.x,b.y,b.w,b.h);
         else title('GUEST VIDEO',b.x+4,b.y+b.h/2,18,'#ffffff',750,b.w-8);
         ctx.strokeStyle='#e9c583';ctx.lineWidth=portraitScene()?8:3;ctx.strokeRect(b.x,b.y,b.w,b.h);if(portraitScene()){ctx.strokeStyle='#765025';ctx.lineWidth=2;ctx.strokeRect(b.x+6,b.y+6,b.w-12,b.h-12);}
@@ -4544,7 +4589,7 @@ refresh();
     }
     if(remoteGuest&&!remoteBox.hidden&&remoteVideo.readyState>=2){
       const b=relativeBox(remoteBox);
-      drawCover(remoteVideo,b.x,b.y,b.w,b.h);
+      drawLitCover(remoteVideo,b.x,b.y,b.w,b.h,'video');
       ctx.strokeStyle='#e9c583';ctx.lineWidth=3;ctx.strokeRect(b.x,b.y,b.w,b.h);
     }
     if(state.mark){
