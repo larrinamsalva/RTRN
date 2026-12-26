@@ -102,6 +102,81 @@ async function checkQuickControls(p){
   }
 }
 try {
+  // Stage Director has its own disposable context and uses a synthetic solid camera frame.
+  const lightContext=await browser.newContext({viewport:{width:1440,height:900},acceptDownloads:true});
+  try{
+    const p=await lightContext.newPage();
+    const lightErrors=[];p.on('pageerror',e=>lightErrors.push(e.message));
+    await p.addInitScript(()=>{
+      const capture=HTMLCanvasElement.prototype.captureStream;
+      HTMLCanvasElement.prototype.captureStream=function(...args){
+        if(this.width>=1280&&this.height>=720)window.__rtrnLightingCanvas=this;
+        return capture.apply(this,args);
+      };
+    });
+    await p.goto(url);
+    await p.locator('#rtrnRecordQuick').waitFor({state:'visible'});
+    await p.evaluate(()=>pickScene('cozy-2'));
+    await p.waitForFunction(()=>document.getElementById('stageBackgroundImage').complete&&document.getElementById('stageBackgroundImage').naturalWidth>0);
+    await p.locator('#rtrnStageDirectorQuick').click();
+    assert(await p.locator('#rtrnStageDirector').isVisible());
+    assert.equal(await p.locator('#rtrnBackdropLight').textContent(),'100%');
+    assert.equal(await p.locator('#rtrnVideoLight').textContent(),'100%');
+    await p.locator('#rtrnCameraQuick').click();
+    await p.waitForFunction(()=>document.getElementById('cameraVideo').readyState>=2&&document.getElementById('cameraVideo').videoWidth>0);
+    await p.evaluate(async()=>{
+      const c=document.createElement('canvas');c.width=320;c.height=240;
+      const ctx=c.getContext('2d'),stream=c.captureStream(15);ctx.fillStyle='rgb(80,80,80)';ctx.fillRect(0,0,c.width,c.height);stream.getVideoTracks()[0].requestFrame?.();
+      const timer=setInterval(()=>ctx.fillRect(0,0,c.width,c.height),66);window.__rtrnLightingFixture={c,stream,timer};
+      const video=document.getElementById('cameraVideo');video.srcObject=stream;await video.play();
+      window.__rtrnLightingSample=(kind)=>{
+        const canvas=window.__rtrnLightingCanvas;if(!canvas)return null;
+        const ctx=canvas.getContext('2d');let x=24,y=170,w=56,h=40;
+        if(kind==='host'){
+          const stage=document.getElementById('stage').getBoundingClientRect(),box=document.getElementById('cameraBox').getBoundingClientRect();
+          x=Math.round((box.left+box.width/2-stage.left)*canvas.width/stage.width)-4;
+          y=Math.round((box.top+box.height/2-stage.top)*canvas.height/stage.height)-4;w=h=8;
+        }
+        const data=ctx.getImageData(x,y,w,h).data;let avg=0;
+        for(let i=0;i<data.length;i+=4)avg+=(data[i]+data[i+1]+data[i+2])/3;
+        return avg/(data.length/4);
+      };
+    });
+    await p.locator('#rtrnRecordQuick').click();
+    await p.waitForFunction(()=>window.__rtrnLightingCanvas&&window.__rtrnLightingSample('host')>65&&window.__rtrnLightingSample('host')<95,null,{timeout:15000});
+    const neutral=await p.evaluate(()=>({scene:window.__rtrnLightingSample('scene'),host:window.__rtrnLightingSample('host')}));
+    for(let i=0;i<4;i++)await p.locator('#rtrnBackdropLightPlus').click();
+    assert.equal(await p.locator('#rtrnBackdropLight').textContent(),'140%');
+    assert.equal(await p.locator('#rtrnVideoLight').textContent(),'100%');
+    assert.equal(await p.locator('#stageBackgroundImage').evaluate(e=>getComputedStyle(e).filter),'brightness(1.4)');
+    assert.equal(await p.locator('#rtrnOriginalDesk').evaluate(e=>getComputedStyle(e).filter),'brightness(1.4)');
+    await p.waitForFunction(base=>window.__rtrnLightingSample('scene')>base+4,neutral.scene);
+    const litBackdrop=await p.evaluate(()=>({scene:window.__rtrnLightingSample('scene'),host:window.__rtrnLightingSample('host')}));
+    assert(Math.abs(litBackdrop.host-neutral.host)<5,'Backdrop brightness leaves the camera pixels unchanged');
+    for(let i=0;i<4;i++)await p.locator('#rtrnVideoLightPlus').click();
+    assert.equal(await p.locator('#cameraVideo').evaluate(e=>getComputedStyle(e).filter),'brightness(1.4)');
+    assert.equal(await p.locator('#cameraCanvas').evaluate(e=>getComputedStyle(e).filter),'brightness(1.4)');
+    assert.equal(await p.locator('#rtrnRemoteGuestVideo').evaluate(e=>getComputedStyle(e).filter),'brightness(1.4)');
+    await p.waitForFunction(base=>window.__rtrnLightingSample('host')>base+15,neutral.host);
+    assert(Math.abs((await p.evaluate(()=>window.__rtrnLightingSample('scene')))-litBackdrop.scene)<5,'Camera brightness leaves backdrop pixels unchanged');
+    await p.locator('#rtrnStopRecordQuick').click();
+    await p.waitForFunction(()=>document.getElementById('rtrnSaveFeedback').textContent.includes('Show saved in this browser'),null,{timeout:20000});
+    await p.evaluate(()=>{clearInterval(window.__rtrnLightingFixture?.timer);window.__rtrnLightingFixture?.stream.getTracks().forEach(t=>t.stop())});
+    await p.reload();
+    await p.locator('#rtrnStageDirectorQuick').click();
+    assert.equal(await p.locator('#rtrnBackdropLight').textContent(),'140%');
+    assert.equal(await p.locator('#rtrnVideoLight').textContent(),'140%');
+    const out=await lightContext.newPage();await out.goto(url+'?output=1');
+    assert.equal(await out.locator('#stageBackgroundImage').evaluate(e=>getComputedStyle(e).filter),'brightness(1.4)');
+    await p.locator('#rtrnLightReset').click();
+    await out.waitForFunction(()=>getComputedStyle(document.getElementById('stageBackgroundImage')).filter==='none');
+    assert.equal(await p.locator('#cameraVideo').evaluate(e=>getComputedStyle(e).filter),'none');
+    await out.close();
+    await p.setViewportSize({width:390,height:844});
+    assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Stage Director open on phone does not overflow');
+    assert.deepEqual(lightErrors,[],'No Stage Director page errors');
+    console.log('Stage Director: independent preview and recording brightness, saved preferences, program-output sync, reset and mobile layout passed.');
+  }finally{await lightContext.close()}
   // A dedicated context keeps the test portrait out of the main smoke-test library.
   const portraitContext=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
   try{
