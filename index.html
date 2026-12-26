@@ -788,7 +788,7 @@ body:not(.output-mode) .rtrn-quick-audio #rtrnQuickStatus{flex:1 1 100%;order:1;
 <div id="rtrnStageDirector" class="rtrn-stage-director" hidden aria-label="Stage Director brightness">
 <div class="rtrn-light-control" role="group" aria-label="Backdrop brightness"><span>Backdrop brightness · 1–100</span><div class="rtrn-light-step"><button type="button" class="btn" id="rtrnBackdropLightMinus" aria-label="Decrease backdrop brightness">−</button><output id="rtrnBackdropLight" for="rtrnBackdropLightSlider" aria-live="polite">50</output><button type="button" class="btn" id="rtrnBackdropLightPlus" aria-label="Increase backdrop brightness">+</button></div><input class="rtrn-light-slider" id="rtrnBackdropLightSlider" aria-label="Backdrop brightness level 1 to 100" type="range" min="1" max="100" step="1" value="50"></div>
 <div class="rtrn-light-control" role="group" aria-label="Camera and guest video brightness"><span>Camera brightness · 1–100</span><div class="rtrn-light-step"><button type="button" class="btn" id="rtrnVideoLightMinus" aria-label="Decrease camera brightness">−</button><output id="rtrnVideoLight" for="rtrnVideoLightSlider" aria-live="polite">50</output><button type="button" class="btn" id="rtrnVideoLightPlus" aria-label="Increase camera brightness">+</button></div><input class="rtrn-light-slider" id="rtrnVideoLightSlider" aria-label="Camera brightness level 1 to 100" type="range" min="1" max="100" step="1" value="50"></div>
-<button class="btn" id="rtrnLightReset" type="button" title="Return both lighting levels to normal (50)">↺ Reset lighting</button><p class="mini" id="rtrnLightStatus">50 is normal for both controls. Lower levels dim gently; higher levels brighten. Backdrop and camera are independent, including in new recordings.</p></div>
+<button class="btn" id="rtrnLightReset" type="button" title="Return both lighting levels to normal (50)">↺ Reset lighting</button><p class="mini" id="rtrnLightStatus">50 is normal. Higher levels brighten and gently lift dark areas; 100 is the brightest setting. Backdrop and camera remain independent in preview and recordings.</p></div>
 <section class="rtrn-production" id="rtrnProductionDashboard" aria-label="Production dashboard">
   <span id="rtrnProductionPhase" data-state="idle">Ready</span><span id="rtrnProductionTime" aria-label="Elapsed recording time">00:00:00</span>
   <span id="rtrnProductionCamera" data-state="off">Camera off</span>
@@ -1593,7 +1593,7 @@ let state={...defaults,weatherMode:'live',weatherData:null};try{let saved=JSON.p
 if(/^holiday-/.test(state.scene))state.scene='window-sunset';
 const rtrnStageLightSupported=(()=>{try{return 'filter' in document.createElement('canvas').getContext('2d')}catch(_){return false}})();
 function rtrnClampLightLevel(value){return Number.isFinite(Number(value))?Math.max(1,Math.min(100,Math.round(Number(value)))):50}
-function rtrnLightLimits(kind){return kind==='backdrop'?{min:75,max:130}:{min:50,max:135}}
+function rtrnLightLimits(kind){return kind==='backdrop'?{min:75,max:155}:{min:50,max:155}}
 function rtrnLightLevel(kind){
  if(!rtrnStageLightSupported)return 50;
  const saved=kind==='backdrop'?state.stageBackdropBrightnessLevel:state.stageVideoBrightnessLevel;
@@ -1606,7 +1606,14 @@ function rtrnLightLevel(kind){
 }
 function rtrnLevelPercent(kind,level){const value=rtrnClampLightLevel(level),{min,max}=rtrnLightLimits(kind);return Math.round(value<=50?min+(value-1)*(100-min)/49:100+(value-50)*(max-100)/50)}
 function rtrnStageLightValue(kind){return rtrnStageLightSupported?rtrnLevelPercent(kind,rtrnLightLevel(kind)):100}
-function rtrnStageLightFilter(kind){const value=rtrnStageLightValue(kind);return value===100?'none':'brightness('+value+'%)'}
+function rtrnStageLightFilter(kind){
+ const level=rtrnLightLevel(kind),value=rtrnStageLightValue(kind);
+ if(value===100)return 'none';
+ // A gradual, mild shadow lift above neutral helps dark scenes more than
+ // brightness multiplication alone. It does not change the original media.
+ const contrast=level>50?100-Math.round((level-50)*(kind==='backdrop'?8:6)/50):100;
+ return 'brightness('+value+'%)'+(contrast<100?' contrast('+contrast+'%)':'');
+}
 function rtrnApplyStageDirector(){
  const stage=el('stage'),backdrop=rtrnLightLevel('backdrop'),camera=rtrnLightLevel('video');
  stage.style.setProperty('--rtrn-backdrop-light',rtrnStageLightFilter('backdrop'));
