@@ -706,7 +706,7 @@ body:not(.output-mode) .rtrn-quick-audio #rtrnQuickStatus{flex:1 1 100%;order:1;
 .rtrn-stage-director .rtrn-light-control>span{font-size:11px;font-weight:800;color:#e9d6f5;line-height:1.2}
 .rtrn-stage-director .rtrn-light-step{display:flex;gap:2px;align-items:center}
 .rtrn-stage-director .rtrn-light-step button{min-width:44px;min-height:44px;height:44px;padding:2px 6px}
-.rtrn-stage-director .rtrn-video-slider{width:125px;max-width:100%;height:28px;min-height:28px;padding:0;accent-color:#f6cb86;margin:0}
+.rtrn-stage-director .rtrn-light-slider{width:125px;max-width:100%;height:28px;min-height:28px;padding:0;accent-color:#f6cb86;margin:0}
 .rtrn-stage-director .rtrn-light-step output{font-size:12px;font-weight:800;min-width:40px;text-align:center;color:#fff1cf;font-variant-numeric:tabular-nums}
 .rtrn-stage-director .mini{flex:1 1 160px;margin:0;color:#e9d6f5}
 </style></head>
@@ -786,9 +786,9 @@ body:not(.output-mode) .rtrn-quick-audio #rtrnQuickStatus{flex:1 1 100%;order:1;
 </div></div></div>
 
 <div id="rtrnStageDirector" class="rtrn-stage-director" hidden aria-label="Stage Director brightness">
-<div class="rtrn-light-control" role="group" aria-label="Backdrop brightness"><span>Backdrop brightness</span><div class="rtrn-light-step"><button type="button" class="btn" id="rtrnBackdropLightMinus" aria-label="Decrease backdrop brightness">−</button><output id="rtrnBackdropLight" aria-live="polite">100%</output><button type="button" class="btn" id="rtrnBackdropLightPlus" aria-label="Increase backdrop brightness">+</button></div></div>
-<div class="rtrn-light-control" role="group" aria-label="Camera and guest video brightness"><span>Camera brightness · 1–100</span><div class="rtrn-light-step"><button type="button" class="btn" id="rtrnVideoLightMinus" aria-label="Decrease camera brightness">−</button><output id="rtrnVideoLight" for="rtrnVideoLightSlider" aria-live="polite">50</output><button type="button" class="btn" id="rtrnVideoLightPlus" aria-label="Increase camera brightness">+</button></div><input class="rtrn-video-slider" id="rtrnVideoLightSlider" aria-label="Camera brightness level 1 to 100" type="range" min="1" max="100" step="1" value="50"></div>
-<button class="btn" id="rtrnLightReset" type="button" title="Return backdrop to 100% and camera to normal (50)">↺ Reset lighting</button><p class="mini" id="rtrnLightStatus">Camera: 50 is normal, 100 is a gentle boost. Backdrop remains separate. Lighting applies to preview and new recordings.</p></div>
+<div class="rtrn-light-control" role="group" aria-label="Backdrop brightness"><span>Backdrop brightness · 1–100</span><div class="rtrn-light-step"><button type="button" class="btn" id="rtrnBackdropLightMinus" aria-label="Decrease backdrop brightness">−</button><output id="rtrnBackdropLight" for="rtrnBackdropLightSlider" aria-live="polite">50</output><button type="button" class="btn" id="rtrnBackdropLightPlus" aria-label="Increase backdrop brightness">+</button></div><input class="rtrn-light-slider" id="rtrnBackdropLightSlider" aria-label="Backdrop brightness level 1 to 100" type="range" min="1" max="100" step="1" value="50"></div>
+<div class="rtrn-light-control" role="group" aria-label="Camera and guest video brightness"><span>Camera brightness · 1–100</span><div class="rtrn-light-step"><button type="button" class="btn" id="rtrnVideoLightMinus" aria-label="Decrease camera brightness">−</button><output id="rtrnVideoLight" for="rtrnVideoLightSlider" aria-live="polite">50</output><button type="button" class="btn" id="rtrnVideoLightPlus" aria-label="Increase camera brightness">+</button></div><input class="rtrn-light-slider" id="rtrnVideoLightSlider" aria-label="Camera brightness level 1 to 100" type="range" min="1" max="100" step="1" value="50"></div>
+<button class="btn" id="rtrnLightReset" type="button" title="Return both lighting levels to normal (50)">↺ Reset lighting</button><p class="mini" id="rtrnLightStatus">50 is normal for both controls. Lower levels dim gently; higher levels brighten. Backdrop and camera are independent, including in new recordings.</p></div>
 <section class="rtrn-production" id="rtrnProductionDashboard" aria-label="Production dashboard">
   <span id="rtrnProductionPhase" data-state="idle">Ready</span><span id="rtrnProductionTime" aria-label="Elapsed recording time">00:00:00</span>
   <span id="rtrnProductionCamera" data-state="off">Camera off</span>
@@ -1557,7 +1557,7 @@ const SCENES=[
 {"id":"dance-midnight-swing-club","name":"Dance Floor 15 · Midnight Swing Club","desc":"Art Deco speakeasy with brass and candlelight · solo or two full-body dancers · green screen supported","img":"danceSwing","label":"RTRN • MIDNIGHT SWING CLUB","headline":"Swing into the night.","group":"💃 Dance Floor Studios","fictional":false},
 {"id":"dance-zero-gravity-party","name":"Dance Floor 16 · Zero-Gravity Dance Party","desc":"Moon base dance floor with an alien DJ · solo or two full-body dancers · green screen supported","img":"danceZeroGravity","label":"RTRN • ZERO-GRAVITY DANCE PARTY","headline":"This beat has no gravity.","group":"💃 Dance Floor Studios","fictional":false}
 ];
-const defaults={studioName:'',studioShort:'',catchphrase:'Kindness gets the spotlight. Laughter sneaks through the window!',scene:'original-podcast',headline:'Stories worth sharing.',host:'Larrina',banner:true,ticker:true,live:false,mark:true,cameraMode:'frame',cameraSize:28,keyThreshold:46,script:'',cameraEnabled:false,ambient:true,quietWindow:false,autoGags:false,soundEnabled:true,effectVolume:55,newsText:'PIGEON PATROL DEMANDS OVERTIME IN BREADCRUMBS!',guestName:'Guest',guestPhotoId:'',stageBackdropBrightness:100,stageVideoBrightness:100,stageVideoBrightnessLevel:null};
+const defaults={studioName:'',studioShort:'',catchphrase:'Kindness gets the spotlight. Laughter sneaks through the window!',scene:'original-podcast',headline:'Stories worth sharing.',host:'Larrina',banner:true,ticker:true,live:false,mark:true,cameraMode:'frame',cameraSize:28,keyThreshold:46,script:'',cameraEnabled:false,ambient:true,quietWindow:false,autoGags:false,soundEnabled:true,effectVolume:55,newsText:'PIGEON PATROL DEMANDS OVERTIME IN BREADCRUMBS!',guestName:'Guest',guestPhotoId:'',stageBackdropBrightness:100,stageBackdropBrightnessLevel:null,stageVideoBrightness:100,stageVideoBrightnessLevel:null};
 const el=id=>document.getElementById(id);
 const RTRN_DEFAULT_STUDIO_NAME='Roads to Recognition Network';
 function rtrnCleanBrand(value,max){return typeof value==='string'?value.trim().replace(/\s+/g,' ').slice(0,max):'';}
@@ -1592,37 +1592,37 @@ const outputMode=new URLSearchParams(location.search).get('output')==='1';
 let state={...defaults,weatherMode:'live',weatherData:null};try{let saved=JSON.parse(localStorage.getItem('rtrn-v1')||'{}');state={...state,...saved,cameraEnabled:false,live:false};}catch(e){}
 if(/^holiday-/.test(state.scene))state.scene='window-sunset';
 const rtrnStageLightSupported=(()=>{try{return 'filter' in document.createElement('canvas').getContext('2d')}catch(_){return false}})();
-function rtrnClampCameraLightLevel(value){return Number.isFinite(Number(value))?Math.max(1,Math.min(100,Math.round(Number(value)))):50}
-function rtrnCameraLightLevel(){
+function rtrnClampLightLevel(value){return Number.isFinite(Number(value))?Math.max(1,Math.min(100,Math.round(Number(value)))):50}
+function rtrnLightLimits(kind){return kind==='backdrop'?{min:75,max:130}:{min:50,max:135}}
+function rtrnLightLevel(kind){
  if(!rtrnStageLightSupported)return 50;
- const saved=state.stageVideoBrightnessLevel;
- if(typeof saved==='number'&&Number.isFinite(saved))return rtrnClampCameraLightLevel(saved);
- // Older releases stored the effective brightness percent. Migrate it only on adjustment;
- // preserve its look where possible and cap the old 160% boost at the gentler new maximum.
- const legacy=typeof state.stageVideoBrightness==='number'&&Number.isFinite(state.stageVideoBrightness)?Math.max(50,Math.min(135,state.stageVideoBrightness)):100;
- return rtrnClampCameraLightLevel(legacy<=100?1+(legacy-50)*49/50:50+(legacy-100)*50/35);
+ const saved=kind==='backdrop'?state.stageBackdropBrightnessLevel:state.stageVideoBrightnessLevel;
+ if(typeof saved==='number'&&Number.isFinite(saved))return rtrnClampLightLevel(saved);
+ // Preserve the old look if possible; clip legacy extremes into the safer new range.
+ const raw=kind==='backdrop'?state.stageBackdropBrightness:state.stageVideoBrightness;
+ const {min,max}=rtrnLightLimits(kind);
+ const legacy=typeof raw==='number'&&Number.isFinite(raw)?Math.max(min,Math.min(max,raw)):100;
+ return rtrnClampLightLevel(legacy<=100?1+(legacy-min)*49/(100-min):50+(legacy-100)*50/(max-100));
 }
-function rtrnCameraLightPercent(level){const value=rtrnClampCameraLightLevel(level);return Math.round(value<=50?50+(value-1)*50/49:100+(value-50)*35/50)}
-function rtrnStageLightValue(kind){
- if(kind==='video')return rtrnStageLightSupported?rtrnCameraLightPercent(rtrnCameraLightLevel()):100;
- const value=state.stageBackdropBrightness;
- return rtrnStageLightSupported&&typeof value==='number'&&Number.isFinite(value)?Math.max(50,Math.min(160,Math.round(value))):100;
-}
+function rtrnLevelPercent(kind,level){const value=rtrnClampLightLevel(level),{min,max}=rtrnLightLimits(kind);return Math.round(value<=50?min+(value-1)*(100-min)/49:100+(value-50)*(max-100)/50)}
+function rtrnStageLightValue(kind){return rtrnStageLightSupported?rtrnLevelPercent(kind,rtrnLightLevel(kind)):100}
 function rtrnStageLightFilter(kind){const value=rtrnStageLightValue(kind);return value===100?'none':'brightness('+value+'%)'}
 function rtrnApplyStageDirector(){
- const stage=el('stage'),backdrop=rtrnStageLightValue('backdrop'),camera=rtrnCameraLightLevel();
+ const stage=el('stage'),backdrop=rtrnLightLevel('backdrop'),camera=rtrnLightLevel('video');
  stage.style.setProperty('--rtrn-backdrop-light',rtrnStageLightFilter('backdrop'));
  stage.style.setProperty('--rtrn-video-light',rtrnStageLightFilter('video'));
- el('rtrnBackdropLight').textContent=backdrop+'%';el('rtrnVideoLight').textContent=String(camera);
- const slider=el('rtrnVideoLightSlider');slider.value=String(camera);slider.disabled=!rtrnStageLightSupported;
- slider.setAttribute('aria-valuetext',camera===50?'50 out of 100, normal':camera+' out of 100');
- for(const [id,disabled] of [['rtrnBackdropLightMinus',backdrop<=50],['rtrnBackdropLightPlus',backdrop>=160],['rtrnVideoLightMinus',camera<=1],['rtrnVideoLightPlus',camera>=100],['rtrnLightReset',false]])el(id).disabled=!rtrnStageLightSupported||disabled;
+ el('rtrnBackdropLight').textContent=String(backdrop);el('rtrnVideoLight').textContent=String(camera);
+ for(const [id,level] of [['rtrnBackdropLightSlider',backdrop],['rtrnVideoLightSlider',camera]]){
+   const slider=el(id); slider.value=String(level);slider.disabled=!rtrnStageLightSupported;
+   slider.setAttribute('aria-valuetext',level===50?'50 out of 100, normal':level+' out of 100');
+ }
+ for(const [id,disabled] of [['rtrnBackdropLightMinus',backdrop<=1],['rtrnBackdropLightPlus',backdrop>=100],['rtrnVideoLightMinus',camera<=1],['rtrnVideoLightPlus',camera>=100],['rtrnLightReset',false]])el(id).disabled=!rtrnStageLightSupported||disabled;
  if(!rtrnStageLightSupported)el('rtrnLightStatus').textContent='This browser cannot apply lighting to recordings. Use a supported browser; lighting stays neutral.';
 }
-function rtrnSetStageLight(backdrop,cameraLevel){
+function rtrnSetStageLight(backdropLevel,cameraLevel){
  if(!rtrnStageLightSupported)return;
- const level=rtrnClampCameraLightLevel(cameraLevel);
- state={...state,stageBackdropBrightness:Math.max(50,Math.min(160,Math.round(backdrop))),stageVideoBrightnessLevel:level,stageVideoBrightness:rtrnCameraLightPercent(level)};
+ const backdrop=rtrnClampLightLevel(backdropLevel),camera=rtrnClampLightLevel(cameraLevel);
+ state={...state,stageBackdropBrightnessLevel:backdrop,stageVideoBrightnessLevel:camera,stageBackdropBrightness:rtrnLevelPercent('backdrop',backdrop),stageVideoBrightness:rtrnLevelPercent('video',camera)};
  rtrnApplyStageDirector();send();
 }
 let channel=null;try{channel=new BroadcastChannel('rtrn-studio-sync')}catch(e){}
@@ -1855,12 +1855,13 @@ el("rtrnCameraUp").addEventListener("click",()=>setRtrnCameraFraming(rtrnCameraZ
 el("rtrnCameraDown").addEventListener("click",()=>setRtrnCameraFraming(rtrnCameraZoom,rtrnCameraX,rtrnCameraY+5));
 el("rtrnCameraReset").addEventListener("click",()=>setRtrnCameraFraming(100,0,0));
 el('rtrnStageDirectorQuick').addEventListener('click',()=>{const p=el('rtrnStageDirector');p.hidden=!p.hidden;el('rtrnStageDirectorQuick').setAttribute('aria-expanded',String(!p.hidden))});
-el('rtrnBackdropLightMinus').addEventListener('click',()=>rtrnSetStageLight(rtrnStageLightValue('backdrop')-10,rtrnCameraLightLevel()));
-el('rtrnBackdropLightPlus').addEventListener('click',()=>rtrnSetStageLight(rtrnStageLightValue('backdrop')+10,rtrnCameraLightLevel()));
-el('rtrnVideoLightMinus').addEventListener('click',()=>rtrnSetStageLight(rtrnStageLightValue('backdrop'),rtrnCameraLightLevel()-5));
-el('rtrnVideoLightPlus').addEventListener('click',()=>rtrnSetStageLight(rtrnStageLightValue('backdrop'),rtrnCameraLightLevel()+5));
-el('rtrnVideoLightSlider').addEventListener('input',e=>rtrnSetStageLight(rtrnStageLightValue('backdrop'),Number(e.target.value)));
-el('rtrnLightReset').addEventListener('click',()=>rtrnSetStageLight(100,50));
+el('rtrnBackdropLightMinus').addEventListener('click',()=>rtrnSetStageLight(rtrnLightLevel('backdrop')-5,rtrnLightLevel('video')));
+el('rtrnBackdropLightPlus').addEventListener('click',()=>rtrnSetStageLight(rtrnLightLevel('backdrop')+5,rtrnLightLevel('video')));
+el('rtrnVideoLightMinus').addEventListener('click',()=>rtrnSetStageLight(rtrnLightLevel('backdrop'),rtrnLightLevel('video')-5));
+el('rtrnVideoLightPlus').addEventListener('click',()=>rtrnSetStageLight(rtrnLightLevel('backdrop'),rtrnLightLevel('video')+5));
+el('rtrnBackdropLightSlider').addEventListener('input',e=>rtrnSetStageLight(Number(e.target.value),rtrnLightLevel('video')));
+el('rtrnVideoLightSlider').addEventListener('input',e=>rtrnSetStageLight(rtrnLightLevel('backdrop'),Number(e.target.value)));
+el('rtrnLightReset').addEventListener('click',()=>rtrnSetStageLight(50,50));
 
 function drawCamera(t){if(!stream)return;camTimer=requestAnimationFrame(drawCamera);if(state.cameraMode!=='cutout'||t-lastCamDraw<50)return;lastCamDraw=t;
  const vid=el('cameraVideo'),canvas=el('cameraCanvas');if(!vid.videoWidth||!vid.videoHeight)return;
