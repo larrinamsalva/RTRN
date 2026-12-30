@@ -904,9 +904,11 @@ try {
   assert(await stopButton.isDisabled());
   const startCam=page.locator('#rtrnCameraQuick'),stopCam=page.locator('#rtrnCameraStopQuick');
   await checkQuickControls(page);
+  assert.equal(await page.locator('#rtrnMusicLevel').textContent(),'10%');
+  assert.equal(await page.locator('#rtrnVoiceLevel').textContent(),'125%');
   await page.getByRole('button',{name:'Decrease music volume'}).tap();
-  assert.equal(await page.locator('#rtrnMusicLevel').textContent(),'45%');
-  assert.equal(await page.locator('#rtrnVoiceLevel').textContent(),'100%','Music changes do not affect voice');
+  assert.equal(await page.locator('#rtrnMusicLevel').textContent(),'5%');
+  assert.equal(await page.locator('#rtrnVoiceLevel').textContent(),'125%','Music changes do not affect voice');
   const voiceStudio=page.locator('#rtrnAudioSetup + details > summary');
   await voiceStudio.tap();
   assert(!await page.locator('#rtrnMicAutoGain').isChecked(),'Manual microphone gain is the default');
@@ -921,7 +923,7 @@ try {
   await page.locator('#rtrnVoicePreset').selectOption('warm');
   await page.locator('#rtrnVoiceRumble').check();
   assert.equal(await page.locator('#rtrnMicGainValue').textContent(),'105%');
-  assert.equal(await page.locator('#rtrnMusicLevel').textContent(),'45%','Host gain leaves music unchanged');
+  assert.equal(await page.locator('#rtrnMusicLevel').textContent(),'5%','Host gain leaves music unchanged');
   assert.equal(await page.locator('#rtrnRecordingQuality').inputValue(),'standard','Default retains mobile-friendly bitrate');
   await page.evaluate(()=>{const q=document.getElementById('rtrnRecordingQuality');q.value='high';q.dispatchEvent(new Event('change',{bubbles:true}));});
   assert.match(await page.locator('#rtrnQualityStatus').textContent(),/192 kbps/);
@@ -931,7 +933,7 @@ try {
   assert.match(await page.locator('#rtrnQualityStatus').textContent(),/1080p/);
   await page.reload();
   assert.equal(await page.locator('#rtrnRecordingQuality').inputValue(),'fullhd','Full HD preference persists across reloads');
-  assert.equal(await page.locator('#rtrnMusicLevel').textContent(),'45%','Mixer levels persist across reloads');
+  assert.equal(await page.locator('#rtrnMusicLevel').textContent(),'5%','Mixer levels persist across reloads');
   await voiceStudio.tap();
   assert.equal(await page.locator('#rtrnMicGainValue').textContent(),'105%','Host gain persists');
   assert.equal(await page.locator('#rtrnVoicePreset').inputValue(),'warm');
@@ -950,7 +952,7 @@ try {
   assert(!await page.locator('#rtrnVoiceRumble').isChecked());
   await voiceStudio.tap();
   await page.getByRole('button',{name:'Increase music volume'}).tap();
-  assert.equal(await page.locator('#rtrnMusicLevel').textContent(),'50%');
+  assert.equal(await page.locator('#rtrnMusicLevel').textContent(),'10%');
   assert(await startCam.isEnabled());assert(await stopCam.isDisabled());
   // Simulate an Android permission refusal, then retry without refreshing.
   // Fake media is used; this does not replace physical phone permission testing.
@@ -1035,13 +1037,18 @@ try {
   assert.equal(await page.locator('#cameraVideo').evaluate(el=>el.style.transform),'');
   assert(await page.locator('#rtrnAudioSetup').evaluate(el=>!el.open),'Audio setup starts collapsed');
   await page.locator('#rtrnVoiceMinus').tap();
-  assert.equal(await page.locator('#rtrnVoiceLevel').textContent(),'95%');
+  assert.equal(await page.locator('#rtrnVoiceLevel').textContent(),'120%');
   await page.locator('#rtrnVoicePlus').tap();
-  assert.equal(await page.locator('#rtrnVoiceLevel').textContent(),'100%');
+  assert.equal(await page.locator('#rtrnVoiceLevel').textContent(),'125%');
   await page.locator('#rtrnMusicPlus').tap();
-  assert.equal(await page.locator('#rtrnMusicLevel').textContent(),'55%');
+  assert.equal(await page.locator('#rtrnMusicLevel').textContent(),'15%');
   await page.locator('#rtrnMusicMinus').tap();
-  assert.equal(await page.locator('#rtrnMusicLevel').textContent(),'50%');
+  assert.equal(await page.locator('#rtrnMusicLevel').textContent(),'10%');
+  await page.locator('#rtrnMusicPlus').tap();
+  await page.locator('#rtrnVoiceMinus').tap();
+  await page.locator('#rtrnVoiceFirstMix').tap();
+  assert.equal(await page.locator('#rtrnVoiceLevel').textContent(),'125%');
+  assert.equal(await page.locator('#rtrnMusicLevel').textContent(),'10%');
   await page.locator('#rtrnAudioSetup summary').tap();
   assert(await page.locator('#rtrnAudioInput').isVisible());
   await page.evaluate(()=>{
@@ -1143,7 +1150,7 @@ try {
   assert.equal(await page.locator('#rtrnMicGainValue').textContent(),'0%');
   assert(await page.locator('#rtrnMicGainMinus').isDisabled());
   await page.waitForFunction(()=>window.RTRNRecorder.voiceLevel()<.00001,null,{timeout:5000});
-  assert.equal(await page.locator('#rtrnMusicLevel').textContent(),'50%','Zero host input gain does not alter music');
+  assert.equal(await page.locator('#rtrnMusicLevel').textContent(),'10%','Zero host input gain does not alter music');
   await page.evaluate(()=>document.getElementById('rtrnVoiceReset').click());
   await page.waitForFunction(()=>window.RTRNRecorder.voiceLevel()>.001,null,{timeout:10000});
   assert(await page.locator('#rtrnMicQuick').isVisible(),'Quick mic control is visible');
@@ -1153,13 +1160,13 @@ try {
   assert(await stopButton.isEnabled(),'Muting mic leaves recording active');
   await page.locator('#rtrnMicQuick').click();
   await page.waitForFunction(()=>window.RTRNRecorder.voiceLevel()>.001,null,{timeout:10000});
-  await stepVoice('#rtrnVoiceMinus',21);
+  await stepVoice('#rtrnVoiceMinus',26);
   await page.waitForFunction(()=>window.RTRNRecorder.voiceLevel()<.00001,null,{timeout:5000});
   assert.equal(await page.locator('#rtrnVoiceLevel').textContent(),'0%','Voice cannot go below zero');
   await stepVoice('#rtrnVoicePlus',45);
   await page.waitForFunction(()=>window.RTRNRecorder.voiceLevel()>.001,null,{timeout:10000});
   assert.equal(await page.locator('#rtrnVoiceLevel').textContent(),'200%','Voice boost stops at 200%');
-  assert.equal(await page.locator('#rtrnMusicLevel').textContent(),'50%','Voice buttons must not change music');
+  assert.equal(await page.locator('#rtrnMusicLevel').textContent(),'10%','Voice buttons must not change music');
   await page.waitForTimeout(1300);
   await stopButton.tap();
   assert.match(await page.locator('#clockText').textContent(),/OFF AIR/);
@@ -2402,6 +2409,41 @@ try {
     console.log('Decoded character microphone pitch:',dominant,'Hz');
   });
   await mixPage.evaluate(()=>{const source=window.RTRNTestCharacterSource;source.tone.stop();return source.ctx.close()});
+  await mixPage.locator('#rtrnCharacterPreset').selectOption('normal');
+  await mixPage.locator('#rtrnVoiceFirstMix').click();
+  // A music file mastered much louder than the microphone must still sit under speech.
+  await mixPage.evaluate(async()=>{
+    const rate=8000,n=rate*12,b=new Uint8Array(44+n*2),v=new DataView(b.buffer);
+    for(const [off,str] of [[0,'RIFF'],[8,'WAVE'],[12,'fmt '],[36,'data']])for(let i=0;i<str.length;i++)b[off+i]=str.charCodeAt(i);
+    v.setUint32(4,b.length-8,true);v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,rate,true);v.setUint32(28,rate*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);v.setUint32(40,n*2,true);
+    for(let i=0;i<n;i++)v.setInt16(44+i*2,26000*Math.sin(2*Math.PI*660*i/rate),true);
+    await window.RTRNMediaLibrary.addFile('music',new File([b],'Voice balance test.wav',{type:'audio/wav'}));
+  });
+  await mixPage.reload();
+  await mixPage.locator('#rtrnBroadcastTab').click();
+  await mixPage.evaluate(()=>{
+    const media=navigator.mediaDevices,original=media.getUserMedia.bind(media);
+    media.getUserMedia=async constraints=>{
+      if(!constraints.audio||constraints.video)return original(constraints);
+      const ctx=new AudioContext(),tone=ctx.createOscillator(),gain=ctx.createGain(),dest=ctx.createMediaStreamDestination();
+      tone.frequency.value=440;gain.gain.value=.15;tone.connect(gain);gain.connect(dest);tone.start();await ctx.resume();
+      window.RTRNTestCharacterSource={ctx,tone};return dest.stream;
+    };
+  });
+  if(await mixPage.locator('#rtrnSilentRecording').isChecked())await mixPage.locator('#rtrnMicQuick').click();
+  await openSongs(mixPage);
+  await playTrack(mixPage,'Voice balance test.wav').click();
+  await mixPage.waitForFunction(()=>!document.getElementById('musicPlayer').paused&&document.getElementById('musicPlayer').currentTime>0);
+  await saveAndDecodeMix('RTRN voice-first balance verification',async()=>{
+    await mixPage.waitForFunction(()=>window.RTRNRecorder.voiceLevel()>.001);
+  },({file})=>{
+    const pcm=execFileSync('ffmpeg',['-v','error','-ss','0.7','-i',file,'-t','0.7','-vn','-ac','1','-ar','8000','-f','f32le','pipe:1']);
+    const magnitude=hz=>{let re=0,im=0,n=pcm.length/4;for(let i=0;i<n;i++){const sample=pcm.readFloatLE(i*4),phase=2*Math.PI*hz*i/8000;re+=sample*Math.cos(phase);im+=sample*Math.sin(phase)}return 2*Math.hypot(re,im)/n};
+    const voice=magnitude(440),music=magnitude(660);
+    assert(music>.003&&voice>music*1.2,'Both sources must be audible, with speech ahead of louder source music: '+JSON.stringify({voice,music}));
+  });
+  await mixPage.evaluate(()=>{const source=window.RTRNTestCharacterSource;source.tone.stop();return source.ctx.close()});
+
   assert.deepEqual(mixErrors,[],'No browser errors during program audio mix checks');
   await mixPage.close();
   console.log(`Downloaded microphone-free music and sound-effect mixes contain audio: ${musicPeak} and ${effectPeak} dB.`);
