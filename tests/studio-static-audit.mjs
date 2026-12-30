@@ -48,6 +48,18 @@ for(const [id,preset] of Object.entries(fastFoodPresets)){
   assert(preset.oneX+preset.oneSize<preset.twoX,'Food camera seats do not overlap: '+id);
 }
 
+const newsSets=vm.runInNewContext('('+catalog[1]+')')['News Casting Studios'];
+const newsDeskDefinition=html.match(/const NEWS_DESK_PRESETS=(\{[\s\S]*?\});/);
+assert(newsDeskDefinition,'New news sets have desk-aligned geometry');
+const newsDesks=vm.runInNewContext('('+newsDeskDefinition[1]+')');
+assert.equal(Object.keys(newsDesks).length,5);
+for(const [id,preset] of Object.entries(newsDesks)){
+  assert(newsSets.includes(id),'New anchor desk is in News Casting Studios: '+id);
+  assert(preset.deskEdge>45&&preset.deskEdge<75,'Tabletop must be inside the stage');
+  assert.equal(preset.soloX+preset.soloSize/2,50,'Solo anchor is centered');
+  assert(preset.soloSize>preset.oneSize&&preset.soloY<preset.oneY,'Solo anchor is larger than the two-seat camera');
+  assert(preset.oneX+preset.oneSize<preset.twoX&&preset.twoX+preset.twoSize<=100,'Two news anchors fit without overlap');
+}
 const headShots=vm.runInNewContext('('+catalog[1]+')')['Head Shots'];
 assert.equal(headShots.length,48,'Forty-eight Head Shots costume sets');
 assert(headShots.every(id=>id.startsWith('headshots-')),'Head Shots has its own distinct scene category');
@@ -103,5 +115,5 @@ for(const scene of scenes)assert(artKeys.has(scene.img),`Missing artwork for ${s
 for(const [,name] of html.matchAll(/\bART\.\w+\s*=\s*new URL\(['"]([^'"]+)['"]/g)){
   assert(existsSync(resolve(root,name)),`Missing scene asset: ${name}`);
 }
-assert.equal(scenes.length,184,'Existing scenes and the new custom-built sets must remain available');
+assert.equal(scenes.length,189,'Existing scenes and the new custom-built sets must remain available');
 console.log(`Static audit passed: ${scripts.length} scripts, ${ids.length} control IDs, ${scenes.length} scenes and their local assets.`);
