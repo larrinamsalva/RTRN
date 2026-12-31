@@ -49,7 +49,7 @@ for(const [id,preset] of Object.entries(fastFoodPresets)){
 }
 
 const headShots=vm.runInNewContext('('+catalog[1]+')')['Head Shots'];
-assert.equal(headShots.length,48,'Forty-eight Head Shots costume sets');
+assert.equal(headShots.length,54,'Fifty-four Head Shots costume sets');
 assert(headShots.every(id=>id.startsWith('headshots-')),'Head Shots has its own distinct scene category');
 const faceDefinition=html.match(/const HEAD_SHOT_DEFAULT_FACES=(\{[\s\S]*?\});/);
 assert(faceDefinition,'Default costume faces must exist');
@@ -59,7 +59,7 @@ const geometryDefinition=html.match(/const HEAD_SHOT_SEATS=(\{[\s\S]*?\});/);
 const costumeDefinition=html.match(/const HEAD_SHOT_COSTUMES=(\{[\s\S]*?\});/);
 assert(geometryDefinition&&costumeDefinition,'Costume geometry and names exist');
 const geometry=vm.runInNewContext('('+geometryDefinition[1]+')'),costumes=vm.runInNewContext('('+costumeDefinition[1]+')');
-assert.equal(Object.values(geometry).filter(seats=>seats.length===6).length,32,'Thirty-two six-seat Head Shots');
+assert.equal(Object.values(geometry).filter(seats=>seats.length===6).length,38,'Thirty-eight six-seat Head Shots');
 assert.equal(Object.values(geometry).filter(seats=>seats.length===5).length,16,'Existing five-seat Head Shots preserved');
 assert.equal(costumes['headshots-stadium-rock-concert'][0],'Pink keyboardist · center right','Concert host starts as the woman keyboardist');
 assert.equal(costumes['headshots-wrestling-showdown'][0],'Pink champion · left','Wrestling host starts as the woman champion');
@@ -78,6 +78,16 @@ for(const id of officeHeadShots){
 }
 assert.equal(costumes[officeHeadShots[0]][0],'Royal-blue blazer · left');
 assert.equal(costumes[officeHeadShots[2]][0],'Red supervisor blazer · center right');
+// Each new music stage has six non-overlapping, independently assigned face slots.
+const newBands=["headshots-bluegrass","headshots-opera","headshots-orchestra","headshots-backwoods-blues","headshots-baby-band","headshots-toddler-band"];
+for(const id of newBands){
+  assert(headShots.includes(id)&&geometry[id].length===6,'Six-person band: '+id);
+  const faces=[...geometry[id]].sort((a,b)=>a.x-b.x);
+  assert(faces.every((face,i)=>i===0||faces[i-1].x+faces[i-1].size<face.x),'Band faces do not overlap: '+id);
+  assert.equal(new Set(faceAssignments[id].slice(1)).size,6,'Six distinct fallback faces: '+id);
+}
+assert.equal(costumes['headshots-opera'][0],'Emerald lead soprano · center left');
+assert.equal(costumes['headshots-backwoods-blues'][0],'Denim lead singer · center left');
 for(const scene of headShots){
   assert([5,6].includes(geometry[scene].length),'Each set has five or six seats');
   assert.equal(costumes[scene].length,geometry[scene].length,'Selectable costume names match geometry');
@@ -103,5 +113,5 @@ for(const scene of scenes)assert(artKeys.has(scene.img),`Missing artwork for ${s
 for(const [,name] of html.matchAll(/\bART\.\w+\s*=\s*new URL\(['"]([^'"]+)['"]/g)){
   assert(existsSync(resolve(root,name)),`Missing scene asset: ${name}`);
 }
-assert.equal(scenes.length,184,'Existing scenes and the new custom-built sets must remain available');
+assert.equal(scenes.length,190,'Existing scenes and the new custom-built sets must remain available');
 console.log(`Static audit passed: ${scripts.length} scripts, ${ids.length} control IDs, ${scenes.length} scenes and their local assets.`);
