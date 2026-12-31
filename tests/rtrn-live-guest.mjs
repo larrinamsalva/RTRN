@@ -132,12 +132,14 @@ try{
       src.connect(analyser);window.rtrnTestRms=()=>{const data=new Float32Array(analyser.fftSize);analyser.getFloatTimeDomainData(data);return Math.sqrt(data.reduce((sum,v)=>sum+v*v,0)/data.length)};
       window.rtrnTestAudioCtx=ctx;
     });
-    await page.waitForFunction(()=>window.rtrnTestRms()>0.025);
+    await page.waitForFunction(()=>window.rtrnTestRms()>0.010);
     assert.match(await page.locator('#rtrnMusicCueStatus').textContent(),/Juanita.wav/);
     // Independent mix-minus switch: only music destined for the room is muted.
     const roomMusic=page.locator('#rtrnRoomMusic');
     assert.equal(await roomMusic.getAttribute('aria-pressed'),'true');
     const musicVolume=await page.locator('#rtrnMusicLevel').textContent();
+    assert.equal(musicVolume,'10%','Guest room shares the quieter default program music volume');
+    assert(await page.evaluate(()=>window.rtrnTestRms()<0.045),'Default guest music is quieter than the previous 50% gain');
     const beforeRoomMute=await page.locator('#musicPlayer').evaluate(el=>el.currentTime);
     await roomMusic.click();
     assert.equal(await roomMusic.getAttribute('aria-pressed'),'false');
@@ -146,7 +148,7 @@ try{
     assert.equal(await page.locator('#rtrnMusicLevel').textContent(),musicVolume);
     assert(await page.evaluate(()=>window.rtrnSentAudioTrack.readyState==='live'));
     await roomMusic.click();
-    await page.waitForFunction(()=>window.rtrnTestRms()>0.025);
+    await page.waitForFunction(()=>window.rtrnTestRms()>0.010);
     assert(await page.locator('#musicPlayer').evaluate((el,t)=>el.currentTime>t,beforeRoomMute),'Turning room music back on does not restart the song');
     console.log((mobile?'Phone':'Desktop')+' guest music switch independently mutes and restores the actual outbound WebRTC music.');
     await page.locator('#rtrnStopMusicQuick').click();
