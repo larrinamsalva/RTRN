@@ -1907,7 +1907,8 @@ try {
   await selfGuide.locator('summary').click();
   assert.equal(await selfGuide.evaluate(el=>el.open),false);
   await desktop.locator('#rtrnHelpFold > summary').click();
-  assert.equal(await broadcastControls.locator(':scope > details.rtrn-broadcast-fold').count(),6);
+  assert.equal(await broadcastControls.locator(':scope > details.rtrn-broadcast-fold').count(),4,'Four broadcast-only settings remain');
+  assert.equal(await desktop.locator('#rtrnCameraControls #rtrnCameraFold, #rtrnCameraControls #rtrnSeatsFold').count(),2,'Both camera/guest settings moved under the preview');
   assert.equal(await broadcastControls.locator(':scope > details[open]').count(),0);
   assert(await desktop.locator('#rtrnSavedSelect').isHidden());
   await desktop.locator('#rtrnSavedShowsFold > summary').click();
