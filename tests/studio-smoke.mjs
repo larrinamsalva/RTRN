@@ -78,6 +78,11 @@ async function checkQuickControls(p){
   assert(Math.abs(record.y-stopRecord.y)<2&&stopRecord.x>=record.x+record.width-2,'Start and stop recording are adjacent');
   assert(Math.abs(camera.y-stopCamera.y)<2&&stopCamera.x>=camera.x+camera.width-2,'Start and stop camera are adjacent');
   assert(record.y>=stage.y+stage.height-2&&record.y-stage.y-stage.height<30,'Start controls immediately below the preview');
+  const recordingBox=await bounds('#rtrnRecordingStrip'),cameraBox=await bounds('#rtrnCameraControls');
+  assert(recordingBox&&cameraBox,'Recording has its own visible box beside the grouped controls');
+  assert(recordingBox.y>=stage.y+stage.height-1&&recordingBox.y-stage.y-stage.height<=3,'Recording box sits flush against the preview');
+  assert(cameraBox.y>=recordingBox.y+recordingBox.height-1&&cameraBox.y-recordingBox.y-recordingBox.height<=5,'Camera panel follows the recording box without a gap');
+  assert(await p.locator('#rtrnRecordingStrip').evaluate(el=>parseFloat(getComputedStyle(el).borderTopWidth)>0&&!document.getElementById('stage').contains(el)&&el.contains(document.getElementById('rtrnRecordQuick'))&&el.contains(document.getElementById('rtrnStopRecordQuick'))),'A single bordered recording box holds both real record buttons outside program output');
   assert(voiceMixer.y>=camera.y-2&&musicMixer.y>=camera.y-2,'Voice and music levels are under the camera area');
   const seatPicker=await bounds('.rtrn-seat-picker');assert(seatPicker&&seatPicker.height>=44&&seatPicker.height<=48&&seatPicker.y>=camera.y-2,'Seat selector sits beside or directly below the camera pair');
   assert.equal(await p.locator('.rtrn-audio-mix input[type="range"]').count(),0,'No sliders in the quick mixer');
@@ -334,6 +339,8 @@ try {
     assert(await director.isVisible());
     const side=await director.boundingBox(),stageBox=await stageShell.boundingBox();
     assert(side&&stageBox&&side.x>=stageBox.x+stageBox.width-1,'Desktop panel sits beside the video without covering it');
+    const directorRecording=await p.locator('#rtrnRecordingStrip').boundingBox();
+    assert(directorRecording&&directorRecording.y-stageBox.y-stageBox.height<=3,'Desktop director does not push recording controls away from the preview');
     assert(await p.locator('#rtrnDirectorMusic #rtrnShowMusic').isVisible(),'Actual saved-song and ordered-queue controls are docked');
     assert(await director.locator('#rtrnRoomMusic').isVisible(),'Guest music switch is always reachable');
     const roomSwitch=director.locator('#rtrnRoomMusic');
