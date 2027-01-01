@@ -69,23 +69,27 @@ async function chooseScene(p,id,touch=false){
 async function chooseAllSeats(p){const selector=p.locator('#rtrnSeatQuick');const max=await selector.evaluate(el=>Math.max(...Array.from(el.options).filter(o=>!o.disabled).map(o=>Number(o.value))));await selector.selectOption(String(max));}
 async function checkQuickControls(p){
   const bounds=async selector=>await p.locator(selector).boundingBox();
-  const [stage,record,stopRecord,camera,stopCamera,mixer]=await Promise.all([
-    bounds('.stage-shell'),bounds('#rtrnRecordQuick'),bounds('#rtrnStopRecordQuick'),bounds('#rtrnCameraQuick'),bounds('#rtrnCameraStopQuick'),bounds('.rtrn-audio-mix')
+  const [stage,record,stopRecord,camera,stopCamera,voiceMixer,musicMixer]=await Promise.all([
+    bounds('.stage-shell'),bounds('#rtrnRecordQuick'),bounds('#rtrnStopRecordQuick'),bounds('#rtrnCameraQuick'),bounds('#rtrnCameraStopQuick'),bounds('#rtrnMicControls .rtrn-audio-mix'),bounds('#rtrnMusicControls .rtrn-audio-mix')
   ]);
-  assert(record&&camera&&mixer&&stage,'Top controls and compact mixer are available');
+  assert(record&&camera&&voiceMixer&&musicMixer&&stage,'Top controls and separated compact mixers are available');
   assert(stopRecord&&stopCamera,'Stop controls are visible');
   for(const box of [record,stopRecord,camera,stopCamera])assert(box.width>=44&&box.width<=84&&box.height>=44&&box.height<=48,'Each start/stop control is a compact independent touch-sized box');
   assert(Math.abs(record.y-stopRecord.y)<2&&stopRecord.x>=record.x+record.width-2,'Start and stop recording are adjacent');
   assert(Math.abs(camera.y-stopCamera.y)<2&&stopCamera.x>=camera.x+camera.width-2,'Start and stop camera are adjacent');
   assert(record.y>=stage.y+stage.height-2&&record.y-stage.y-stage.height<30,'Start controls immediately below the preview');
-  assert(mixer.y>=record.y-2&&mixer.y>=camera.y-2,'Mixer shares the compact control strip or wraps below it');
+  assert(voiceMixer.y>=camera.y-2&&musicMixer.y>=camera.y-2,'Voice and music levels are under the camera area');
   const seatPicker=await bounds('.rtrn-seat-picker');assert(seatPicker&&seatPicker.height>=44&&seatPicker.height<=48&&seatPicker.y>=camera.y-2,'Seat selector sits beside or directly below the camera pair');
   assert.equal(await p.locator('.rtrn-audio-mix input[type="range"]').count(),0,'No sliders in the quick mixer');
   for(const id of ['rtrnVoiceMinus','rtrnVoicePlus','rtrnMusicMinus','rtrnMusicPlus']){
     const b=await bounds('#'+id);
     assert(b&&b.width>=44&&b.height>=44,'Keep a full-sized touch target: '+id);
-    assert(b.x>=mixer.x&&b.x+b.width<=mixer.x+mixer.width+1,'Volume controls fit the mixer: '+id);
+    const mixer=id.startsWith('rtrnVoice')?voiceMixer:musicMixer;
+    assert(b.x>=mixer.x&&b.x+b.width<=mixer.x+mixer.width+1,'Volume controls fit their own mixer: '+id);
   }
+  const groups={rtrnCameraControls:['rtrnCameraQuick','rtrnCameraStopQuick','rtrnSeatQuick','rtrnCameraZoomMinus','rtrnBoxSeat','rtrnSeatLightFold','rtrnCameraFold','rtrnSeatsFold','rtrnHeadShotCostumeControl'],rtrnMicControls:['rtrnMicQuick','rtrnVoiceMinus','rtrnCharacterPreset','rtrnAudioSetup','rtrnVoiceSettings'],rtrnMusicControls:['rtrnMusicQuick','rtrnStopMusicQuick','rtrnMusicMinus','rtrnShowMusic','rtrnRoomMusicSwitch','rtrnQuickFX']};
+  for(const [group,ids] of Object.entries(groups))for(const id of ids){assert.equal(await p.locator('#'+id).count(),1,'No duplicated control: '+id);assert(await p.locator('#'+id).evaluate((el,group)=>el.closest('#'+group)!==null,group),id+' is in '+group);}
+  for(const id of ['prompterButton','rtrnInviteQuick','rtrnPodcastQuick','rtrnLiveQuick','rtrnBleepQuick','rtrnStageDirectorQuick'])assert(await p.locator('#'+id).evaluate(el=>el.parentElement.classList.contains('rtrn-show-tool-row')),id+' shares the script tools row');
   const zoom=await bounds('.rtrn-camera-zoom');
   assert(zoom,'Camera zoom is visible alongside the mixer');
   const mic=await bounds('#rtrnMicQuick');
@@ -183,6 +187,13 @@ try {
     assert(await dock.evaluate(el=>el.parentElement.classList.contains('rtrn-record-top')&&el.previousElementSibling.classList.contains('rtrn-control-strip')));
     for(const [width,height] of [[390,844],[1440,900]]){
       await p.setViewportSize({width,height});
+      const groups=await Promise.all(['rtrnCameraControls','rtrnMicControls','rtrnMusicControls'].map(id=>p.locator('#'+id).boundingBox()));
+      for(const b of groups)assert(b&&b.x>=0&&b.x+b.width<=width+1,'Grouped controls fit the viewport');
+      assert(groups[1].y>=groups[0].y+groups[0].height-1&&groups[2].y>=groups[0].y+groups[0].height-1,'Voice and music follow the camera section');
+      const toolButtons=await dock.locator('.rtrn-show-tool-row > button').evaluateAll(els=>els.map(el=>{const b=el.getBoundingClientRect();return {x:b.x,y:b.y,w:b.width,h:b.height}}));
+      assert.equal(toolButtons.length,6,'Script and show shortcuts share one toolbar');
+      assert(toolButtons.every(b=>b.x>=0&&b.x+b.w<=width+1&&b.h>=44),'Show tools are visible with phone-sized targets');
+      if(width===1440)assert(toolButtons.every(b=>Math.abs(b.y-toolButtons[0].y)<2),'All six show tools are on one desktop row');
       const strip=await p.locator('.rtrn-control-strip').boundingBox(),bounds=await dock.boundingBox(),volume=await p.locator('.rtrn-box-size').boundingBox();
       assert(strip&&bounds&&volume&&bounds.y>=strip.y+strip.height-1&&bounds.y-strip.y-strip.height<=10,'Script dock is directly below the compact controls');
       assert(bounds.y>=volume.y+volume.height-1,'Script remains under the video-box controls');
@@ -252,7 +263,7 @@ try {
     assert.deepEqual(errors,[],'No quick scene switch runtime errors');
     console.log('Quick scene switch: favorites, recent choices, previous scene, persistence, mobile layout and clean output passed.');
     const fx=p.locator('#rtrnQuickFX'),fxChoice=p.locator('#rtrnQuickFXSelect'),fxPlay=p.locator('#rtrnQuickFXPlay'),fxStop=p.locator('#rtrnQuickFXStop');
-    assert(await fx.evaluate(el=>el.parentElement.classList.contains('rtrn-control-strip')),'Quick FX are docked with video controls');
+    assert(await fx.evaluate(el=>Boolean(el.closest('#rtrnMusicControls'))),'Quick FX are in the Music & sound section');
     assert.deepEqual(await fxChoice.locator('option').evaluateAll(nodes=>nodes.map(n=>n.value)),await p.locator('#soundLabEffect option').evaluateAll(nodes=>nodes.map(n=>n.value)));
     assert.equal(await fxChoice.locator('option').count(),13);
     for(const [width,height] of [[390,844],[1440,900]]){
@@ -286,7 +297,7 @@ try {
     assert.deepEqual(errors,[],'No quick FX runtime errors');
     console.log('Quick sound effects: shared catalog, compact layout, play/stop, scene preservation, persistence and clean output passed.');
     const character=p.locator('#rtrnCharacterVoice'),role=p.locator('#rtrnCharacterSeat'),preset=p.locator('#rtrnCharacterPreset');
-    assert(await character.evaluate(el=>el.parentElement.classList.contains('rtrn-control-strip')));
+    assert(await character.evaluate(el=>Boolean(el.closest('#rtrnMicControls'))),'Character voices are in Microphone & voice');
     assert.equal(await role.locator('option').count(),6);
     assert.equal(await preset.locator('option').count(),8);
     assert.equal(await preset.inputValue(),'normal');
@@ -352,9 +363,9 @@ try {
     await p.evaluate(()=>document.body.classList.remove('output-mode'));
     await director.locator('#rtrnDirectorClose').click();
     assert(await director.isHidden());
-    assert(await p.locator('#rtrnQuickFX').evaluate(el=>el.parentElement.classList.contains('rtrn-control-strip')));
+    assert(await p.locator('#rtrnQuickFX').evaluate(el=>Boolean(el.closest('#rtrnMusicControls'))));
     assert(await p.locator('#rtrnScriptDock').evaluate(el=>el.parentElement.classList.contains('rtrn-record-top')));
-    assert(await p.locator('#rtrnShowMusic').evaluate(el=>el.parentElement.classList.contains('rtrn-record-top')));
+    assert(await p.locator('#rtrnShowMusic').evaluate(el=>Boolean(el.closest('#rtrnMusicControls'))));
     await p.setViewportSize({width:1440,height:900});
     assert(Math.abs((await stageShell.boundingBox()).width-closedWidth)<2,'Closing restores full stage width');
     await p.locator('#prompterButton').click();
@@ -1296,7 +1307,7 @@ try {
       assert.equal(await guide.evaluate(el=>el.open),false);
       await page.locator('#rtrnHelpFold > summary').tap();
       const folds=page.locator('#rtrnBroadcastArea .controls > details.rtrn-broadcast-fold');
-      assert.equal(await folds.count(),6);
+      assert.equal(await folds.count(),4,'Camera and guest settings have moved into the camera group');
       assert.equal(await page.locator('#rtrnBroadcastArea .controls > details[open]').count(),0);
       const headline=page.locator('#rtrnHeadlineFold'), camera=page.locator('#rtrnCameraFold');
       assert(await page.locator('#headlineInput').isHidden());
@@ -1623,6 +1634,31 @@ try {
   await openSongs(desktop);
   const playTrack=(p,name)=>p.locator('#musicList .media-card').filter({hasText:name}).getByRole('button',{name:'▶ Play',exact:true});
   await playTrack(desktop,'Exclusive A.wav').waitFor({state:'attached'});
+  // The small picker uses the same local library and keeps its chosen song
+  // and queue while closing the fold or docking into the Director panel.
+  const songFold=desktop.locator('#rtrnSongPicker'),songTrack=desktop.locator('#rtrnMusicCueTrack');
+  assert(!await songFold.evaluate(el=>el.open),'Song list starts collapsed');
+  assert(await songTrack.isHidden());
+  await songFold.locator(':scope > summary').click();
+  await desktop.locator('#rtrnMusicCueSearch').fill('Exclusive B.wav');
+  await songTrack.locator('option').filter({hasText:'Exclusive B.wav'}).waitFor({state:'attached'});
+  const songId=await songTrack.locator('option').filter({hasText:'Exclusive B.wav'}).getAttribute('value');
+  await songTrack.selectOption(songId);
+  await desktop.locator('#rtrnMusicCueAdd').click();
+  await desktop.locator('#rtrnMusicCuePlay').click();
+  await desktop.waitForFunction(()=>document.getElementById('nowPlaying').textContent.includes('Exclusive B.wav')&&!document.getElementById('musicPlayer').paused);
+  await songFold.locator(':scope > summary').click();
+  assert(await songTrack.isHidden(),'Song picker collapses without interrupting the chosen track');
+  assert(await desktop.locator('#rtrnMusicCueQueue').evaluate(el=>[...el.options].some(o=>o.value!=='')));
+  await songFold.locator(':scope > summary').click();
+  assert.equal(await songTrack.inputValue(),songId,'Song selection is retained');
+  await desktop.locator('#rtrnMusicQueueEdit > summary').click();
+  await desktop.locator('#rtrnMusicQueueClear').click();
+  await desktop.locator('#rtrnMusicQueueEdit > summary').click();
+  await desktop.locator('#rtrnMusicCueSearch').fill('');
+  await songFold.locator(':scope > summary').click();
+  await desktop.locator('#rtrnStopMusicQuick').click();
+  console.log('Compact song picker: search, choose, play, queue and collapse passed.');
   await playTrack(desktop,'Exclusive B.wav').waitFor({state:'visible'});
   await playTrack(desktop,'Exclusive A.wav').click();
   await desktop.waitForFunction(()=>!document.getElementById('musicPlayer').paused);
