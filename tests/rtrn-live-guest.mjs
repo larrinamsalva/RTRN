@@ -100,7 +100,11 @@ try{
       return Buffer.from(b);
     }
     await page.locator('#musicUpload').setInputFiles(names.map((name,i)=>({name,mimeType:'audio/wav',buffer:wave(330+i*110,name==='Opener.wav'?2:6)})));
-    const cue=page.locator('#rtrnMusicCueTrack'),queue=page.locator('#rtrnMusicCueQueue');
+    const cue=page.locator('#rtrnMusicCueTrack'),queue=page.locator('#rtrnMusicCueQueue'),songFold=page.locator('#rtrnSongPicker');
+    assert(!await songFold.evaluate(el=>el.open),'Compact song list starts collapsed');
+    assert(await cue.isHidden(),'Song choice is hidden until the picker opens');
+    await songFold.locator(':scope > summary').click();
+    assert(await cue.isVisible(),'Opening the picker makes the real saved songs available');
     await page.waitForFunction(()=>document.getElementById('rtrnMusicCueTrack').options.length===4);
     const ids=await cue.evaluate(el=>Object.fromEntries([...el.options].map(o=>[o.text,o.value])));
     for(const name of ['Juanita.wav','Opener.wav']){await cue.selectOption(ids[name]);await page.locator('#rtrnMusicCueAdd').click();}
@@ -125,6 +129,9 @@ try{
         document.getElementById('rtrnMusicCueStatus').textContent.startsWith('Finished: '+name);
     },name);
     await playCue('Juanita.wav');
+    await songFold.locator(':scope > summary').click();
+    assert(await cue.isHidden(),'Collapsing the song list does not stop playback');
+    assert(await page.locator('#rtrnRoomMusic').isVisible(),'Room music stays accessible while the song list is closed');
     assert(await page.evaluate(()=>window.rtrnSentAudioTrack?.readyState==='live'&&window.rtrnSentAudioTrack.enabled));
     await page.evaluate(async()=>{
       const ctx=new AudioContext();await ctx.resume();
@@ -153,6 +160,8 @@ try{
     await page.waitForFunction(()=>window.rtrnTestRms()<0.005);
     assert(await page.evaluate(()=>window.rtrnSentAudioTrack.readyState==='live'),'Mute/Stop must not kill the guest audio track');
     console.log((mobile?'Phone':'Desktop')+' guest outbound music plays with mic muted and stops without disconnecting the track.');
+    await songFold.locator(':scope > summary').click();
+    assert(await cue.isVisible());
     assert(!await page.locator('#rtrnMusicQueueAuto').isChecked());
     await playCue('Opener.wav');
     // Let the short local WAV finish naturally. Do not seek using an
@@ -177,6 +186,7 @@ try{
     assert.equal(await page.locator('#rtrnLiveGuestLink').inputValue(),'');
     assert.deepEqual(errors,[]);
     await page.reload();
+    assert(!await songFold.evaluate(el=>el.open),'Reload keeps song picker compact');
     await page.waitForFunction(()=>document.getElementById('rtrnMusicCueQueue').options.length===3);
     assert.deepEqual(await queue.evaluate(el=>[...el.options].slice(1).map(o=>o.value)),[ids['Opener.wav'],ids['Juanita.wav']]);
     assert(!await page.locator('#rtrnMusicQueueAuto').isChecked(),'Automatic playback resets to off for a new show');
